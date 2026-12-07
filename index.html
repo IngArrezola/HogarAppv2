@@ -163,6 +163,11 @@
       color: #0f172a;
       border-color: var(--info);
     }
+    .btn.fijada-activa {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.55);
+    }
     .btn.sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 7px; }
 
     .menu-wrapper { position: relative; flex-shrink: 0; }
@@ -255,6 +260,27 @@
       color: var(--muted);
     }
 
+    .nota-fijada {
+      border-color: rgba(245, 158, 11, 0.55) !important;
+      background: rgba(245, 158, 11, 0.06);
+    }
+
+    .banner-alerta {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-wrap: anywhere;
+    }
+
     .check-pop {
       display: inline-block;
       animation: popCheck 0.28s ease;
@@ -324,6 +350,8 @@
       overflow-wrap: anywhere;
     }
     .b-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .b-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .b-info { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .form-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -640,6 +668,12 @@
           <line x1="8.5" y1="14" x2="15.5" y2="14" stroke="#38bdf8"></line>
           <line x1="8.5" y1="17.5" x2="13" y2="17.5" stroke="#fbbf24"></line>
         </svg>
+        <svg id="brandSecPapeleraIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
         <svg id="brandBusIcon" style="display:none;" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <rect x="4" y="3" width="16" height="15" rx="3" fill="rgba(56,189,248,0.16)"></rect>
           <line x1="4" y1="11.5" x2="20" y2="11.5"></line>
@@ -725,6 +759,15 @@
           </svg>
           <span>Horarios Autobuses</span>
         </button>
+        <button id="menu-papelera" class="hamburger-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('papelera')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          <span>Papelera</span>
+        </button>
         <div class="hamburger-sep"></div>
         <button id="btnMenuActualizar" class="hamburger-item" type="button" role="menuitem" onclick="actualizarDesdeMenu()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -755,7 +798,7 @@
   <div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-hidden="true" onclick="if(event.target === this) cerrarModalConfirmacion();">
     <div class="confirm-box">
       <h3 id="confirmTitulo" class="confirm-title">¿Eliminar elemento?</h3>
-      <p id="confirmTexto" class="confirm-msg">Esta acción no se puede deshacer.</p>
+      <p id="confirmTexto" class="confirm-msg">Se enviará a la papelera (30 días).</p>
       <div class="confirm-actions">
         <button type="button" class="btn secondary sm" onclick="cerrarModalConfirmacion()">Cancelar</button>
         <button id="btnConfirmarEliminar" type="button" class="btn danger sm" onclick="ejecutarConfirmacionEliminar()">Eliminar</button>
@@ -768,6 +811,7 @@
   <main>
     <div id="appContenido">
       <section id="vista-avisos">
+        <div id="bannerRecordatorioAvisos" class="banner-alerta hidden"></div>
         <div id="listaMovimientos" class="lista-scroll"></div>
       </section>
 
@@ -779,7 +823,12 @@
           <div class="form-grid">
             <div class="field">
               <label for="prodNombre">Producto</label>
-              <input id="prodNombre" type="text" placeholder="Ej. Leche, Tortillas" oninput="this.value = capitalizarPalabras(this.value)" />
+              <input
+                id="prodNombre"
+                type="text"
+                placeholder="Ej. Leche, Tortillas"
+                oninput="this.value = capitalizarPalabras(this.value)"
+              />
             </div>
             <div class="field">
               <label for="prodCantidad">Cantidad</label>
@@ -898,20 +947,39 @@
           </div>
         </div>
       </section>
+
+      <section id="vista-papelera" class="hidden">
+        <div class="card compacta">
+          <div class="row" style="margin-bottom:6px;">
+            <strong style="font-size:0.9rem;">Papelera (30 Días)</strong>
+            <button id="btnVaciarPapelera" class="btn danger sm" onclick="confirmarVaciarPapelera(this)">Vaciar Papelera</button>
+          </div>
+          <div class="perfiles-bar" id="filtrosPapelera">
+            <button class="btn secondary sm perfil-activo" data-cat="avisos" onclick="setFiltroPapelera('avisos')">Avisos</button>
+            <button class="btn secondary sm" data-cat="despensa" onclick="setFiltroPapelera('despensa')">Despensa</button>
+            <button class="btn secondary sm" data-cat="pendientes" onclick="setFiltroPapelera('pendientes')">Pendientes</button>
+            <button class="btn secondary sm" data-cat="notas" onclick="setFiltroPapelera('notas')">Notas</button>
+            <button class="btn secondary sm" data-cat="reglas" onclick="setFiltroPapelera('reglas')">Agenda</button>
+          </div>
+        </div>
+
+        <div id="listaPapelera" class="lista-scroll"></div>
+      </section>
     </div>
   </main>
 
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbwhHV3N_2sVxMW2UYwyYus04OvMPpDW6thpi0so39riTHEmOSAhG8GNWg06E-zyq1EdmA/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbyZW1hUT7pNN6ZtO11vVdtzOcrVBiTlG_L9DMIiDIvFYNjzJyaa9UZv3F0N-wBXFJiO7g/exec'
     };
 
     const CACHE_KEY = `pwa_hogar_cache_${CONFIG_APP.scopeId}`;
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
     const OUTBOX_KEY = `pwa_hogar_outbox_v1_${CONFIG_APP.scopeId}`;
     const ICONO_GITHUB_URL = 'https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg';
-    const SECCIONES = ['avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses'];
+    const SECCIONES = ['avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses', 'papelera'];
+    const DIAS_RETENCION_PAPELERA = 30;
 
     const HORARIOS_AUTOBUSES = {
       tecoman: [
@@ -932,8 +1000,9 @@
       ]
     };
 
-    let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], semanaActual: '' };
+    let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], papelera: [], semanaActual: '' };
     let filtroBuses = 'todos';
+    let filtroPapelera = 'avisos';
     let reglaEditandoFila = null;
     let pendienteEditandoFila = null;
     let notaEditandoFila = null;
@@ -1004,6 +1073,22 @@
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa).filter(i => !estaEliminado('despensa', i, 'producto'));
       estadoApp.pendientes = (estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p, 'texto'));
       estadoApp.notas = (estadoApp.notas || []).filter(n => !estaEliminado('notas', n, 'texto'));
+      estadoApp.papelera = Array.isArray(estadoApp.papelera) ? estadoApp.papelera : [];
+    }
+
+    function aplicarRespuestaUnificada(data) {
+      if (!data) return;
+      if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
+      if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
+      if (Array.isArray(data.despensa)) estadoApp.despensa = normalizarListaDespensa(data.despensa);
+      if (Array.isArray(data.pendientes)) estadoApp.pendientes = data.pendientes;
+      if (Array.isArray(data.notas)) estadoApp.notas = data.notas;
+      if (Array.isArray(data.papelera)) estadoApp.papelera = data.papelera;
+      if (data.semanaActual) estadoApp.semanaActual = data.semanaActual;
+      if (data.hoy) estadoApp.hoy = data.hoy;
+      filtrarEliminadosEnEstado();
+      guardarCacheLocal();
+      renderTodo();
     }
 
     function guardarUltimaSeccion(tab) {
@@ -1027,7 +1112,8 @@
           ...estadoApp,
           despensa: normalizarListaDespensa(estadoApp.despensa),
           pendientes: Array.isArray(estadoApp.pendientes) ? estadoApp.pendientes : [],
-          notas: Array.isArray(estadoApp.notas) ? estadoApp.notas : []
+          notas: Array.isArray(estadoApp.notas) ? estadoApp.notas : [],
+          papelera: Array.isArray(estadoApp.papelera) ? estadoApp.papelera : []
         }));
       } catch (_) {}
     }
@@ -1122,14 +1208,7 @@
           actual.shift();
           guardarColaOffline(actual);
           huboCambios = true;
-          if (data) {
-            if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
-            if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
-            if (Array.isArray(data.despensa)) estadoApp.despensa = normalizarListaDespensa(data.despensa);
-            if (Array.isArray(data.pendientes)) estadoApp.pendientes = data.pendientes;
-            if (Array.isArray(data.notas)) estadoApp.notas = data.notas;
-            filtrarEliminadosEnEstado();
-          }
+          aplicarRespuestaUnificada(data);
         } catch (_) {
           break;
         }
@@ -1137,8 +1216,6 @@
 
       procesandoCola = false;
       if (huboCambios) {
-        guardarCacheLocal();
-        renderTodo();
         mostrarToast('Cambios pendientes sincronizados');
       }
     }
@@ -1151,6 +1228,7 @@
       apiPost(payload)
         .then(data => {
           if (typeof onSuccess === 'function') onSuccess(data);
+          else aplicarRespuestaUnificada(data);
           procesarColaOffline();
         })
         .catch(() => {
@@ -1210,7 +1288,8 @@
         despensa: { titulo: 'Despensa', icono: document.getElementById('brandSecDespensaIcon') },
         pendientes: { titulo: 'Pendientes', icono: document.getElementById('brandSecPendientesIcon') },
         notas: { titulo: 'Notas', icono: document.getElementById('brandSecNotasIcon') },
-        reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') }
+        reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
+        papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') }
       };
 
       const confSeccion = mapaSecciones[destino] || null;
@@ -1246,6 +1325,7 @@
       });
       actualizarEncabezadoSegunVista(destino);
       if (destino === 'autobuses') renderHorariosAutobuses(true);
+      if (destino === 'papelera') renderPapelera();
       if (persistir) guardarUltimaSeccion(destino);
       cerrarMenuHamburguesa();
     }
@@ -1411,11 +1491,49 @@
       }, 3000);
     }
 
+    function confirmarVaciarPapelera(btnEl) {
+      const total = (estadoApp.papelera || []).length;
+      if (!total) return mostrarToast('La papelera ya está vacía');
+
+      if (confirmacionesLimpiar.papelera) {
+        clearTimeout(confirmacionesLimpiar.papelera);
+        delete confirmacionesLimpiar.papelera;
+        btnEl.textContent = 'Vaciar Papelera';
+        btnEl.className = 'btn danger sm';
+        vaciarTodaPapelera();
+        return;
+      }
+
+      btnEl.textContent = '¿Vaciar Todo?';
+      btnEl.className = 'btn warn sm';
+      confirmacionesLimpiar.papelera = setTimeout(() => {
+        delete confirmacionesLimpiar.papelera;
+        btnEl.textContent = 'Vaciar Papelera';
+        btnEl.className = 'btn danger sm';
+      }, 3000);
+    }
+
+    function vaciarTodaPapelera() {
+      estadoApp.papelera = [];
+      guardarCacheLocal();
+      renderPapelera();
+      mostrarToast('Papelera vaciada');
+      sincronizarFondo({ action: 'vaciarPapelera', categoria: '' }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+    }
+
     function calcularFechaAvisoAutomatica(fechaEventoStr) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fechaEventoStr || ''))) return '';
       const [y, m, d] = fechaEventoStr.split('-').map(Number);
       const aviso = new Date(y, m - 1, d - 3);
       return `${aviso.getFullYear()}-${String(aviso.getMonth() + 1).padStart(2, '0')}-${String(aviso.getDate()).padStart(2, '0')}`;
+    }
+
+    function calcularDiasEntreIso(fechaA, fechaB) {
+      if (!fechaA || !fechaB) return null;
+      const p1 = String(fechaA).slice(0, 10).split('-').map(Number);
+      const p2 = String(fechaB).slice(0, 10).split('-').map(Number);
+      if (p1.length !== 3 || p2.length !== 3) return null;
+      return Math.round((Date.UTC(p2[0], p2[1] - 1, p2[2]) - Date.UTC(p1[0], p1[1] - 1, p1[2])) / 86400000);
     }
 
     async function apiGet(params = {}) {
@@ -1449,7 +1567,8 @@
             ...parsed,
             despensa: normalizarListaDespensa(parsed.despensa),
             pendientes: Array.isArray(parsed.pendientes) ? parsed.pendientes : [],
-            notas: Array.isArray(parsed.notas) ? parsed.notas : []
+            notas: Array.isArray(parsed.notas) ? parsed.notas : [],
+            papelera: Array.isArray(parsed.papelera) ? parsed.papelera : []
           };
           filtrarEliminadosEnEstado();
           renderTodo();
@@ -1475,23 +1594,18 @@
       try {
         await procesarColaOffline();
         const data = await apiGet({ action: 'estado', _t: Date.now() });
-        const despensaRemota = Array.isArray(data.despensa) ? normalizarListaDespensa(data.despensa) : estadoApp.despensa;
 
         if (leerColaOffline().length === 0) {
+          eliminadosRecientes.movimientos.clear();
           eliminadosRecientes.despensa.clear();
+          eliminadosRecientes.pendientes.clear();
+          eliminadosRecientes.notas.clear();
           borradosPendientesPorTexto.despensa.clear();
+          borradosPendientesPorTexto.pendientes.clear();
+          borradosPendientesPorTexto.notas.clear();
         }
 
-        estadoApp = {
-          ...estadoApp,
-          ...data,
-          despensa: despensaRemota,
-          pendientes: Array.isArray(data.pendientes) ? data.pendientes : (estadoApp.pendientes || []),
-          notas: Array.isArray(data.notas) ? data.notas : (estadoApp.notas || [])
-        };
-        filtrarEliminadosEnEstado();
-        guardarCacheLocal();
-        renderTodo();
+        aplicarRespuestaUnificada(data);
         if (mostrarAnimacion) {
           await new Promise(r => setTimeout(r, 250));
           finalizarAnimacionEstado('Actualización Completa');
@@ -1516,12 +1630,38 @@
       renderReglas();
       renderPendientes();
       renderNotas();
+      renderPapelera();
       renderHorariosAutobuses(false);
     }
 
     function renderMovimientos() {
       const movs = (estadoApp.movimientos || []).filter(m => !estaEliminado('movimientos', m, 'concepto'));
       const cont = document.getElementById('listaMovimientos');
+      const banner = document.getElementById('bannerRecordatorioAvisos');
+      const hoy = new Date();
+      const hoyIso = estadoApp.hoy || `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+      const urgentes = movs.filter(m => {
+        if (String(m.estado || 'Pendiente') !== 'Pendiente') return false;
+        const diff = calcularDiasEntreIso(hoyIso, m.fechaEvento);
+        return diff === 0 || diff === 1;
+      });
+
+      if (banner) {
+        if (urgentes.length > 0) {
+          banner.classList.remove('hidden');
+          const hoyCount = urgentes.filter(u => calcularDiasEntreIso(hoyIso, u.fechaEvento) === 0).length;
+          const mananaCount = urgentes.filter(u => calcularDiasEntreIso(hoyIso, u.fechaEvento) === 1).length;
+          const partes = [];
+          if (hoyCount) partes.push(`${hoyCount} Para Hoy`);
+          if (mananaCount) partes.push(`${mananaCount} Para Mañana`);
+          banner.innerHTML = `<span>Recordatorio: ${partes.join(' · ')}</span><span class="badge b-warn">Atención</span>`;
+        } else {
+          banner.classList.add('hidden');
+          banner.innerHTML = '';
+        }
+      }
+
       if (!movs.length) {
         cont.innerHTML = `<div class="card compacta sub">No hay avisos. Crea un evento en Agenda.</div>`;
         return;
@@ -1529,7 +1669,15 @@
 
       cont.innerHTML = movs.map(m => {
         const estadoActual = String(m.estado || 'Pendiente');
-        const badgeEstado = estadoActual !== 'Pendiente' ? `<span class="badge b-ok">${estadoActual}</span>` : '';
+        const diff = calcularDiasEntreIso(hoyIso, m.fechaEvento);
+        let badgeUrgencia = '';
+        if (estadoActual === 'Pendiente' && diff === 0) {
+          badgeUrgencia = `<span class="badge b-warn">Hoy</span>`;
+        } else if (estadoActual === 'Pendiente' && diff === 1) {
+          badgeUrgencia = `<span class="badge b-info">Mañana</span>`;
+        } else if (estadoActual !== 'Pendiente') {
+          badgeUrgencia = `<span class="badge b-ok">${estadoActual}</span>`;
+        }
         const horaStr = String(m.horaEvento || '').trim();
         const lineaHora = horaStr ? `<div>Hora Del Evento: <b>${capitalizarPalabras(horaStr)}</b></div>` : '';
 
@@ -1539,7 +1687,7 @@
               <div style="flex:1; min-width:0;">
                 <div class="row" style="margin-bottom:3px; justify-content:flex-start;">
                   <strong class="prod-texto">${m.concepto}</strong>
-                  ${badgeEstado}
+                  ${badgeUrgencia}
                 </div>
                 <div class="fechas-aviso-linea">
                   <div>Fecha Del Evento: <b>${formatearFechaTexto(m.fechaEvento)}</b></div>
@@ -1559,7 +1707,7 @@
       const item = (estadoApp.movimientos || []).find(m => m.fila === fila);
       abrirModalConfirmacion(
         '¿Eliminar aviso?',
-        `Se eliminará ${item ? `"${item.concepto}"` : 'este aviso'} de tu lista de avisos.`,
+        `Se moverá ${item ? `"${item.concepto}"` : 'este aviso'} a la papelera por 30 días.`,
         () => eliminarMovimiento(fila, btnEl)
       );
     }
@@ -1577,20 +1725,27 @@
         await new Promise(r => setTimeout(r, 240));
       }
 
+      if (itemObjetivo) {
+        estadoApp.papelera = estadoApp.papelera || [];
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'avisos',
+          fechaEliminado: new Date().toISOString().slice(0, 10),
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...itemObjetivo, eliminadoTimestamp: Date.now() }
+        });
+      }
+
       estadoApp.movimientos = (estadoApp.movimientos || []).filter(m => !estaEliminado('movimientos', m, 'concepto'));
       guardarCacheLocal();
       renderMovimientos();
-      mostrarToast('Aviso eliminado');
+      renderPapelera();
+      mostrarToast('Movido a papelera');
 
       if (fila > 0) {
-        sincronizarFondo({ action: 'eliminarMovimiento', fila }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.movimientos)) {
-            estadoApp.movimientos = data.movimientos;
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderMovimientos();
-          }
+        sincronizarFondo({ action: 'eliminarMovimiento', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('movimientos', fila, conceptoObjetivo);
+          aplicarRespuestaUnificada(data);
         });
       }
     }
@@ -1626,7 +1781,7 @@
       guardarCacheLocal();
       renderDespensa();
       if (fila > 0) {
-        sincronizarFondo({ action: 'toggleItemDespensa', fila, comprado: checked });
+        sincronizarFondo({ action: 'toggleItemDespensa', fila, comprado: checked }, 'Guardado en cola offline', aplicarRespuestaUnificada);
       }
     }
 
@@ -1634,24 +1789,28 @@
       const items = estadoApp.despensa || [];
       if (!items.length) return;
       const filas = [];
+      estadoApp.papelera = estadoApp.papelera || [];
       items.forEach(i => {
         marcarEliminado('despensa', i.fila, i.producto);
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'despensa',
+          fechaEliminado: new Date().toISOString().slice(0, 10),
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...i, eliminadoTimestamp: Date.now() }
+        });
         if (i.fila > 0) filas.push(i.fila);
       });
       estadoApp.despensa = [];
       guardarCacheLocal();
       renderDespensa();
-      mostrarToast('Despensa limpiada');
+      renderPapelera();
+      mostrarToast('Despensa enviada a papelera');
 
       filas.forEach(fila => {
-        sincronizarFondo({ action: 'eliminarItemDespensa', fila }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.despensa)) {
-            estadoApp.despensa = normalizarListaDespensa(data.despensa);
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderDespensa();
-          }
+        sincronizarFondo({ action: 'eliminarItemDespensa', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('despensa', fila, '');
+          aplicarRespuestaUnificada(data);
         });
       });
     }
@@ -1692,21 +1851,14 @@
         action: 'agregarItemDespensa',
         semana,
         item: { producto, categoria: 'General', cantidad }
-      }, 'Guardado en cola offline', data => {
-        if (Array.isArray(data.despensa)) {
-          estadoApp.despensa = normalizarListaDespensa(data.despensa);
-          filtrarEliminadosEnEstado();
-          guardarCacheLocal();
-          renderDespensa();
-        }
-      });
+      }, 'Guardado en cola offline', aplicarRespuestaUnificada);
     }
 
     function solicitarBorrarItem(fila, btnEl) {
       const item = (estadoApp.despensa || []).find(i => i.fila === fila);
       abrirModalConfirmacion(
         '¿Eliminar producto?',
-        `Se quitará ${item ? `"${capitalizarPalabras(item.producto)}"` : 'este producto'} de la lista de despensa.`,
+        `Se moverá ${item ? `"${capitalizarPalabras(item.producto)}"` : 'este producto'} a la papelera por 30 días.`,
         () => borrarItem(fila, btnEl)
       );
     }
@@ -1723,20 +1875,28 @@
         requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
         await new Promise(r => setTimeout(r, 240));
       }
+
+      if (itemObjetivo) {
+        estadoApp.papelera = estadoApp.papelera || [];
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'despensa',
+          fechaEliminado: new Date().toISOString().slice(0, 10),
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...itemObjetivo, eliminadoTimestamp: Date.now() }
+        });
+      }
+
       estadoApp.despensa = (estadoApp.despensa || []).filter(i => !estaEliminado('despensa', i, 'producto'));
       guardarCacheLocal();
       renderDespensa();
-      mostrarToast('Eliminado');
+      renderPapelera();
+      mostrarToast('Movido a papelera');
 
       if (fila > 0) {
-        sincronizarFondo({ action: 'eliminarItemDespensa', fila }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.despensa)) {
-            estadoApp.despensa = normalizarListaDespensa(data.despensa);
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderDespensa();
-          }
+        sincronizarFondo({ action: 'eliminarItemDespensa', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('despensa', fila, prodObjetivo);
+          aplicarRespuestaUnificada(data);
         });
       }
     }
@@ -1804,15 +1964,8 @@
         }, 320);
         mostrarToast('Pendiente actualizado');
 
-        if (filaEditar > 0) sincronizarFondo({ action: 'eliminarPendiente', fila: filaEditar });
-        sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.pendientes)) {
-            estadoApp.pendientes = data.pendientes;
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderPendientes();
-          }
-        });
+        if (filaEditar > 0) sincronizarFondo({ action: 'eliminarPendiente', fila: filaEditar, moverAPapelera: false });
+        sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline', aplicarRespuestaUnificada);
         return;
       }
 
@@ -1829,14 +1982,7 @@
       }, 320);
       mostrarToast('Pendiente guardado');
 
-      sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline', data => {
-        if (Array.isArray(data.pendientes)) {
-          estadoApp.pendientes = data.pendientes;
-          filtrarEliminadosEnEstado();
-          guardarCacheLocal();
-          renderPendientes();
-        }
-      });
+      sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline', aplicarRespuestaUnificada);
     }
 
     function toggleCheckPendiente(fila, checked) {
@@ -1845,32 +1991,36 @@
       );
       guardarCacheLocal();
       renderPendientes();
-      if (fila > 0) sincronizarFondo({ action: 'togglePendiente', fila, completado: checked });
+      if (fila > 0) sincronizarFondo({ action: 'togglePendiente', fila, completado: checked }, 'Guardado en cola offline', aplicarRespuestaUnificada);
     }
 
     function limpiarTodosPendientes() {
       const items = estadoApp.pendientes || [];
       if (!items.length) return;
       const filas = [];
+      estadoApp.papelera = estadoApp.papelera || [];
       items.forEach(p => {
         marcarEliminado('pendientes', p.fila, p.texto);
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'pendientes',
+          fechaEliminado: new Date().toISOString().slice(0, 10),
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...p, eliminadoTimestamp: Date.now() }
+        });
         if (p.fila > 0) filas.push(p.fila);
       });
       filas.sort((a, b) => b - a);
       estadoApp.pendientes = [];
       guardarCacheLocal();
       renderPendientes();
-      mostrarToast('Pendientes limpiados');
+      renderPapelera();
+      mostrarToast('Pendientes enviados a papelera');
 
       filas.forEach(fila => {
-        sincronizarFondo({ action: 'eliminarPendiente', fila }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.pendientes)) {
-            estadoApp.pendientes = data.pendientes;
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderPendientes();
-          }
+        sincronizarFondo({ action: 'eliminarPendiente', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('pendientes', fila, '');
+          aplicarRespuestaUnificada(data);
         });
       });
     }
@@ -1879,7 +2029,7 @@
       const item = (estadoApp.pendientes || []).find(p => p.fila === fila);
       abrirModalConfirmacion(
         '¿Eliminar pendiente?',
-        `Se eliminará ${item ? `"${capitalizarPalabras(item.texto)}"` : 'este pendiente'} de tu lista.`,
+        `Se moverá ${item ? `"${capitalizarPalabras(item.texto)}"` : 'este pendiente'} a la papelera por 30 días.`,
         () => borrarPendiente(fila, btnEl)
       );
     }
@@ -1896,20 +2046,28 @@
         requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
         await new Promise(r => setTimeout(r, 240));
       }
+
+      if (itemObjetivo) {
+        estadoApp.papelera = estadoApp.papelera || [];
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'pendientes',
+          fechaEliminado: new Date().toISOString().slice(0, 10),
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...itemObjetivo, eliminadoTimestamp: Date.now() }
+        });
+      }
+
       estadoApp.pendientes = (estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p, 'texto'));
       guardarCacheLocal();
       renderPendientes();
-      mostrarToast('Eliminado');
+      renderPapelera();
+      mostrarToast('Movido a papelera');
 
       if (fila > 0) {
-        sincronizarFondo({ action: 'eliminarPendiente', fila }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.pendientes)) {
-            estadoApp.pendientes = data.pendientes;
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderPendientes();
-          }
+        sincronizarFondo({ action: 'eliminarPendiente', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('pendientes', fila, textoObjetivo);
+          aplicarRespuestaUnificada(data);
         });
       }
     }
@@ -1925,23 +2083,52 @@
       mostrarToast('Editando nota');
     }
 
+    function toggleFijarNota(fila) {
+      const actual = (estadoApp.notas || []).find(n => n.fila === fila);
+      if (!actual) return;
+      const nuevoEstadoFijada = !Boolean(actual.fijada);
+      estadoApp.notas = (estadoApp.notas || []).map(n =>
+        n.fila === fila ? { ...n, fijada: nuevoEstadoFijada } : n
+      );
+      estadoApp.notas.sort((a, b) => (a.fijada === b.fijada ? 0 : (a.fijada ? -1 : 1)));
+      guardarCacheLocal();
+      renderNotas();
+      mostrarToast(nuevoEstadoFijada ? 'Nota fijada arriba' : 'Nota desfijada');
+
+      if (fila > 0) {
+        sincronizarFondo({ action: 'toggleFijarNota', fila, fijada: nuevoEstadoFijada }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      }
+    }
+
     function renderNotas() {
-      const items = (estadoApp.notas || []).filter(n => !estaEliminado('notas', n, 'texto'));
+      const items = (estadoApp.notas || [])
+        .filter(n => !estaEliminado('notas', n, 'texto'))
+        .sort((a, b) => (Boolean(a.fijada) === Boolean(b.fijada) ? 0 : (a.fijada ? -1 : 1)));
       const cont = document.getElementById('listaNotas');
       if (!items.length) {
         cont.innerHTML = `<div class="card compacta sub">No hay notas.</div>`;
         return;
       }
 
-      cont.innerHTML = items.map(n => `
-        <div id="item-nota-${n.fila}" class="card compacta row no-wrap" style="align-items:flex-start;">
-          <div class="nota-texto">${capitalizarPalabras(n.texto)}</div>
-          <div class="item-acciones">
-            <button class="btn secondary sm" aria-label="Editar nota" onclick="prepararEdicionNota(${n.fila})">✎</button>
-            <button class="btn danger sm" aria-label="Eliminar nota" onclick="solicitarBorrarNota(${n.fila}, this)">✕</button>
+      cont.innerHTML = items.map(n => {
+        const fijada = Boolean(n.fijada);
+        const badgeFijada = fijada ? `<span class="badge b-warn" style="margin-right:6px;">Fijada</span>` : '';
+        return `
+          <div id="item-nota-${n.fila}" class="card compacta row no-wrap ${fijada ? 'nota-fijada' : ''}" style="align-items:flex-start;">
+            <div class="nota-texto">${badgeFijada}${capitalizarPalabras(n.texto)}</div>
+            <div class="item-acciones">
+              <button
+                class="btn secondary sm ${fijada ? 'fijada-activa' : ''}"
+                aria-label="${fijada ? 'Desfijar nota' : 'Fijar nota'}"
+                title="${fijada ? 'Desfijar nota' : 'Fijar nota arriba'}"
+                onclick="toggleFijarNota(${n.fila})"
+              >📌</button>
+              <button class="btn secondary sm" aria-label="Editar nota" onclick="prepararEdicionNota(${n.fila})">✎</button>
+              <button class="btn danger sm" aria-label="Eliminar nota" onclick="solicitarBorrarNota(${n.fila}, this)">✕</button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function agregarNota() {
@@ -1954,10 +2141,13 @@
       estadoApp.notas = estadoApp.notas || [];
 
       if (filaEditar !== null) {
-        estadoApp.notas = estadoApp.notas.map(n => n.fila === filaEditar ? { ...n, texto } : n);
+        const prev = estadoApp.notas.find(n => n.fila === filaEditar);
+        const fijadaPrev = prev ? Boolean(prev.fijada) : false;
+        estadoApp.notas = estadoApp.notas.map(n => n.fila === filaEditar ? { ...n, texto, fijada: fijadaPrev } : n);
         notaEditandoFila = null;
         guardarCacheLocal();
         document.getElementById('notaTexto').value = '';
+        document.getElementById('btnGuardarNota').textContent = 'Guardar Nota';
         renderNotas();
 
         btn.className = 'btn completado full';
@@ -1968,19 +2158,13 @@
         }, 320);
         mostrarToast('Nota actualizada');
 
-        if (filaEditar > 0) sincronizarFondo({ action: 'eliminarNota', fila: filaEditar });
-        sincronizarFondo({ action: 'agregarNota', nota: { texto } }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.notas)) {
-            estadoApp.notas = data.notas;
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderNotas();
-          }
-        });
+        if (filaEditar > 0) sincronizarFondo({ action: 'eliminarNota', fila: filaEditar, moverAPapelera: false });
+        sincronizarFondo({ action: 'agregarNota', nota: { texto, fijada: fijadaPrev } }, 'Guardado en cola offline', aplicarRespuestaUnificada);
         return;
       }
 
-      estadoApp.notas.unshift({ fila: tempIdCounter--, texto });
+      estadoApp.notas.push({ fila: tempIdCounter--, texto, fijada: false });
+      estadoApp.notas.sort((a, b) => (Boolean(a.fijada) === Boolean(b.fijada) ? 0 : (a.fijada ? -1 : 1)));
       guardarCacheLocal();
       document.getElementById('notaTexto').value = '';
       renderNotas();
@@ -1993,45 +2177,42 @@
       }, 320);
       mostrarToast('Nota guardada');
 
-      sincronizarFondo({ action: 'agregarNota', nota: { texto } }, 'Guardado en cola offline', data => {
-        if (Array.isArray(data.notas)) {
-          estadoApp.notas = data.notas;
-          filtrarEliminadosEnEstado();
-          guardarCacheLocal();
-          renderNotas();
-        }
-      });
+      sincronizarFondo({ action: 'agregarNota', nota: { texto, fijada: false } }, 'Guardado en cola offline', aplicarRespuestaUnificada);
     }
 
     function limpiarTodasNotas() {
       const items = estadoApp.notas || [];
       if (!items.length) return;
       const filas = [];
+      estadoApp.papelera = estadoApp.papelera || [];
       items.forEach(n => {
         marcarEliminado('notas', n.fila, n.texto);
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'notas',
+          fechaEliminado: new Date().toISOString().slice(0, 10),
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...n, eliminadoTimestamp: Date.now() }
+        });
         if (n.fila > 0) filas.push(n.fila);
       });
       filas.sort((a, b) => b - a);
       estadoApp.notas = [];
       guardarCacheLocal();
       renderNotas();
-      mostrarToast('Notas limpiadas');
+      renderPapelera();
+      mostrarToast('Notas enviadas a papelera');
 
       filas.forEach(fila => {
-        sincronizarFondo({ action: 'eliminarNota', fila }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.notas)) {
-            estadoApp.notas = data.notas;
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderNotas();
-          }
+        sincronizarFondo({ action: 'eliminarNota', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('notas', fila, '');
+          aplicarRespuestaUnificada(data);
         });
       });
     }
 
     function solicitarBorrarNota(fila, btnEl) {
-      abrirModalConfirmacion('¿Eliminar nota?', 'Esta nota se eliminará de forma permanente.', () => borrarNota(fila, btnEl));
+      abrirModalConfirmacion('¿Eliminar nota?', 'Esta nota se moverá a la papelera por 30 días.', () => borrarNota(fila, btnEl));
     }
 
     async function borrarNota(fila, btnEl) {
@@ -2046,20 +2227,28 @@
         requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
         await new Promise(r => setTimeout(r, 240));
       }
+
+      if (itemObjetivo) {
+        estadoApp.papelera = estadoApp.papelera || [];
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'notas',
+          fechaEliminado: new Date().toISOString().slice(0, 10),
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...itemObjetivo, eliminadoTimestamp: Date.now() }
+        });
+      }
+
       estadoApp.notas = (estadoApp.notas || []).filter(n => !estaEliminado('notas', n, 'texto'));
       guardarCacheLocal();
       renderNotas();
-      mostrarToast('Eliminada');
+      renderPapelera();
+      mostrarToast('Movida a papelera');
 
       if (fila > 0) {
-        sincronizarFondo({ action: 'eliminarNota', fila }, 'Guardado en cola offline', data => {
-          if (Array.isArray(data.notas)) {
-            estadoApp.notas = data.notas;
-            filtrarEliminadosEnEstado();
-            guardarCacheLocal();
-            renderNotas();
-          }
+        sincronizarFondo({ action: 'eliminarNota', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('notas', fila, textoObjetivo);
+          aplicarRespuestaUnificada(data);
         });
       }
     }
@@ -2164,14 +2353,143 @@
           diasAviso: 3,
           activo: 'SI'
         }
-      }, 'Guardado en cola offline', data => {
-        if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
-        if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
-        filtrarEliminadosEnEstado();
-        guardarCacheLocal();
-        renderMovimientos();
-        renderReglas();
+      }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+    }
+
+    function setFiltroPapelera(cat) {
+      filtroPapelera = cat;
+      document.querySelectorAll('#filtrosPapelera button[data-cat]').forEach(btn => {
+        btn.classList.toggle('perfil-activo', btn.getAttribute('data-cat') === cat);
       });
+      renderPapelera();
+    }
+
+    function describirElementoPapelera(item) {
+      const d = (item && item.datos) || {};
+      if (item.categoria === 'despensa') {
+        const cant = d.cantidad ? ` (${d.cantidad})` : '';
+        return `${capitalizarPalabras(d.producto || 'Producto')}${cant}`;
+      }
+      if (item.categoria === 'pendientes' || item.categoria === 'notas') {
+        return capitalizarPalabras(d.texto || 'Elemento');
+      }
+      if (item.categoria === 'avisos' || item.categoria === 'reglas') {
+        const f = d.fechaEvento ? ` · ${formatearFechaTexto(d.fechaEvento)}` : '';
+        return `${capitalizarPalabras(d.concepto || 'Evento')}${f}`;
+      }
+      return 'Elemento';
+    }
+
+    function renderPapelera() {
+      const cont = document.getElementById('listaPapelera');
+      if (!cont) return;
+      const items = (estadoApp.papelera || []).filter(it => String(it.categoria || '').toLowerCase() === filtroPapelera);
+
+      if (!items.length) {
+        cont.innerHTML = `<div class="card compacta sub">No hay elementos en la papelera de ${capitalizarPalabras(filtroPapelera)}.</div>`;
+        return;
+      }
+
+      cont.innerHTML = items.map(it => {
+        const dias = Number.isFinite(Number(it.diasRestantes)) ? Number(it.diasRestantes) : DIAS_RETENCION_PAPELERA;
+        return `
+          <div id="item-pap-${it.fila}" class="card compacta row no-wrap">
+            <div style="flex:1; min-width:0;">
+              <div class="prod-texto"><b>${describirElementoPapelera(it)}</b></div>
+              <div class="sub">Eliminado: ${formatearFechaTexto(it.fechaEliminado)} · Restan ${dias} Días</div>
+            </div>
+            <div class="item-acciones">
+              <button class="btn sm" onclick="recuperarElementoPapelera(${it.fila})">Recuperar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function recuperarElementoPapelera(fila) {
+      const lista = estadoApp.papelera || [];
+      const item = lista.find(x => Number(x.fila) === Number(fila));
+      if (!item) return;
+
+      const cat = String(item.categoria || '').toLowerCase();
+      const d = item.datos || {};
+
+      estadoApp.papelera = lista.filter(x => Number(x.fila) !== Number(fila));
+
+      if (cat === 'despensa') {
+        limpiarMarcaEliminado('despensa', null, d.producto);
+        estadoApp.despensa = estadoApp.despensa || [];
+        estadoApp.despensa.unshift({
+          fila: tempIdCounter--,
+          semana: d.semana || estadoApp.semanaActual || '',
+          producto: d.producto || '',
+          categoria: d.categoria || 'General',
+          cantidad: d.cantidad || '',
+          estado: d.estado || 'Pendiente',
+          frecuente: 'NO'
+        });
+      } else if (cat === 'pendientes') {
+        limpiarMarcaEliminado('pendientes', null, d.texto);
+        estadoApp.pendientes = estadoApp.pendientes || [];
+        estadoApp.pendientes.unshift({
+          fila: tempIdCounter--,
+          texto: d.texto || '',
+          estado: d.estado || 'Pendiente'
+        });
+      } else if (cat === 'notas') {
+        limpiarMarcaEliminado('notas', null, d.texto);
+        estadoApp.notas = estadoApp.notas || [];
+        estadoApp.notas.unshift({
+          fila: tempIdCounter--,
+          texto: d.texto || '',
+          fecha: d.fecha || '',
+          fijada: Boolean(d.fijada)
+        });
+        estadoApp.notas.sort((a, b) => (Boolean(a.fijada) === Boolean(b.fijada) ? 0 : (a.fijada ? -1 : 1)));
+      } else if (cat === 'reglas') {
+        estadoApp.reglas = estadoApp.reglas || [];
+        estadoApp.reglas.unshift({
+          fila: tempIdCounter--,
+          concepto: d.concepto || '',
+          tipo: d.tipo || 'General',
+          fechaEvento: d.fechaEvento || '',
+          reglaDia: d.fechaEvento || '',
+          diasAviso: d.diasAviso || 3,
+          montoEstimado: d.montoEstimado || 0,
+          activo: 'SI',
+          horaEvento: d.horaEvento || ''
+        });
+      } else if (cat === 'avisos') {
+        limpiarMarcaEliminado('movimientos', null, d.concepto);
+        estadoApp.movimientos = estadoApp.movimientos || [];
+        estadoApp.movimientos.unshift({
+          fila: tempIdCounter--,
+          mes: d.mes || '',
+          concepto: d.concepto || '',
+          tipo: d.tipo || 'General',
+          fechaEvento: d.fechaEvento || '',
+          horaEvento: d.horaEvento || '',
+          fechaAviso: d.fechaAviso || '',
+          monto: d.monto || 0,
+          estado: d.estado || 'Pendiente',
+          fechaConfirmacion: d.fechaConfirmacion || '',
+          tocaAviso: false
+        });
+      }
+
+      guardarCacheLocal();
+      renderTodo();
+      mostrarToast('Elemento recuperado');
+
+      if (fila > 0) {
+        sincronizarFondo({ action: 'recuperarDePapelera', fila, semana: estadoApp.semanaActual || '' }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      } else {
+        sincronizarFondo({
+          action: 'agregarItemDespensa',
+          semana: estadoApp.semanaActual || '',
+          item: d
+        }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      }
     }
 
     (function initPwa() {
@@ -2198,7 +2516,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'hogarapp-offline-v21';
+          const CACHE_NAME = 'hogarapp-offline-v23';
           const URLS_BASE = ['./', './index.html', '${ICONO_GITHUB_URL}'];
 
           self.addEventListener('install', event => {
