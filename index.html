@@ -696,6 +696,90 @@
       text-align: center;
     }
 
+    .tutorial-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1150;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .tutorial-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .tutorial-box {
+      width: min(94vw, 390px);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #1e293b;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tutorial-overlay.visible .tutorial-box {
+      transform: translateY(0) scale(1);
+    }
+    .tutorial-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+    .tutorial-intro {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .tutorial-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tutorial-item {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .tutorial-item-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+    .tutorial-item-head svg {
+      flex-shrink: 0;
+    }
+    .tutorial-item strong {
+      color: #7dd3fc;
+      display: inline;
+      font-size: 0.8rem;
+    }
+    .tutorial-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
     .welcome-overlay {
       position: fixed;
       inset: 0;
@@ -760,6 +844,104 @@
       gap: 8px;
     }
 
+    .bienvenida-hero {
+      position: relative;
+      min-height: calc(100vh - 82px);
+      min-height: calc(100dvh - 82px);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.72) 55%, rgba(15, 23, 42, 0.94) 100%),
+        url('https://ingarrezola.github.io/HogarAppv2/img/pareja.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      animation: bienvenidaFondoEntrada 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .bienvenida-glass {
+      width: 100%;
+      max-width: 340px;
+      padding: 26px 20px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: bienvenidaCardEntrada 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+    .bienvenida-logo-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      padding: 4px;
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.65), rgba(56, 189, 248, 0.55));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      animation: bienvenidaLogoFlotar 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+    }
+    .bienvenida-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      object-fit: cover;
+      display: block;
+    }
+    .bienvenida-titulo {
+      margin: 4px 0 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #bbf7d0 55%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: bienvenidaTextoEntrada 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+    }
+    .bienvenida-subtitulo {
+      margin: 0 0 6px;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+      animation: bienvenidaTextoEntrada 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.46s both;
+    }
+    .bienvenida-acciones {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+      animation: bienvenidaTextoEntrada 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.56s both;
+    }
+    @keyframes bienvenidaFondoEntrada {
+      0% { opacity: 0; transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes bienvenidaCardEntrada {
+      0% { opacity: 0; transform: translateY(22px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes bienvenidaLogoFlotar {
+      0% { opacity: 0; transform: scale(0.82) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes bienvenidaTextoEntrada {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -779,6 +961,11 @@
           <path d="M5 9.5V20h14V9.5"></path>
           <path d="M9 14h6"></path>
           <path d="M10 14l1 4h3l1-4"></path>
+        </svg>
+        <svg id="brandSecBienvenidaIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5" stroke="#4ade80"></path>
+          <path d="M5 9.5V20h14V9.5" stroke="#38bdf8" fill="rgba(56,189,248,0.16)"></path>
+          <path d="M12 14.5c1.2-1.3 3.2-1.1 3.8.5.5 1.3-.4 2.7-3.8 4.5-3.4-1.8-4.3-3.2-3.8-4.5.6-1.6 2.6-1.8 3.8-.5z" stroke="#f472b6" fill="rgba(244,114,182,0.35)"></path>
         </svg>
         <svg id="brandSecAvisosIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#fbbf24" fill="rgba(251,191,36,0.22)"></path>
@@ -818,6 +1005,11 @@
           <polyline points="7 10 12 15 17 10"></polyline>
           <path d="M5 20h14"></path>
         </svg>
+        <svg id="brandSecTutorialIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" stroke="#38bdf8" fill="rgba(56,189,248,0.14)"></circle>
+          <path d="M9.5 9a2.5 2.5 0 0 1 4.6 1.3c0 1.7-2.1 2.2-2.1 3.7" stroke="#fbbf24"></path>
+          <circle cx="12" cy="17.2" r="1" fill="#4ade80" stroke="#4ade80"></circle>
+        </svg>
         <svg id="brandBusIcon" style="display:none;" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <rect x="4" y="3" width="16" height="15" rx="3" fill="rgba(56,189,248,0.16)"></rect>
           <line x1="4" y1="11.5" x2="20" y2="11.5"></line>
@@ -851,6 +1043,14 @@
       </button>
 
       <div id="menuHamburguesa" class="hamburger-dropdown" role="menu">
+        <button id="menu-bienvenida" class="hamburger-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('bienvenida')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5" stroke="#4ade80"></path>
+            <path d="M5 9.5V20h14V9.5" stroke="#38bdf8" fill="rgba(56,189,248,0.16)"></path>
+            <path d="M12 14.5c1.2-1.3 3.2-1.1 3.8.5.5 1.3-.4 2.7-3.8 4.5-3.4-1.8-4.3-3.2-3.8-4.5.6-1.6 2.6-1.8 3.8-.5z" stroke="#f472b6" fill="rgba(244,114,182,0.35)"></path>
+          </svg>
+          <span>Bienvenido</span>
+        </button>
         <button id="menu-avisos" class="hamburger-item active" type="button" role="menuitem" onclick="irASeccionDesdeMenu('avisos')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#fbbf24" fill="rgba(251,191,36,0.22)"></path>
@@ -912,6 +1112,14 @@
           </svg>
           <span>Papelera</span>
         </button>
+        <button id="menu-tutorial" class="hamburger-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('tutorial')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="#38bdf8" fill="rgba(56,189,248,0.14)"></circle>
+            <path d="M9.5 9a2.5 2.5 0 0 1 4.6 1.3c0 1.7-2.1 2.2-2.1 3.7" stroke="#fbbf24"></path>
+            <circle cx="12" cy="17.2" r="1" fill="#4ade80" stroke="#4ade80"></circle>
+          </svg>
+          <span>Tutorial</span>
+        </button>
         <div class="hamburger-sep"></div>
         <button id="menu-instalar" class="hamburger-item" type="button" role="menuitem" onclick="abrirSeccionInstalarApp()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -958,6 +1166,101 @@
     </div>
   </div>
 
+  <div id="tutorialOverlay" class="tutorial-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="tutorial-box">
+      <h3 class="tutorial-title">Guía Rápida De HogarApp</h3>
+      <p class="tutorial-intro">
+        Usa el botón <b>Menú</b> arriba a la derecha para moverte entre secciones:
+      </p>
+      <div class="tutorial-list">
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#fbbf24" fill="rgba(251,191,36,0.22)"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#f97316"></path>
+            </svg>
+            <strong>Avisos</strong>
+          </div>
+          Aquí ves los recordatorios próximos (como eventos para hoy o mañana) y puedes eliminar los que ya no necesites.
+        </div>
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="20" r="1.7" fill="#4ade80" stroke="#4ade80"></circle>
+              <circle cx="18" cy="20" r="1.7" fill="#38bdf8" stroke="#38bdf8"></circle>
+              <path d="M2 3h3l2.4 11.5a2 2 0 0 0 2 1.5h8.8a2 2 0 0 0 1.95-1.55L22 7H6.2" stroke="#38bdf8"></path>
+              <path d="M9 7h9l-1 5H10" stroke="#4ade80" fill="rgba(74,222,128,0.18)"></path>
+            </svg>
+            <strong>Despensa</strong>
+          </div>
+          Aquí agregas productos y cantidades de la lista semanal, marcas lo ya comprado y limpias todo cuando termines.
+        </div>
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="#38bdf8" fill="rgba(56,189,248,0.15)"></rect>
+              <path d="M8 12l2.2 2.2L16 9" stroke="#4ade80"></path>
+            </svg>
+            <strong>Pendientes</strong>
+          </div>
+          Aquí anotas tareas pendientes, las editas o las marcas como completadas.
+        </div>
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="#fbbf24" fill="rgba(251,191,36,0.16)"></path>
+              <path d="M14 3v6h6" stroke="#38bdf8"></path>
+              <line x1="8" y1="13" x2="16" y2="13" stroke="#4ade80"></line>
+              <line x1="8" y1="17" x2="13" y2="17" stroke="#f472b6"></line>
+            </svg>
+            <strong>Notas</strong>
+          </div>
+          Aquí guardas notas rápidas, fijas arriba las más importantes, las editas o las eliminas.
+        </div>
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#c084fc" fill="rgba(192,132,252,0.16)"></rect>
+              <path d="M9 2h6v3H9z" stroke="#f472b6" fill="rgba(244,114,182,0.25)"></path>
+              <line x1="8.5" y1="10.5" x2="15.5" y2="10.5" stroke="#4ade80"></line>
+              <line x1="8.5" y1="14" x2="15.5" y2="14" stroke="#38bdf8"></line>
+              <line x1="8.5" y1="17.5" x2="13" y2="17.5" stroke="#fbbf24"></line>
+            </svg>
+            <strong>Agenda</strong>
+          </div>
+          Aquí creas o editas eventos con nombre, fecha y hora para que aparezcan en Avisos.
+        </div>
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="15" rx="3" stroke="#38bdf8" fill="rgba(56,189,248,0.16)"></rect>
+              <line x1="4" y1="12" x2="20" y2="12" stroke="#38bdf8"></line>
+              <circle cx="8" cy="15.5" r="1.2" fill="#4ade80" stroke="#4ade80"></circle>
+              <circle cx="16" cy="15.5" r="1.2" fill="#4ade80" stroke="#4ade80"></circle>
+              <path d="M7 18v2.5M17 18v2.5" stroke="#fbbf24"></path>
+            </svg>
+            <strong>Horarios Autobuses</strong>
+          </div>
+          Aquí consultas las salidas del día entre Tecomán y Madrid, ves la próxima salida y filtras por próximos.
+        </div>
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+            <strong>Papelera</strong>
+          </div>
+          Aquí recuperas elementos eliminados en un plazo maximo de 30 días o vacías la papelera.
+        </div>
+      </div>
+      <div class="tutorial-actions">
+        <button type="button" class="btn" onclick="cerrarTutorialYEntrar()">Entendido</button>
+      </div>
+    </div>
+  </div>
 
   <div id="welcomeOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="welcome-box">
@@ -969,7 +1272,7 @@
       />
       <h2 class="welcome-title">Bienvenido A HogarApp</h2>
       <p class="welcome-desc">
-        ¿Deseas instalar la aplicación en tu dispositivo para acceder más rápido o usarla directamente en el navegador?
+        ¿Deseas instalar la aplicación en tu dispositivo o usarla en el navegador?
       </p>
       <div class="welcome-actions">
         <button id="btnBienvenidaInstalar" type="button" class="btn" onclick="instalarDesdeBienvenida()">
@@ -986,6 +1289,22 @@
 
   <main>
     <div id="appContenido">
+      <section id="vista-bienvenida" class="hidden">
+        <div class="bienvenida-hero">
+          <div class="bienvenida-glass">
+            <h2 class="bienvenida-titulo">Bienvenido</h2>
+            <p class="bienvenida-subtitulo">
+              🏡 “Todo Lo Importante De Nuestro Hogar En Un Solo Lugar” ✨
+            </p>
+            <div class="bienvenida-acciones">
+              <button type="button" class="btn" onclick="entrarDesdeSeccionBienvenida()">
+                Comenzar
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="vista-avisos">
         <div id="bannerRecordatorioAvisos" class="banner-alerta hidden"></div>
         <div id="listaMovimientos" class="lista-scroll"></div>
@@ -1142,6 +1461,99 @@
         <div id="listaPapelera" class="lista-scroll"></div>
       </section>
 
+      <section id="vista-tutorial" class="hidden">
+        <div class="card compacta">
+          <strong style="display:block; margin-bottom:4px; font-size:0.92rem; color:#4ade80;">Guía Rápida De HogarApp</strong>
+          <p class="tutorial-intro">
+            Usa el botón <b>Menú</b> arriba a la derecha para moverte entre secciones y consultar qué hace cada una:
+          </p>
+        </div>
+        <div class="tutorial-list lista-scroll">
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#fbbf24" fill="rgba(251,191,36,0.22)"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#f97316"></path>
+              </svg>
+              <strong>Avisos</strong>
+            </div>
+            Aquí ves los recordatorios próximos (como eventos para hoy o mañana) y puedes eliminar los que ya no necesites.
+          </div>
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="20" r="1.7" fill="#4ade80" stroke="#4ade80"></circle>
+                <circle cx="18" cy="20" r="1.7" fill="#38bdf8" stroke="#38bdf8"></circle>
+                <path d="M2 3h3l2.4 11.5a2 2 0 0 0 2 1.5h8.8a2 2 0 0 0 1.95-1.55L22 7H6.2" stroke="#38bdf8"></path>
+                <path d="M9 7h9l-1 5H10" stroke="#4ade80" fill="rgba(74,222,128,0.18)"></path>
+              </svg>
+              <strong>Despensa</strong>
+            </div>
+            Aquí agregas productos y cantidades de la lista semanal, marcas lo ya comprado y limpias todo cuando termines.
+          </div>
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="#38bdf8" fill="rgba(56,189,248,0.15)"></rect>
+                <path d="M8 12l2.2 2.2L16 9" stroke="#4ade80"></path>
+              </svg>
+              <strong>Pendientes</strong>
+            </div>
+            Aquí anotas tareas pendientes, las editas o las marcas como completadas.
+          </div>
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="#fbbf24" fill="rgba(251,191,36,0.16)"></path>
+                <path d="M14 3v6h6" stroke="#38bdf8"></path>
+                <line x1="8" y1="13" x2="16" y2="13" stroke="#4ade80"></line>
+                <line x1="8" y1="17" x2="13" y2="17" stroke="#f472b6"></line>
+              </svg>
+              <strong>Notas</strong>
+            </div>
+            Aquí guardas notas rápidas, fijas arriba las más importantes, las editas o las eliminas.
+          </div>
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#c084fc" fill="rgba(192,132,252,0.16)"></rect>
+                <path d="M9 2h6v3H9z" stroke="#f472b6" fill="rgba(244,114,182,0.25)"></path>
+                <line x1="8.5" y1="10.5" x2="15.5" y2="10.5" stroke="#4ade80"></line>
+                <line x1="8.5" y1="14" x2="15.5" y2="14" stroke="#38bdf8"></line>
+                <line x1="8.5" y1="17.5" x2="13" y2="17.5" stroke="#fbbf24"></line>
+              </svg>
+              <strong>Agenda</strong>
+            </div>
+            Aquí creas o editas eventos con nombre, fecha y hora para que aparezcan en Avisos.
+          </div>
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="3" width="16" height="15" rx="3" stroke="#38bdf8" fill="rgba(56,189,248,0.16)"></rect>
+                <line x1="4" y1="12" x2="20" y2="12" stroke="#38bdf8"></line>
+                <circle cx="8" cy="15.5" r="1.2" fill="#4ade80" stroke="#4ade80"></circle>
+                <circle cx="16" cy="15.5" r="1.2" fill="#4ade80" stroke="#4ade80"></circle>
+                <path d="M7 18v2.5M17 18v2.5" stroke="#fbbf24"></path>
+              </svg>
+              <strong>Horarios Autobuses</strong>
+            </div>
+            Aquí consultas las salidas del día entre Tecomán y Madrid, ves la próxima salida y filtras por próximos.
+          </div>
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+              <strong>Papelera</strong>
+            </div>
+            Aquí recuperas elementos eliminados en un plazo maximo de 30 días o vacías la papelera.
+          </div>
+        </div>
+      </section>
+
       <section id="vista-instalar" class="hidden">
         <div id="cajaEstadoInstalacion" class="install-card-box">
           <div class="install-anim-ring" aria-hidden="true"></div>
@@ -1171,7 +1583,7 @@
     const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
 
     const ICONO_GITHUB_URL = 'https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg';
-    const SECCIONES = ['avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses', 'papelera', 'instalar'];
+    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
 
     let deferredInstallPrompt = null;
@@ -1452,14 +1864,16 @@
 
     function guardarUltimaSeccion(tab) {
       try {
-        if (SECCIONES.includes(tab) && tab !== 'instalar') localStorage.setItem(LAST_TAB_KEY, tab);
+        if (SECCIONES.includes(tab) && tab !== 'instalar' && tab !== 'bienvenida') {
+          localStorage.setItem(LAST_TAB_KEY, tab);
+        }
       } catch (_) {}
     }
 
     function obtenerUltimaSeccion() {
       try {
         const saved = localStorage.getItem(LAST_TAB_KEY);
-        return SECCIONES.includes(saved) && saved !== 'instalar' ? saved : 'avisos';
+        return SECCIONES.includes(saved) && saved !== 'instalar' && saved !== 'bienvenida' ? saved : 'avisos';
       } catch (_) {
         return 'avisos';
       }
@@ -1644,12 +2058,14 @@
       const subBusesEl = document.getElementById('headerSubBuses');
 
       const mapaSecciones = {
+        bienvenida: { titulo: 'Bienvenido', icono: document.getElementById('brandSecBienvenidaIcon') },
         avisos: { titulo: 'Avisos', icono: document.getElementById('brandSecAvisosIcon') },
         despensa: { titulo: 'Despensa', icono: document.getElementById('brandSecDespensaIcon') },
         pendientes: { titulo: 'Pendientes', icono: document.getElementById('brandSecPendientesIcon') },
         notas: { titulo: 'Notas', icono: document.getElementById('brandSecNotasIcon') },
         reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
         papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
+        tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
         instalar: { titulo: 'Instalar App', icono: document.getElementById('brandSecInstalarIcon') }
       };
 
@@ -2893,7 +3309,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'hogarapp-offline-v26';
+          const CACHE_NAME = 'hogarapp-offline-v30';
           const URLS_BASE = ['./', './index.html', '${ICONO_GITHUB_URL}'];
 
           self.addEventListener('install', event => {
@@ -3032,7 +3448,6 @@
       document.addEventListener('touchcancel', resetPtr, { passive: true });
     })();
 
-
     function marcarBienvenidaVista() {
       try {
         localStorage.setItem(WELCOME_SEEN_KEY, '1');
@@ -3074,6 +3489,52 @@
       await abrirSeccionInstalarApp();
     }
 
+    const TUTORIAL_SEEN_KEY = `pwa_hogar_tutorial_visto_${CONFIG_APP.scopeId}`;
+
+    function fueTutorialVisto() {
+      try {
+        if (localStorage.getItem(TUTORIAL_SEEN_KEY) === '1') return true;
+        const cookieMatch = document.cookie.split('; ').find(row => row.startsWith('hogarapp_tutorial_visto='));
+        return Boolean(cookieMatch && cookieMatch.split('=')[1] === '1');
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function marcarTutorialVisto() {
+      try {
+        localStorage.setItem(TUTORIAL_SEEN_KEY, '1');
+      } catch (_) {}
+      try {
+        document.cookie = 'hogarapp_tutorial_visto=1; max-age=31536000; path=/; SameSite=Lax';
+      } catch (_) {}
+    }
+
+    function mostrarMiniTutorial() {
+      const overlay = document.getElementById('tutorialOverlay');
+      if (!overlay) return;
+      overlay.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => overlay.classList.add('visible'));
+    }
+
+    function cerrarTutorialYEntrar() {
+      marcarTutorialVisto();
+      const overlay = document.getElementById('tutorialOverlay');
+      if (overlay) {
+        overlay.classList.remove('visible');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+      cambiarTab(obtenerUltimaSeccion(), true);
+    }
+
+    function entrarDesdeSeccionBienvenida() {
+      if (!fueTutorialVisto()) {
+        mostrarMiniTutorial();
+        return;
+      }
+      cambiarTab(obtenerUltimaSeccion(), true);
+    }
+
     function evaluarPantallaBienvenidaInicial() {
       if (esModoVentanaInstalada()) {
         ocultarModalBienvenida();
@@ -3089,7 +3550,7 @@
         else localStorage.removeItem(INSTALLED_KEY);
       } catch (_) {}
       actualizarVisibilidadOpcionInstalar();
-      cambiarTab(obtenerUltimaSeccion(), false);
+      cambiarTab('bienvenida', false);
       renderHorariosAutobuses(true);
       cargarEstado(false, false);
       evaluarPantallaBienvenidaInicial();
