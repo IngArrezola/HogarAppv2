@@ -1060,7 +1060,7 @@
     const CONFIG_APP = {
       usuario: 'Kevin',
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbzQt16GbpEKyHDo9wAydJt3Qff9-BuplQ9Vn_vi3WhBXdyv7tgdvTfvagwkFipKRTKk2Q/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbzhtjYnpWxD8X2bVHYLLYy8p40Xjf0LcBcz7tH64evGwvEHBtlake0u0EPbEVqj-spYKw/exec'
     };
 
     const CACHE_KEY = `pwa_hogar_cache_${CONFIG_APP.scopeId}`;
@@ -1117,6 +1117,31 @@
       notas: new Set()
     };
 
+    function normalizarItemDespensa(it, idx = 0) {
+      const filaNum = Number(it && (it.fila ?? it.row ?? it.id));
+      const fila = Number.isFinite(filaNum) && filaNum !== 0 ? filaNum : (idx + 1);
+      const producto = String((it && (it.producto ?? it.nombre ?? it.item ?? it.texto)) || '').trim();
+      const cantidad = String((it && (it.cantidad ?? it.cant ?? it.unidad ?? '')) || '').trim();
+      const estadoRaw = String((it && (it.estado ?? it.status ?? 'Pendiente')) || 'Pendiente').trim().toLowerCase();
+      const estado = (estadoRaw === 'comprado' || estadoRaw === 'completado' || estadoRaw === 'true' || estadoRaw === 'si')
+        ? 'Comprado'
+        : 'Pendiente';
+      return {
+        ...it,
+        fila,
+        producto,
+        cantidad,
+        estado
+      };
+    }
+
+    function normalizarListaDespensa(lista) {
+      if (!Array.isArray(lista)) return [];
+      return lista
+        .map((it, idx) => normalizarItemDespensa(it, idx))
+        .filter(it => it.producto.length > 0);
+    }
+
     function claveNormalizada(texto) {
       return String(texto || '').trim().toLowerCase();
     }
@@ -1155,7 +1180,7 @@
 
     function filtrarEliminadosEnEstado() {
       estadoApp.movimientos = (estadoApp.movimientos || []).filter(m => !estaEliminado('movimientos', m, 'concepto'));
-      estadoApp.despensa = (estadoApp.despensa || []).filter(i => !estaEliminado('despensa', i, 'producto'));
+      estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa).filter(i => !estaEliminado('despensa', i, 'producto'));
       estadoApp.pendientes = (estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p, 'texto'));
       estadoApp.notas = (estadoApp.notas || []).filter(n => !estaEliminado('notas', n, 'texto'));
     }
@@ -1181,6 +1206,7 @@
       try {
         if (!Array.isArray(estadoApp.pendientes)) estadoApp.pendientes = [];
         if (!Array.isArray(estadoApp.notas)) estadoApp.notas = [];
+        if (!Array.isArray(estadoApp.despensa)) estadoApp.despensa = [];
         localStorage.setItem(CACHE_KEY, JSON.stringify(estadoApp));
       } catch (_) {}
     }
@@ -1302,7 +1328,7 @@
           if (data) {
             if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
             if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
-            if (Array.isArray(data.despensa)) estadoApp.despensa = data.despensa;
+            if (Array.isArray(data.despensa)) estadoApp.despensa = normalizarListaDespensa(data.despensa);
             if (Array.isArray(data.pendientes)) estadoApp.pendientes = data.pendientes;
             if (Array.isArray(data.notas)) estadoApp.notas = data.notas;
             filtrarEliminadosEnEstado();
@@ -1733,6 +1759,7 @@
           estadoApp = {
             ...estadoApp,
             ...parsed,
+            despensa: normalizarListaDespensa(parsed.despensa),
             pendientes: Array.isArray(parsed.pendientes) ? parsed.pendientes : [],
             notas: Array.isArray(parsed.notas) ? parsed.notas : []
           };
@@ -1760,9 +1787,19 @@
       try {
         await procesarColaOffline();
         const data = await apiGet({ action: 'estado', semana: estadoApp.semanaActual || '', _t: Date.now() });
+        const despensaRemota = Array.isArray(data.despensa)
+          ? normalizarListaDespensa(data.despensa)
+          : (Array.isArray(data.items) ? normalizarListaDespensa(data.items) : estadoApp.despensa);
+
+        if (leerColaOffline().length === 0) {
+          eliminadosRecientes.despensa.clear();
+          borradosPendientesPorTexto.despensa.clear();
+        }
+
         estadoApp = {
           ...estadoApp,
           ...data,
+          despensa: despensaRemota,
           pendientes: Array.isArray(data.pendientes) ? data.pendientes : (estadoApp.pendientes || []),
           notas: Array.isArray(data.notas) ? data.notas : (estadoApp.notas || [])
         };
@@ -1934,7 +1971,7 @@
     }
 
     function renderDespensa() {
-      const items = (estadoApp.despensa || []).filter(it => !estaEliminado('despensa', it, 'producto'));
+      const items = normalizarListaDespensa(estadoApp.despensa).filter(it => !estaEliminado('despensa', it, 'producto'));
       const cont = document.getElementById('listaDespensa');
       if (!items.length) {
         cont.innerHTML = `<div class="card compacta sub">No hay productos en la lista.</div>`;
@@ -1995,7 +2032,7 @@
           semana: estadoApp.semanaActual || ''
         }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.despensa)) {
-            estadoApp.despensa = data.despensa;
+            estadoApp.despensa = normalizarListaDespensa(data.despensa);
             filtrarEliminadosEnEstado();
             guardarCacheLocal();
             renderDespensa();
@@ -2048,7 +2085,7 @@
         item: { producto, categoria: 'General', cantidad, frecuente: false }
       }, 'Guardado en cola offline', data => {
         if (Array.isArray(data.despensa)) {
-          estadoApp.despensa = data.despensa;
+          estadoApp.despensa = normalizarListaDespensa(data.despensa);
           filtrarEliminadosEnEstado();
           guardarCacheLocal();
           renderDespensa();
@@ -2090,7 +2127,7 @@
           semana: estadoApp.semanaActual || ''
         }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.despensa)) {
-            estadoApp.despensa = data.despensa;
+            estadoApp.despensa = normalizarListaDespensa(data.despensa);
             filtrarEliminadosEnEstado();
             guardarCacheLocal();
             renderDespensa();
