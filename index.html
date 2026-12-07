@@ -1180,17 +1180,18 @@
 
     let instaladaConfirmadaEnSistema = false;
 
-    async function verificarEstadoInstalacionSistema() {
-      let instalada = false;
-      const enStandalone =
+    function esModoVentanaInstalada() {
+      return (
         window.matchMedia('(display-mode: standalone)').matches ||
         window.matchMedia('(display-mode: fullscreen)').matches ||
         window.matchMedia('(display-mode: minimal-ui)').matches ||
-        window.navigator.standalone === true;
+        window.navigator.standalone === true
+      );
+    }
 
-      if (enStandalone) {
-        instalada = true;
-      }
+    async function verificarEstadoInstalacionSistema() {
+      const enVentanaApp = esModoVentanaInstalada();
+      let instalada = enVentanaApp;
 
       if (!instalada && typeof navigator !== 'undefined' && typeof navigator.getInstalledRelatedApps === 'function') {
         try {
@@ -1215,27 +1216,20 @@
     }
 
     function estaAppInstalada() {
-      const enStandalone =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.matchMedia('(display-mode: fullscreen)').matches ||
-        window.matchMedia('(display-mode: minimal-ui)').matches ||
-        window.navigator.standalone === true;
-
-      if (enStandalone) {
+      if (esModoVentanaInstalada()) {
         instaladaConfirmadaEnSistema = true;
         try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (_) {}
         return true;
       }
-
       return instaladaConfirmadaEnSistema;
     }
 
     function actualizarVisibilidadOpcionInstalar() {
       const btnMenuInstalar = document.getElementById('menu-instalar');
       if (!btnMenuInstalar) return;
-      const instalada = estaAppInstalada();
-      btnMenuInstalar.classList.toggle('hidden', instalada);
-      if (instalada) {
+      const ocultar = estaAppInstalada() || esModoVentanaInstalada();
+      btnMenuInstalar.classList.toggle('hidden', ocultar);
+      if (ocultar) {
         const vistaInstalar = document.getElementById('vista-instalar');
         if (vistaInstalar && !vistaInstalar.classList.contains('hidden')) {
           cambiarTab(obtenerUltimaSeccion(), false);
@@ -3081,19 +3075,19 @@
     }
 
     function evaluarPantallaBienvenidaInicial() {
-      if (estaAppInstalada()) {
-        marcarBienvenidaVista();
+      if (esModoVentanaInstalada()) {
         ocultarModalBienvenida();
         return;
       }
-      if (!fueBienvenidaVista()) {
-        mostrarModalBienvenida();
-      }
+      mostrarModalBienvenida();
     }
 
     (function init() {
-      try { localStorage.removeItem(INSTALLED_KEY); } catch (_) {}
-      instaladaConfirmadaEnSistema = false;
+      instaladaConfirmadaEnSistema = esModoVentanaInstalada();
+      try {
+        if (instaladaConfirmadaEnSistema) localStorage.setItem(INSTALLED_KEY, '1');
+        else localStorage.removeItem(INSTALLED_KEY);
+      } catch (_) {}
       actualizarVisibilidadOpcionInstalar();
       cambiarTab(obtenerUltimaSeccion(), false);
       renderHorariosAutobuses(true);
