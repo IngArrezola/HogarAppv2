@@ -101,6 +101,20 @@
       color: #4ade80;
       flex-shrink: 0;
       overflow: hidden;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .brand-icon.modo-bus {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #38bdf8;
+    }
+    .brand-icon.modo-seccion {
+      background: var(--card-2);
+      border-color: #475569;
+      color: var(--text);
+    }
+    .brand-icon svg {
+      flex-shrink: 0;
     }
     .brand-icon img {
       width: 100%;
@@ -438,9 +452,23 @@
       flex-direction: column;
       gap: 2px;
     }
+    .bus-titulo-linea {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .bus-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .bus-dot.azul { background: #38bdf8; }
+    .bus-dot.verde { background: #22c55e; }
     .bus-col-header strong {
       font-size: 0.84rem;
-      letter-spacing: 0.4px;
+      line-height: 1.25;
       overflow-wrap: anywhere;
     }
     .bus-sig {
@@ -690,21 +718,60 @@
 
   <header>
     <div class="brand">
-      <div class="brand-icon" aria-hidden="true">
+      <div id="brandIconBox" class="brand-icon" aria-hidden="true">
         <img
+          id="brandLogoImg"
           src="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg"
           alt="HogarApp"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          onerror="this.style.display='none'; document.getElementById('brandHomeFallback').style.display='block';"
         />
-        <svg style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg id="brandHomeFallback" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 10.5L12 3l9 7.5"></path>
           <path d="M5 9.5V20h14V9.5"></path>
           <path d="M9 14h6"></path>
           <path d="M10 14l1 4h3l1-4"></path>
         </svg>
+        <svg id="brandSecAvisosIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#fbbf24" fill="rgba(251,191,36,0.22)"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#f97316"></path>
+        </svg>
+        <svg id="brandSecDespensaIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="20" r="1.7" fill="#4ade80" stroke="#4ade80"></circle>
+          <circle cx="18" cy="20" r="1.7" fill="#38bdf8" stroke="#38bdf8"></circle>
+          <path d="M2 3h3l2.4 11.5a2 2 0 0 0 2 1.5h8.8a2 2 0 0 0 1.95-1.55L22 7H6.2" stroke="#38bdf8"></path>
+          <path d="M9 7h9l-1 5H10" stroke="#4ade80" fill="rgba(74,222,128,0.18)"></path>
+        </svg>
+        <svg id="brandSecPendientesIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="#38bdf8" fill="rgba(56,189,248,0.15)"></rect>
+          <path d="M8 12l2.2 2.2L16 9" stroke="#4ade80"></path>
+        </svg>
+        <svg id="brandSecNotasIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="#fbbf24" fill="rgba(251,191,36,0.16)"></path>
+          <path d="M14 3v6h6" stroke="#38bdf8"></path>
+          <line x1="8" y1="13" x2="16" y2="13" stroke="#4ade80"></line>
+          <line x1="8" y1="17" x2="13" y2="17" stroke="#f472b6"></line>
+        </svg>
+        <svg id="brandSecReglasIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#c084fc" fill="rgba(192,132,252,0.16)"></rect>
+          <path d="M9 2h6v3H9z" stroke="#f472b6" fill="rgba(244,114,182,0.25)"></path>
+          <line x1="8.5" y1="10.5" x2="15.5" y2="10.5" stroke="#4ade80"></line>
+          <line x1="8.5" y1="14" x2="15.5" y2="14" stroke="#38bdf8"></line>
+          <line x1="8.5" y1="17.5" x2="13" y2="17.5" stroke="#fbbf24"></line>
+        </svg>
+        <svg id="brandBusIcon" style="display:none;" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="15" rx="3" fill="rgba(56,189,248,0.16)"></rect>
+          <line x1="4" y1="11.5" x2="20" y2="11.5"></line>
+          <circle cx="8" cy="15" r="1.15" fill="currentColor"></circle>
+          <circle cx="16" cy="15" r="1.15" fill="currentColor"></circle>
+          <path d="M7 18v2.2M17 18v2.2"></path>
+        </svg>
       </div>
       <div>
-        <h1>HogarApp <span id="badgeColaSync" class="cola-badge" title="Cambios pendientes por sincronizar"></span></h1>
+        <h1>
+          <span id="headerTituloTexto">HogarApp</span>
+          <span id="badgeColaSync" class="cola-badge" title="Cambios pendientes por sincronizar"></span>
+        </h1>
+        <div id="headerSubBuses" class="sub hidden"></div>
       </div>
     </div>
 
@@ -932,6 +999,15 @@
               <label for="reglaFecha">Fecha Del Evento</label>
               <input id="reglaFecha" type="date" />
             </div>
+            <div class="field full">
+              <label for="reglaHora">Hora Del Evento</label>
+              <input
+                id="reglaHora"
+                type="text"
+                placeholder="Escribe La Hora De Tu Evento"
+                oninput="this.value = capitalizarPalabras(this.value)"
+              />
+            </div>
             <button id="btnGuardarRegla" class="btn full" onclick="guardarRegla()">Guardar Agenda</button>
           </div>
         </div>
@@ -943,10 +1019,7 @@
       <section id="vista-autobuses" class="hidden">
         <div class="card compacta">
           <div class="row">
-            <div>
-              <strong style="font-size:0.9rem;">Horarios Autobuses</strong>
-              <div class="sub" id="horaActualBuses"></div>
-            </div>
+            <strong style="font-size:0.9rem;">Salidas Del Día</strong>
             <div class="perfiles-bar">
               <button id="filtroBusTodos" class="btn secondary sm perfil-activo" onclick="setFiltroBuses('todos')">Todos</button>
               <button id="filtroBusProximos" class="btn secondary sm" onclick="setFiltroBuses('proximos')">Próximos</button>
@@ -957,7 +1030,10 @@
         <div class="buses-grid">
           <div class="bus-col">
             <div class="bus-col-header">
-              <strong>TECOMÁN</strong>
+              <div class="bus-titulo-linea">
+                <span class="bus-dot azul" aria-hidden="true"></span>
+                <strong>Salida De Tecomán A Madrid</strong>
+              </div>
               <span class="bus-sig" id="sigTecoman"></span>
               <span class="bus-cuenta" id="cuentaTecoman"></span>
             </div>
@@ -966,7 +1042,10 @@
 
           <div class="bus-col">
             <div class="bus-col-header">
-              <strong>MADRID</strong>
+              <div class="bus-titulo-linea">
+                <span class="bus-dot verde" aria-hidden="true"></span>
+                <strong>Salida De Madrid A Tecomán</strong>
+              </div>
               <span class="bus-sig" id="sigMadrid"></span>
               <span class="bus-cuenta" id="cuentaMadrid"></span>
             </div>
@@ -1022,6 +1101,7 @@
     let overlayDoneTimer = null;
     let accionConfirmacionPendiente = null;
     const confirmacionesLimpiar = {};
+    const timersReenfoqueBus = { listaTecoman: null, listaMadrid: null };
 
     /* Protección contra reaparición fantasma al borrar */
     const eliminadosRecientes = {
@@ -1301,6 +1381,77 @@
       document.body.classList.toggle('menu-abierto', estaAbierto);
     }
 
+    function actualizarEncabezadoSegunVista(destino) {
+      const esBuses = destino === 'autobuses';
+      const iconBox = document.getElementById('brandIconBox');
+      const logoImg = document.getElementById('brandLogoImg');
+      const homeFallback = document.getElementById('brandHomeFallback');
+      const busIcon = document.getElementById('brandBusIcon');
+      const tituloEl = document.getElementById('headerTituloTexto');
+      const subBusesEl = document.getElementById('headerSubBuses');
+
+      const mapaSecciones = {
+        avisos: {
+          titulo: 'Avisos',
+          icono: document.getElementById('brandSecAvisosIcon')
+        },
+        despensa: {
+          titulo: 'Despensa',
+          icono: document.getElementById('brandSecDespensaIcon')
+        },
+        pendientes: {
+          titulo: 'Pendientes',
+          icono: document.getElementById('brandSecPendientesIcon')
+        },
+        notas: {
+          titulo: 'Notas',
+          icono: document.getElementById('brandSecNotasIcon')
+        },
+        reglas: {
+          titulo: 'Agenda',
+          icono: document.getElementById('brandSecReglasIcon')
+        }
+      };
+
+      const confSeccion = mapaSecciones[destino] || null;
+      const iconoSeccionActivo = confSeccion ? confSeccion.icono : null;
+      const tieneIconoSeccion = Boolean(iconoSeccionActivo);
+
+      if (iconBox) {
+        iconBox.classList.toggle('modo-bus', esBuses);
+        iconBox.classList.toggle('modo-seccion', tieneIconoSeccion);
+      }
+      if (tituloEl) {
+        tituloEl.textContent = esBuses
+          ? 'Horarios Autobuses'
+          : (confSeccion ? confSeccion.titulo : 'HogarApp');
+      }
+      if (subBusesEl) subBusesEl.classList.toggle('hidden', !esBuses);
+
+      Object.values(mapaSecciones).forEach(({ icono }) => {
+        if (icono) icono.style.display = 'none';
+      });
+
+      if (esBuses) {
+        if (logoImg) logoImg.style.display = 'none';
+        if (homeFallback) homeFallback.style.display = 'none';
+        if (busIcon) busIcon.style.display = 'block';
+      } else if (tieneIconoSeccion) {
+        if (busIcon) busIcon.style.display = 'none';
+        if (logoImg) logoImg.style.display = 'none';
+        if (homeFallback) homeFallback.style.display = 'none';
+        iconoSeccionActivo.style.display = 'block';
+      } else {
+        if (busIcon) busIcon.style.display = 'none';
+        if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+          logoImg.style.display = 'block';
+          if (homeFallback) homeFallback.style.display = 'none';
+        } else if (logoImg) {
+          logoImg.style.display = 'block';
+        }
+      }
+    }
+
     function cambiarTab(tab = null, persistir = true) {
       const destino = SECCIONES.includes(tab) ? tab : obtenerUltimaSeccion();
       SECCIONES.forEach(t => {
@@ -1309,6 +1460,7 @@
         const menuItem = document.getElementById('menu-' + t);
         if (menuItem) menuItem.classList.toggle('active', t === destino);
       });
+      actualizarEncabezadoSegunVista(destino);
       if (destino === 'autobuses') {
         renderHorariosAutobuses(true);
       }
@@ -1370,6 +1522,24 @@
       return horas * 60 + minutos;
     }
 
+    function formatearHoraAmPmMayus(horaStr) {
+      return String(horaStr || '').replace(/a\.\s*m\./i, 'A. M.').replace(/p\.\s*m\./i, 'P. M.');
+    }
+
+    function formatearFechaHoraHeaderBuses(fecha = new Date()) {
+      const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const diaSemana = dias[fecha.getDay()];
+      const diaNum = fecha.getDate();
+      const mesNombre = meses[fecha.getMonth()];
+      let h = fecha.getHours();
+      const m = String(fecha.getMinutes()).padStart(2, '0');
+      const periodo = h >= 12 ? 'P.m.' : 'A.m.';
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, '0');
+      return `Hora Actual · ${diaSemana} ${diaNum} ${mesNombre} · ${hh}:${m} ${periodo}`;
+    }
+
     function enfocarProximoBus(ul, hacerScroll = true) {
       if (!hacerScroll || !ul) return;
       const target = ul.querySelector('li.hora-proxima') || ul.querySelector('li:not(.hora-pasada)') || ul.querySelector('li');
@@ -1378,7 +1548,7 @@
       const centrarEnLista = () => {
         const ulRect = ul.getBoundingClientRect();
         const liRect = target.getBoundingClientRect();
-        const objetivo = ul.scrollTop + (liRect.top - ulRect.top) - Math.max(0, (ul.clientHeight - target.offsetHeight) * 0.2);
+        const objetivo = ul.scrollTop + (liRect.top - ulRect.top) - Math.max(0, (ul.clientHeight - target.offsetHeight) * 0.25);
         ul.scrollTop = Math.max(0, objetivo);
       };
 
@@ -1389,12 +1559,36 @@
       });
     }
 
+    function programarReenfoqueTrasDesenfocar(ulId) {
+      const ul = document.getElementById(ulId);
+      if (!ul) return;
+      clearTimeout(timersReenfoqueBus[ulId]);
+      timersReenfoqueBus[ulId] = setTimeout(() => {
+        const vistaBuses = document.getElementById('vista-autobuses');
+        if (vistaBuses && !vistaBuses.classList.contains('hidden')) {
+          enfocarProximoBus(ul, true);
+        }
+      }, 5000);
+    }
+
+    (function initListenersReenfoqueBuses() {
+      ['listaTecoman', 'listaMadrid'].forEach(ulId => {
+        const ul = document.getElementById(ulId);
+        if (!ul) return;
+        const disparar = () => programarReenfoqueTrasDesenfocar(ulId);
+        ul.addEventListener('scroll', disparar, { passive: true });
+        ul.addEventListener('touchstart', disparar, { passive: true });
+        ul.addEventListener('wheel', disparar, { passive: true });
+      });
+    })();
+
     function renderColumnaBus(horas, ulId, sigId, cuentaId, hacerScroll = false) {
       const ul = document.getElementById(ulId);
       const sigEl = document.getElementById(sigId);
       const cuentaEl = document.getElementById(cuentaId);
       if (!ul) return;
 
+      const scrollPrevio = ul.scrollTop;
       const ahora = new Date();
       const minsAhora = ahora.getHours() * 60 + ahora.getMinutes();
       const pendientesHoy = horas
@@ -1411,11 +1605,11 @@
       if (pendientesHoy.length > 0) {
         const primero = pendientesHoy[0];
         const diffPrimero = primero.mins - minsAhora;
-        textoSiguiente = `Siguiente: ${primero.hora}`;
-        textoCuenta = diffPrimero === 0 ? 'Sale ahora' : `En ${diffPrimero} min`;
+        textoSiguiente = `Siguiente: ${formatearHoraAmPmMayus(primero.hora)}`;
+        textoCuenta = diffPrimero === 0 ? 'Sale Ahora' : `En ${diffPrimero} Min`;
       } else {
-        textoSiguiente = `Mañana: ${horas[0]}`;
-        textoCuenta = 'Sin salidas hoy';
+        textoSiguiente = `Mañana: ${formatearHoraAmPmMayus(horas[0])}`;
+        textoCuenta = 'Sin Salidas Hoy';
       }
 
       if (listaMostrar.length === 0) {
@@ -1442,20 +1636,25 @@
 
       if (sigEl) sigEl.textContent = textoSiguiente;
       if (cuentaEl) cuentaEl.textContent = textoCuenta;
-      enfocarProximoBus(ul, hacerScroll);
+      if (hacerScroll) {
+        enfocarProximoBus(ul, true);
+      } else {
+        ul.scrollTop = scrollPrevio;
+      }
     }
 
     function renderHorariosAutobuses(hacerScroll = true) {
       const vistaBuses = document.getElementById('vista-autobuses');
-      const visible = hacerScroll || Boolean(vistaBuses && !vistaBuses.classList.contains('hidden'));
-      renderColumnaBus(HORARIOS_AUTOBUSES.tecoman, 'listaTecoman', 'sigTecoman', 'cuentaTecoman', visible);
-      renderColumnaBus(HORARIOS_AUTOBUSES.madrid, 'listaMadrid', 'sigMadrid', 'cuentaMadrid', visible);
-      const horaEl = document.getElementById('horaActualBuses');
-      if (horaEl) {
-        const ahora = new Date();
-        horaEl.textContent = `Hora actual: ${ahora.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`;
+      const visible = Boolean(vistaBuses && !vistaBuses.classList.contains('hidden'));
+      const debeEnfocar = hacerScroll && visible;
+      renderColumnaBus(HORARIOS_AUTOBUSES.tecoman, 'listaTecoman', 'sigTecoman', 'cuentaTecoman', debeEnfocar);
+      renderColumnaBus(HORARIOS_AUTOBUSES.madrid, 'listaMadrid', 'sigMadrid', 'cuentaMadrid', debeEnfocar);
+      const headerSub = document.getElementById('headerSubBuses');
+      if (headerSub) {
+        headerSub.textContent = formatearFechaHoraHeaderBuses(new Date());
       }
     }
+
     function confirmarLimpiar(tipo, btnEl) {
       const mapa = {
         despensa: { fn: limpiarTodaDespensa, count: () => (estadoApp.despensa || []).length },
@@ -1611,6 +1810,10 @@
         const badgeEstado = estadoActual !== 'Pendiente'
           ? `<span class="badge b-ok">${estadoActual}</span>`
           : '';
+        const horaStr = String(m.horaEvento || '').trim();
+        const lineaHora = horaStr
+          ? `<div>Hora Del Evento: <b>${capitalizarPalabras(horaStr)}</b></div>`
+          : '';
 
         return `
           <div id="item-mov-${m.fila}" class="card compacta">
@@ -1621,7 +1824,8 @@
                   ${badgeEstado}
                 </div>
                 <div class="fechas-aviso-linea">
-                  Fecha Del Evento: <b>${formatearFechaTexto(m.fechaEvento)}</b>
+                  <div>Fecha Del Evento: <b>${formatearFechaTexto(m.fechaEvento)}</b></div>
+                  ${lineaHora}
                 </div>
               </div>
               <div class="item-acciones">
@@ -1635,6 +1839,7 @@
 
     async function enviarReglaAAvisos(regla, btnEl) {
       const fechaEvento = String(regla.fechaEvento || regla.reglaDia || '').slice(0, 10);
+      const horaEvento = capitalizarPalabras(String(regla.horaEvento || '').trim());
       const mes = /^\d{4}-\d{2}/.test(fechaEvento)
         ? fechaEvento.slice(0, 7)
         : (estadoApp.hoy && /^\d{4}-\d{2}/.test(estadoApp.hoy) ? estadoApp.hoy.slice(0, 7) : new Date().toISOString().slice(0, 7));
@@ -1654,6 +1859,7 @@
         concepto: regla.concepto,
         tipo: regla.tipo || 'General',
         fechaEvento,
+        horaEvento,
         fechaAviso,
         monto: Number(regla.montoEstimado || 0),
         estado: 'Pendiente',
@@ -1670,7 +1876,7 @@
         action: 'enviarReglaAAvisos',
         mes,
         fila: regla.fila > 0 ? regla.fila : null,
-        regla: { ...regla, fechaEvento }
+        regla: { ...regla, fechaEvento, horaEvento }
       }, 'Guardado en cola offline', data => {
         if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
         if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
@@ -2300,11 +2506,16 @@
 
       cont.innerHTML = reglas.map((r, idx) => {
         const fechaMostrar = formatearFechaTexto(r.fechaEvento || r.reglaDia || '');
+        const horaStr = String(r.horaEvento || '').trim();
+        const horaMostrar = horaStr
+          ? `<div class="sub">Hora Del Evento: <b>${capitalizarPalabras(horaStr)}</b></div>`
+          : '';
         return `
           <div class="card compacta row">
             <div style="flex:1; min-width:0;">
               <strong class="prod-texto">${r.concepto}</strong>
               <div class="sub">Fecha Del Evento: <b>${fechaMostrar}</b></div>
+              ${horaMostrar}
             </div>
             <div class="item-acciones">
               <button id="btn-enviar-regla-${idx}" class="btn sm" onclick='enviarReglaAAvisos(${JSON.stringify(r)}, this)'>Enviar a Avisos</button>
@@ -2319,6 +2530,8 @@
       reglaEditandoFila = null;
       document.getElementById('reglaConcepto').value = '';
       document.getElementById('reglaFecha').value = '';
+      const horaEl = document.getElementById('reglaHora');
+      if (horaEl) horaEl.value = '';
     }
 
     function prepararEdicionRegla(r) {
@@ -2326,6 +2539,8 @@
       document.getElementById('reglaConcepto').value = capitalizarPalabras(r.concepto);
       const f = String(r.fechaEvento || r.reglaDia || '').slice(0, 10);
       document.getElementById('reglaFecha').value = /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : '';
+      const horaEl = document.getElementById('reglaHora');
+      if (horaEl) horaEl.value = capitalizarPalabras(String(r.horaEvento || '').trim());
       mostrarToast('Editando: ' + r.concepto);
     }
 
@@ -2336,6 +2551,7 @@
       if (!fechaEvento || !/^\d{4}-\d{2}-\d{2}$/.test(fechaEvento)) {
         return mostrarToast('Selecciona la fecha del evento');
       }
+      const horaEvento = capitalizarPalabras((document.getElementById('reglaHora')?.value || '').trim());
       const tipo = '';
       const filaAnterior = reglaEditandoFila;
       const mes = fechaEvento.slice(0, 7);
@@ -2357,6 +2573,7 @@
         concepto,
         tipo,
         fechaEvento,
+        horaEvento,
         fechaAviso,
         monto: 0,
         estado: 'Pendiente',
@@ -2381,6 +2598,7 @@
           concepto,
           tipo,
           fechaEvento,
+          horaEvento,
           reglaDia: fechaEvento,
           diasAviso: 3,
           activo: 'SI'
@@ -2401,8 +2619,6 @@
         window.matchMedia('(display-mode: fullscreen)').matches ||
         window.navigator.standalone === true;
 
-      // En PWA instalado en Android, omitir el manifest dinámico evita que Chrome/Android
-      // muestre su splash nativo con la imagen grande antes del HTML.
       if (location.protocol === 'https:' && !esStandalone) {
         const manifest = {
           name: 'HogarApp',
@@ -2422,7 +2638,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'hogarapp-offline-v17';
+          const CACHE_NAME = 'hogarapp-offline-v20';
           const URLS_BASE = ['./', './index.html', '${ICONO_GITHUB_URL}'];
 
           self.addEventListener('install', event => {
@@ -2475,17 +2691,6 @@
       mostrarToast('Sin conexión · Modo offline');
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        const enBuses = !document.getElementById('vista-autobuses').classList.contains('hidden');
-        renderHorariosAutobuses(enBuses);
-        renderPendientes();
-        if (navigator.onLine) {
-          procesarColaOffline();
-        }
-      }
-    });
-
     let _ultimoMinutoBus = null;
     function refrescarSeguimientoBuses(forzarScroll = false) {
       const ahora = new Date();
@@ -2495,21 +2700,20 @@
       if (forzarScroll || clave !== _ultimoMinutoBus) {
         _ultimoMinutoBus = clave;
         renderHorariosAutobuses(enBuses || forzarScroll);
-      } else if (enBuses) {
-        enfocarProximoBus(document.getElementById('listaTecoman'), true);
-        enfocarProximoBus(document.getElementById('listaMadrid'), true);
       }
     }
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         refrescarSeguimientoBuses(true);
+        if (navigator.onLine) {
+          procesarColaOffline();
+        }
       }
     });
 
     setInterval(() => {
       refrescarSeguimientoBuses(false);
-      renderPendientes();
     }, 1000);
 
     /* ================= PULL TO REFRESH TÁCTIL ================= */
