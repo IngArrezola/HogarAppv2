@@ -2542,17 +2542,35 @@
       }, 900);
     }
 
-    async function limpiarCachesServiceWorker() {
+    function limpiarParametroActualizacionUrl() {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('_upd') || url.searchParams.has('_v')) {
+          url.searchParams.delete('_upd');
+          url.searchParams.delete('_v');
+          const limpia = url.pathname + (url.search ? url.search : '') + url.hash;
+          window.history.replaceState({}, '', limpia || './');
+        }
+      } catch (_) {}
+    }
+
+    async function limpiarCachesServiceWorker(forzarDesregistro = false) {
       if ('caches' in window) {
         const nombres = await caches.keys();
         await Promise.all(nombres.map(n => caches.delete(n)));
       }
       if ('serviceWorker' in navigator) {
-        const reg = swRegistroActual || await navigator.serviceWorker.getRegistration();
-        if (reg) {
-          await reg.update();
-          if (reg.waiting) {
-            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        const registros = await navigator.serviceWorker.getRegistrations();
+        if (forzarDesregistro) {
+          await Promise.all(registros.map(reg => reg.unregister()));
+          swRegistroActual = null;
+        } else {
+          const reg = swRegistroActual || registros[0];
+          if (reg) {
+            await reg.update();
+            if (reg.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
           }
         }
       }
@@ -2565,7 +2583,7 @@
       iniciarAnimacionEstado('Cargando...');
 
       try {
-        await limpiarCachesServiceWorker();
+        await limpiarCachesServiceWorker(false);
       } catch (_) {}
 
       await new Promise(r => setTimeout(r, 350));
@@ -2582,17 +2600,30 @@
       iniciarAnimacionEstado('Actualizando...');
 
       try {
-        await limpiarCachesServiceWorker();
         if (navigator.onLine) {
           await procesarColaOffline();
-          const data = await apiGet({ action: 'estado', _t: Date.now() });
-          aplicarRespuestaUnificada(data);
+        }
+        await limpiarCachesServiceWorker(true);
+        if (navigator.onLine) {
+          try {
+            const data = await apiGet({ action: 'estado', _t: Date.now() });
+            aplicarRespuestaUnificada(data);
+          } catch (_) {}
         }
       } catch (_) {}
 
-      await new Promise(r => setTimeout(r, 400));
+      await new Promise(r => setTimeout(r, 350));
       finalizarAnimacionEstado('Actualización Completa');
-      actualizandoEnCurso = false;
+
+      setTimeout(() => {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('_upd', Date.now().toString());
+          window.location.replace(url.toString());
+        } catch (_) {
+          window.location.reload();
+        }
+      }, 550);
     }
 
     function leerColaOffline() {
@@ -3987,7 +4018,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'hogarapp-offline-v32';
+          const CACHE_NAME = 'hogarapp-offline-v33';
           const URLS_BASE = ['./', './index.html', '${ICONO_GITHUB_URL}'];
 
           self.addEventListener('install', event => {
@@ -4013,6 +4044,21 @@
           self.addEventListener('fetch', event => {
             const req = event.request;
             if (req.method !== 'GET' || req.url.includes('script.google.com')) return;
+            const esNavegacion = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+            if (esNavegacion) {
+              event.respondWith(
+                fetch(new Request(req.url, { cache: 'no-store' }))
+                  .then(res => {
+                    if (res && res.status === 200) {
+                      const copia = res.clone();
+                      caches.open(CACHE_NAME).then(c => c.put(req, copia));
+                    }
+                    return res;
+                  })
+                  .catch(() => caches.match(req).then(cached => cached || caches.match('./')))
+              );
+              return;
+            }
             event.respondWith(
               fetch(req)
                 .then(res => {
@@ -4231,6 +4277,7 @@
     }
 
     (function init() {
+      limpiarParametroActualizacionUrl();
       instaladaConfirmadaEnSistema = esModoVentanaInstalada();
       try {
         if (instaladaConfirmadaEnSistema) localStorage.setItem(INSTALLED_KEY, '1');
