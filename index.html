@@ -210,7 +210,7 @@
       position: fixed;
       top: 56px;
       right: 14px;
-      width: min(225px, calc(100vw - 28px));
+      width: min(230px, calc(100vw - 28px));
       background: #1e293b;
       border: 1px solid #475569;
       border-radius: 12px;
@@ -455,7 +455,6 @@
       word-break: break-word;
     }
 
-    /* Campo con botón de ícono a la derecha (Calendario y Reloj) */
     .input-icon-wrap {
       position: relative;
       display: flex;
@@ -488,7 +487,6 @@
       color: #7dd3fc;
     }
 
-    /* Popover Calendario Profesional */
     .picker-popover {
       position: fixed;
       z-index: 1200;
@@ -593,7 +591,6 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Selector Profesional de Hora */
     .clock-header {
       display: flex;
       align-items: center;
@@ -1199,6 +1196,12 @@
           <polyline points="7 10 12 15 17 10"></polyline>
           <path d="M5 20h14"></path>
         </svg>
+        <svg id="brandSecActualizarAppIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"></path>
+          <path d="M3 21v-5h5"></path>
+          <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"></path>
+          <path d="M21 3v5h-5"></path>
+        </svg>
         <svg id="brandSecTutorialIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9" stroke="#38bdf8" fill="rgba(56,189,248,0.14)"></circle>
           <path d="M9.5 9a2.5 2.5 0 0 1 4.6 1.3c0 1.7-2.1 2.2-2.1 3.7" stroke="#fbbf24"></path>
@@ -1323,12 +1326,21 @@
           </svg>
           <span>Instalar App</span>
         </button>
-        <button id="btnMenuActualizar" class="hamburger-item" type="button" role="menuitem" onclick="actualizarDesdeMenu()">
+        <button id="menu-actualizar-app" class="hamburger-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('actualizar-app')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"></path>
+            <path d="M3 21v-5h5"></path>
+            <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          <span>Actualizar App</span>
+        </button>
+        <button id="btnMenuActualizar" class="hamburger-item" type="button" role="menuitem" onclick="recargarPaginaDesdeMenu()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
             <polyline points="21 3 21 9 15 9"></polyline>
           </svg>
-          <span>Actualizar</span>
+          <span>Recargar Página</span>
         </button>
       </div>
     </div>
@@ -1345,7 +1357,7 @@
     <div id="syncBox" class="sync-box">
       <div class="spinner-ring"></div>
       <div class="check-badge">✓</div>
-      <div id="syncLabel" class="sync-label">Actualizando...</div>
+      <div id="syncLabel" class="sync-label">Cargando...</div>
     </div>
   </div>
 
@@ -1842,6 +1854,34 @@
         </div>
       </section>
 
+      <section id="vista-actualizar-app" class="hidden">
+        <div class="card" style="padding:18px 16px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px;">
+          <div style="width:48px; height:48px; border-radius:12px; background:rgba(34,197,94,0.15); border:1px solid rgba(74,222,128,0.45); color:#4ade80; display:grid; place-items:center;" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"></path>
+              <path d="M3 21v-5h5"></path>
+              <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+          </div>
+          <div>
+            <strong style="display:block; font-size:1rem; margin-bottom:4px;">Actualizar Aplicación</strong>
+            <p class="sub" style="margin:0;">
+              Presiona El Boton Para Buscar Actualizaciones Del Sistema.
+            </p>
+          </div>
+          <button id="btnEjecutarActualizarApp" type="button" class="btn" onclick="ejecutarActualizarApp()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"></path>
+              <path d="M3 21v-5h5"></path>
+              <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            <span>Actualizar App</span>
+          </button>
+        </div>
+      </section>
+
       <section id="vista-instalar" class="hidden">
         <div id="cajaEstadoInstalacion" class="install-card-box">
           <div class="install-anim-ring" aria-hidden="true"></div>
@@ -1871,7 +1911,7 @@
     const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
 
     const ICONO_GITHUB_URL = 'https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg';
-    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'instalar'];
+    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -1879,6 +1919,8 @@
     let timerProgresoInstalacion = null;
     let timerCompletarInstalacion = null;
     let instaladaConfirmadaEnSistema = false;
+    let swRegistroActual = null;
+    let recargandoPorSw = false;
 
     /* Estado del Calendario y Reloj */
     let calAnioActual = new Date().getFullYear();
@@ -1957,7 +1999,6 @@
     function toggleCalendarioPicker(e) {
       if (e) e.stopPropagation();
       const cal = document.getElementById('calendarPopover');
-      const clk = document.getElementById('clockPopover');
       const estaAbierto = cal.classList.contains('open');
       cerrarPickers();
       if (estaAbierto) return;
@@ -2101,7 +2142,6 @@
     function toggleRelojPicker(e) {
       if (e) e.stopPropagation();
       const clk = document.getElementById('clockPopover');
-      const cal = document.getElementById('calendarPopover');
       const estaAbierto = clk.classList.contains('open');
       cerrarPickers();
       if (estaAbierto) return;
@@ -2394,7 +2434,7 @@
 
     function guardarUltimaSeccion(tab) {
       try {
-        if (SECCIONES.includes(tab) && tab !== 'instalar' && tab !== 'bienvenida') {
+        if (SECCIONES.includes(tab) && tab !== 'instalar' && tab !== 'bienvenida' && tab !== 'actualizar-app') {
           localStorage.setItem(LAST_TAB_KEY, tab);
         }
       } catch (_) {}
@@ -2403,7 +2443,7 @@
     function obtenerUltimaSeccion() {
       try {
         const saved = localStorage.getItem(LAST_TAB_KEY);
-        return SECCIONES.includes(saved) && saved !== 'instalar' && saved !== 'bienvenida' ? saved : 'avisos';
+        return SECCIONES.includes(saved) && saved !== 'instalar' && saved !== 'bienvenida' && saved !== 'actualizar-app' ? saved : 'avisos';
       } catch (_) {
         return 'avisos';
       }
@@ -2443,7 +2483,7 @@
       if (typeof fn === 'function') fn();
     }
 
-    function iniciarAnimacionEstado(textoCargando = 'Actualizando...') {
+    function iniciarAnimacionEstado(textoCargando = 'Cargando...') {
       clearTimeout(overlayTimer);
       clearTimeout(overlayDoneTimer);
       const overlay = document.getElementById('syncOverlay');
@@ -2455,7 +2495,7 @@
       requestAnimationFrame(() => overlay.classList.add('visible'));
     }
 
-    function finalizarAnimacionEstado(textoFinal = 'Actualización Completa') {
+    function finalizarAnimacionEstado(textoFinal = 'Carga Completada') {
       const overlay = document.getElementById('syncOverlay');
       const box = document.getElementById('syncBox');
       const label = document.getElementById('syncLabel');
@@ -2468,9 +2508,62 @@
         overlay.setAttribute('aria-hidden', 'true');
         overlayDoneTimer = setTimeout(() => {
           box.classList.remove('done');
-          label.textContent = 'Actualizando...';
+          label.textContent = 'Cargando...';
         }, 300);
       }, 900);
+    }
+
+    async function limpiarCachesServiceWorker() {
+      if ('caches' in window) {
+        const nombres = await caches.keys();
+        await Promise.all(nombres.map(n => caches.delete(n)));
+      }
+      if ('serviceWorker' in navigator) {
+        const reg = swRegistroActual || await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update();
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        }
+      }
+    }
+
+    async function recargarPaginaDesdeMenu() {
+      if (actualizandoEnCurso) return;
+      cerrarMenuHamburguesa();
+      actualizandoEnCurso = true;
+      iniciarAnimacionEstado('Cargando...');
+
+      try {
+        await limpiarCachesServiceWorker();
+      } catch (_) {}
+
+      await new Promise(r => setTimeout(r, 350));
+      finalizarAnimacionEstado('Carga Completada');
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 650);
+    }
+
+    async function ejecutarActualizarApp() {
+      if (actualizandoEnCurso) return;
+      actualizandoEnCurso = true;
+      iniciarAnimacionEstado('Actualizando...');
+
+      try {
+        await limpiarCachesServiceWorker();
+        if (navigator.onLine) {
+          await procesarColaOffline();
+          const data = await apiGet({ action: 'estado', _t: Date.now() });
+          aplicarRespuestaUnificada(data);
+        }
+      } catch (_) {}
+
+      await new Promise(r => setTimeout(r, 400));
+      finalizarAnimacionEstado('Actualización Completa');
+      actualizandoEnCurso = false;
     }
 
     function leerColaOffline() {
@@ -2596,6 +2689,7 @@
         reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
         papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
         tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
+        'actualizar-app': { titulo: 'Actualizar App', icono: document.getElementById('brandSecActualizarAppIcon') },
         instalar: { titulo: 'Instalar App', icono: document.getElementById('brandSecInstalarIcon') }
       };
 
@@ -2642,11 +2736,6 @@
 
     function irASeccionDesdeMenu(tab) {
       cambiarTab(tab, true);
-    }
-
-    function actualizarDesdeMenu() {
-      cerrarMenuHamburguesa();
-      cargarEstado(true, true);
     }
 
     document.addEventListener('click', e => {
@@ -2903,7 +2992,7 @@
 
       if (mostrarAnimacion) {
         actualizandoEnCurso = true;
-        iniciarAnimacionEstado('Actualizando...');
+        iniciarAnimacionEstado('Cargando...');
       }
 
       if (!navigator.onLine) {
@@ -2934,15 +3023,15 @@
         aplicarRespuestaUnificada(data);
         if (mostrarAnimacion) {
           await new Promise(r => setTimeout(r, 250));
-          finalizarAnimacionEstado('Actualización Completa');
+          finalizarAnimacionEstado('Carga Completada');
         }
       } catch (err) {
         if (mostrarAnimacion) {
           await new Promise(r => setTimeout(r, 250));
-          finalizarAnimacionEstado('Error al actualizar');
-          mostrarToast(err.message || 'No se pudo actualizar');
+          finalizarAnimacionEstado('Error al cargar');
+          mostrarToast(err.message || 'No se pudo cargar');
         } else if (forzarRed) {
-          mostrarToast(err.message || 'No se pudo actualizar');
+          mostrarToast(err.message || 'No se pudo cargar');
         }
       } finally {
         actualizandoEnCurso = false;
@@ -3649,7 +3738,7 @@
       const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
 
       limpiarMarcaEliminado('movimientos', null, concepto);
-      iniciarAnimacionEstado('Guardando agenda...');
+      iniciarAnimacionEstado('Cargando...');
 
       estadoApp.reglas = (estadoApp.reglas || []).filter(r =>
         r.fila !== filaAnterior && String(r.concepto).toLowerCase() !== concepto.toLowerCase()
@@ -3677,7 +3766,7 @@
       renderMovimientos();
 
       await new Promise(r => setTimeout(r, 350));
-      finalizarAnimacionEstado('Agenda Guardada');
+      finalizarAnimacionEstado('Carga Completada');
       cambiarTab('avisos', true);
 
       sincronizarFondo({
@@ -3867,7 +3956,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'hogarapp-offline-v31';
+          const CACHE_NAME = 'hogarapp-offline-v32';
           const URLS_BASE = ['./', './index.html', '${ICONO_GITHUB_URL}'];
 
           self.addEventListener('install', event => {
@@ -3875,6 +3964,12 @@
             event.waitUntil(
               caches.open(CACHE_NAME).then(cache => Promise.allSettled(URLS_BASE.map(u => cache.add(u))))
             );
+          });
+
+          self.addEventListener('message', event => {
+            if (event.data && event.data.type === 'SKIP_WAITING') {
+              self.skipWaiting();
+            }
           });
 
           self.addEventListener('activate', event => {
@@ -3901,7 +3996,18 @@
           });
         `;
         try {
-          navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(() => {});
+          navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' })))
+            .then(reg => {
+              swRegistroActual = reg;
+              reg.update();
+            })
+            .catch(() => {});
+
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (recargandoPorSw) return;
+            recargandoPorSw = true;
+            window.location.reload();
+          });
         } catch (_) {}
       }
     })();
@@ -4000,7 +4106,7 @@
         if (!ptrActivo) return;
         const disparar = ptrListo && !actualizandoEnCurso;
         resetPtr();
-        if (disparar) actualizarDesdeMenu();
+        if (disparar) recargarPaginaDesdeMenu();
       }, { passive: true });
 
       document.addEventListener('touchcancel', resetPtr, { passive: true });
