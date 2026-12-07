@@ -1094,16 +1094,15 @@
         window.matchMedia('(display-mode: minimal-ui)').matches ||
         window.navigator.standalone === true;
 
-      if (enStandalone) {
-        try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (_) {}
-        return true;
-      }
-
       try {
-        return localStorage.getItem(INSTALLED_KEY) === '1';
-      } catch (_) {
-        return false;
-      }
+        if (enStandalone) {
+          localStorage.setItem(INSTALLED_KEY, '1');
+        } else {
+          localStorage.removeItem(INSTALLED_KEY);
+        }
+      } catch (_) {}
+
+      return enStandalone;
     }
 
     function actualizarVisibilidadOpcionInstalar() {
@@ -1157,13 +1156,13 @@
       }
 
       if (deferredInstallPrompt) {
+        const promptActual = deferredInstallPrompt;
+        deferredInstallPrompt = null;
         try {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
+          promptActual.prompt();
+          const choice = await promptActual.userChoice;
 
           if (choice && choice.outcome === 'accepted') {
-            try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (_) {}
             if (barra) barra.style.width = '90%';
             timerCompletarInstalacion = setTimeout(() => {
               marcarInstalacionCompletaUI('La app se agregó a tu dispositivo.');
@@ -1174,7 +1173,6 @@
             }, 650);
           }
         } catch (_) {
-          deferredInstallPrompt = null;
           timerCompletarInstalacion = setTimeout(() => {
             marcarInstalacionCompletaUI('Puedes instalar HogarApp desde el menú de tu navegador.');
           }, 650);
@@ -1185,7 +1183,7 @@
       const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       timerCompletarInstalacion = setTimeout(() => {
         if (esIos) {
-          marcarInstalacionCompletaUI('Toca Compartir y luego "Agregar a inicio" para finalizar.');
+          marcarInstalacionCompletaUI('Toca Compartir y luego "Agregar a inicio" para reinstalar.');
         } else {
           marcarInstalacionCompletaUI('Si el navegador no mostró el aviso automático, usa "Instalar aplicación" en su menú.');
         }
@@ -1193,20 +1191,26 @@
     }
 
     window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
       if (estaAppInstalada()) {
         actualizarVisibilidadOpcionInstalar();
         return;
       }
-      e.preventDefault();
       deferredInstallPrompt = e;
       actualizarVisibilidadOpcionInstalar();
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (_) {}
       marcarInstalacionCompletaUI('HogarApp instalada correctamente.');
     });
+
+    try {
+      const mqStandalone = window.matchMedia('(display-mode: standalone)');
+      if (mqStandalone && typeof mqStandalone.addEventListener === 'function') {
+        mqStandalone.addEventListener('change', actualizarVisibilidadOpcionInstalar);
+      }
+    } catch (_) {}
 
     const HORARIOS_AUTOBUSES = {
       tecoman: [
