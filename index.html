@@ -497,6 +497,7 @@
       padding: 12px;
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
       display: none;
+      touch-action: manipulation;
       animation: popoverEntrar 0.16s ease-out;
     }
     .picker-popover.open {
@@ -621,6 +622,7 @@
     .clock-list {
       max-height: 168px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: rgba(15, 23, 42, 0.7);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -633,7 +635,7 @@
     }
     .clock-opt {
       width: 100%;
-      padding: 6px 8px;
+      padding: 7px 8px;
       border-radius: 7px;
       border: none;
       background: transparent;
@@ -642,6 +644,7 @@
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+      flex-shrink: 0;
     }
     .clock-opt:hover {
       background: var(--card-2);
@@ -1373,7 +1376,7 @@
   </div>
 
   <!-- Popover Calendario -->
-  <div id="calendarPopover" class="picker-popover" role="dialog" aria-label="Seleccionar fecha">
+  <div id="calendarPopover" class="picker-popover" role="dialog" aria-label="Seleccionar fecha" onclick="event.stopPropagation()">
     <div class="cal-header">
       <button type="button" class="cal-nav-btn" aria-label="Mes anterior" onclick="cambiarMesCalendario(-1)">‹</button>
       <div id="calTituloMes" class="cal-mes-titulo"></div>
@@ -1396,7 +1399,7 @@
   </div>
 
   <!-- Popover Reloj Profesional -->
-  <div id="clockPopover" class="picker-popover" role="dialog" aria-label="Seleccionar hora">
+  <div id="clockPopover" class="picker-popover" role="dialog" aria-label="Seleccionar Hora" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">
     <div class="clock-header">
       <strong style="font-size:0.86rem; color:var(--text);">Seleccionar Hora</strong>
       <div id="clockPreview" class="clock-display">12:00 Pm</div>
@@ -1420,7 +1423,7 @@
     </div>
     <div class="cal-footer">
       <button type="button" class="btn secondary sm" onclick="cerrarPickers()">Cancelar</button>
-      <button type="button" class="btn sm" onclick="aplicarHoraReloj()">Aplicar Hora</button>
+      <button type="button" class="btn sm" onclick="aplicarHoraReloj()">Aplicar</button>
     </div>
   </div>
 
@@ -1929,6 +1932,7 @@
     let clockHoraSel = 12;
     let clockMinSel = 0;
     let clockAmPmSel = 'Pm';
+    let relojRecienAbiertoTimestamp = 0;
 
     function posicionarPopoverCercaDe(popover, ancla) {
       if (!popover || !ancla) return;
@@ -1997,7 +2001,10 @@
     }
 
     function toggleCalendarioPicker(e) {
-      if (e) e.stopPropagation();
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       const cal = document.getElementById('calendarPopover');
       const estaAbierto = cal.classList.contains('open');
       cerrarPickers();
@@ -2076,24 +2083,18 @@
       elegirDiaCalendario(fechaObjAIso(new Date()));
     }
 
-    function construirOpcionesReloj() {
+    function actualizarVistaRelojUI() {
       const horasCont = document.getElementById('clockHoras');
       const minsCont = document.getElementById('clockMinutos');
       if (!horasCont || !minsCont) return;
 
-      let hHtml = '';
-      for (let h = 1; h <= 12; h++) {
-        const activa = h === clockHoraSel ? 'active' : '';
-        hHtml += `<button type="button" class="clock-opt ${activa}" onclick="setClockHora(${h})">${String(h).padStart(2, '0')}</button>`;
-      }
-      horasCont.innerHTML = hHtml;
+      horasCont.querySelectorAll('.clock-opt').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.hora) === clockHoraSel);
+      });
 
-      let mHtml = '';
-      for (let m = 0; m < 60; m += 5) {
-        const activa = m === clockMinSel ? 'active' : '';
-        mHtml += `<button type="button" class="clock-opt ${activa}" onclick="setClockMin(${m})">${String(m).padStart(2, '0')}</button>`;
-      }
-      minsCont.innerHTML = mHtml;
+      minsCont.querySelectorAll('.clock-opt').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.min) === clockMinSel);
+      });
 
       document.getElementById('btnAm').classList.toggle('active', clockAmPmSel === 'Am');
       document.getElementById('btnPm').classList.toggle('active', clockAmPmSel === 'Pm');
@@ -2102,19 +2103,43 @@
       document.getElementById('clockPreview').textContent = `${clockHoraSel}:${minLabel} ${clockAmPmSel}`;
     }
 
+    function construirOpcionesReloj() {
+      const horasCont = document.getElementById('clockHoras');
+      const minsCont = document.getElementById('clockMinutos');
+      if (!horasCont || !minsCont) return;
+
+      if (!horasCont.childElementCount) {
+        let hHtml = '';
+        for (let h = 1; h <= 12; h++) {
+          hHtml += `<button type="button" class="clock-opt" data-hora="${h}" onclick="event.stopPropagation(); setClockHora(${h})">${String(h).padStart(2, '0')}</button>`;
+        }
+        horasCont.innerHTML = hHtml;
+      }
+
+      if (!minsCont.childElementCount) {
+        let mHtml = '';
+        for (let m = 0; m < 60; m += 5) {
+          mHtml += `<button type="button" class="clock-opt" data-min="${m}" onclick="event.stopPropagation(); setClockMin(${m})">${String(m).padStart(2, '0')}</button>`;
+        }
+        minsCont.innerHTML = mHtml;
+      }
+
+      actualizarVistaRelojUI();
+    }
+
     function setClockHora(h) {
       clockHoraSel = h;
-      construirOpcionesReloj();
+      actualizarVistaRelojUI();
     }
 
     function setClockMin(m) {
       clockMinSel = m;
-      construirOpcionesReloj();
+      actualizarVistaRelojUI();
     }
 
     function setClockAmPm(periodo) {
       clockAmPmSel = periodo;
-      construirOpcionesReloj();
+      actualizarVistaRelojUI();
     }
 
     function sincronizarRelojDesdeTexto(texto) {
@@ -2140,7 +2165,10 @@
     }
 
     function toggleRelojPicker(e) {
-      if (e) e.stopPropagation();
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       const clk = document.getElementById('clockPopover');
       const estaAbierto = clk.classList.contains('open');
       cerrarPickers();
@@ -2148,6 +2176,7 @@
 
       sincronizarRelojDesdeTexto(document.getElementById('reglaHora').value);
       construirOpcionesReloj();
+      relojRecienAbiertoTimestamp = Date.now();
       clk.classList.add('open');
       posicionarPopoverCercaDe(clk, document.getElementById('btnAbrirReloj'));
     }
@@ -2744,6 +2773,8 @@
       if (!wrapper.contains(e.target) && !menu.contains(e.target)) {
         cerrarMenuHamburguesa();
       }
+
+      if (Date.now() - relojRecienAbiertoTimestamp < 120) return;
 
       const calPop = document.getElementById('calendarPopover');
       const clkPop = document.getElementById('clockPopover');
