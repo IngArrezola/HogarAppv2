@@ -288,21 +288,15 @@
       font-weight: 800;
       animation: popCheck 0.32s ease;
     }
-    .install-card-box.completado .install-anim-ring {
-      display: none;
-    }
-    .install-card-box.completado .install-anim-check {
-      display: flex;
-    }
+    .install-card-box.completado .install-anim-ring { display: none; }
+    .install-card-box.completado .install-anim-check { display: flex; }
     .install-estado-titulo {
       font-size: 1rem;
       font-weight: 700;
       color: var(--text);
       transition: color 0.3s ease;
     }
-    .install-card-box.completado .install-estado-titulo {
-      color: #4ade80;
-    }
+    .install-card-box.completado .install-estado-titulo { color: #4ade80; }
     .install-progreso-track {
       width: 100%;
       max-width: 260px;
@@ -432,7 +426,7 @@
       gap: 8px;
       margin-bottom: 4px;
     }
-    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field { display: flex; flex-direction: column; gap: 3px; position: relative; }
     .field label {
       font-size: 0.74rem;
       font-weight: 600;
@@ -450,11 +444,235 @@
       font-size: 1rem;
       font-family: inherit;
     }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--info);
+    }
     textarea {
       resize: vertical;
       min-height: 70px;
       overflow-wrap: anywhere;
       word-break: break-word;
+    }
+
+    /* Campo con botón de ícono a la derecha (Calendario y Reloj) */
+    .input-icon-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .input-icon-wrap input {
+      padding-right: 42px;
+    }
+    .input-icon-btn {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--info);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .input-icon-btn:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    /* Popover Calendario Profesional */
+    .picker-popover {
+      position: fixed;
+      z-index: 1200;
+      width: min(320px, calc(100vw - 24px));
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+      display: none;
+      animation: popoverEntrar 0.16s ease-out;
+    }
+    .picker-popover.open {
+      display: block;
+    }
+    @keyframes popoverEntrar {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .cal-mes-titulo {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      flex: 1;
+    }
+    .cal-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-nav-btn:hover {
+      border-color: var(--info);
+      color: var(--info);
+    }
+    .cal-grid-dias {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .cal-dia-semana {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+    .cal-dia-btn {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .cal-dia-btn:hover:not(:disabled) {
+      background: var(--card-2);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .cal-dia-btn.hoy {
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #4ade80;
+    }
+    .cal-dia-btn.seleccionado {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .cal-dia-btn.fuera-mes {
+      color: rgba(148, 163, 184, 0.35);
+    }
+    .cal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Selector Profesional de Hora */
+    .clock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .clock-display {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #4ade80;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .clock-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .clock-col-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .clock-list {
+      max-height: 168px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 transparent;
+    }
+    .clock-opt {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .clock-opt:hover {
+      background: var(--card-2);
+    }
+    .clock-opt.active {
+      background: var(--info);
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .clock-ampm-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .clock-ampm-btn {
+      flex: 1;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .clock-ampm-btn.active {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #4ade80;
+      color: #4ade80;
     }
 
     .full { grid-column: 1 / -1; }
@@ -765,9 +983,7 @@
       gap: 7px;
       margin-bottom: 3px;
     }
-    .tutorial-item-head svg {
-      flex-shrink: 0;
-    }
+    .tutorial-item-head svg { flex-shrink: 0; }
     .tutorial-item strong {
       color: #7dd3fc;
       display: inline;
@@ -813,9 +1029,7 @@
       transform: scale(0.93);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .welcome-overlay.visible .welcome-box {
-      transform: scale(1);
-    }
+    .welcome-overlay.visible .welcome-box { transform: scale(1); }
     .welcome-logo {
       width: 58px;
       height: 58px;
@@ -883,22 +1097,6 @@
       gap: 12px;
       animation: bienvenidaCardEntrada 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
     }
-    .bienvenida-logo-wrap {
-      width: 88px;
-      height: 88px;
-      border-radius: 22px;
-      padding: 4px;
-      background: linear-gradient(135deg, rgba(74, 222, 128, 0.65), rgba(56, 189, 248, 0.55));
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      animation: bienvenidaLogoFlotar 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
-    }
-    .bienvenida-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      border-radius: 18px;
-      object-fit: cover;
-      display: block;
-    }
     .bienvenida-titulo {
       margin: 4px 0 0;
       font-size: 1.75rem;
@@ -932,10 +1130,6 @@
     @keyframes bienvenidaCardEntrada {
       0% { opacity: 0; transform: translateY(22px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes bienvenidaLogoFlotar {
-      0% { opacity: 0; transform: scale(0.82) translateY(10px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     @keyframes bienvenidaTextoEntrada {
       0% { opacity: 0; transform: translateY(12px); }
@@ -1166,6 +1360,58 @@
     </div>
   </div>
 
+  <!-- Popover Calendario -->
+  <div id="calendarPopover" class="picker-popover" role="dialog" aria-label="Seleccionar fecha">
+    <div class="cal-header">
+      <button type="button" class="cal-nav-btn" aria-label="Mes anterior" onclick="cambiarMesCalendario(-1)">‹</button>
+      <div id="calTituloMes" class="cal-mes-titulo"></div>
+      <button type="button" class="cal-nav-btn" aria-label="Mes siguiente" onclick="cambiarMesCalendario(1)">›</button>
+    </div>
+    <div class="cal-grid-dias">
+      <div class="cal-dia-semana">Lu</div>
+      <div class="cal-dia-semana">Ma</div>
+      <div class="cal-dia-semana">Mi</div>
+      <div class="cal-dia-semana">Ju</div>
+      <div class="cal-dia-semana">Vi</div>
+      <div class="cal-dia-semana">Sá</div>
+      <div class="cal-dia-semana">Do</div>
+    </div>
+    <div id="calCuerpoDias" class="cal-grid-dias"></div>
+    <div class="cal-footer">
+      <button type="button" class="btn secondary sm" onclick="seleccionarHoyEnCalendario()">Hoy</button>
+      <button type="button" class="btn secondary sm" onclick="cerrarPickers()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- Popover Reloj Profesional -->
+  <div id="clockPopover" class="picker-popover" role="dialog" aria-label="Seleccionar hora">
+    <div class="clock-header">
+      <strong style="font-size:0.86rem; color:var(--text);">Seleccionar Hora</strong>
+      <div id="clockPreview" class="clock-display">12:00 Pm</div>
+    </div>
+    <div class="clock-cols">
+      <div>
+        <div class="clock-col-label">Hora</div>
+        <div id="clockHoras" class="clock-list"></div>
+      </div>
+      <div>
+        <div class="clock-col-label">Minutos</div>
+        <div id="clockMinutos" class="clock-list"></div>
+      </div>
+      <div>
+        <div class="clock-col-label">Periodo</div>
+        <div class="clock-ampm-box" style="height:168px;">
+          <button id="btnAm" type="button" class="clock-ampm-btn" onclick="setClockAmPm('Am')">Am</button>
+          <button id="btnPm" type="button" class="clock-ampm-btn active" onclick="setClockAmPm('Pm')">Pm</button>
+        </div>
+      </div>
+    </div>
+    <div class="cal-footer">
+      <button type="button" class="btn secondary sm" onclick="cerrarPickers()">Cancelar</button>
+      <button type="button" class="btn sm" onclick="aplicarHoraReloj()">Aplicar Hora</button>
+    </div>
+  </div>
+
   <div id="tutorialOverlay" class="tutorial-overlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="tutorial-box">
       <h3 class="tutorial-title">Guía Rápida De HogarApp</h3>
@@ -1392,11 +1638,53 @@
             </div>
             <div class="field full">
               <label for="reglaFecha">Fecha Del Evento</label>
-              <input id="reglaFecha" type="date" />
+              <div class="input-icon-wrap">
+                <input
+                  id="reglaFecha"
+                  type="text"
+                  placeholder="Escribe La Fecha De Tu Evento"
+                  oninput="this.value = capitalizarPalabras(this.value)"
+                />
+                <button
+                  id="btnAbrirCalendario"
+                  type="button"
+                  class="input-icon-btn"
+                  aria-label="Abrir calendario"
+                  title="Elegir fecha en calendario"
+                  onclick="toggleCalendarioPicker(event)"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="field full">
               <label for="reglaHora">Hora Del Evento</label>
-              <input id="reglaHora" type="text" placeholder="Escribe La Hora De Tu Evento" oninput="this.value = capitalizarPalabras(this.value)" />
+              <div class="input-icon-wrap">
+                <input
+                  id="reglaHora"
+                  type="text"
+                  placeholder="Escribe La Hora De Tu Evento"
+                  oninput="this.value = capitalizarPalabras(this.value)"
+                />
+                <button
+                  id="btnAbrirReloj"
+                  type="button"
+                  class="input-icon-btn"
+                  aria-label="Abrir reloj para elegir hora"
+                  title="Elegir hora en reloj"
+                  onclick="toggleRelojPicker(event)"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                </button>
+              </div>
             </div>
             <button id="btnGuardarRegla" class="btn full" onclick="guardarRegla()">Guardar Agenda</button>
           </div>
@@ -1573,7 +1861,7 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbxNSh8r_wUxlrGucMfWJW8o20hMFCq1hQY0Cgmv-91E29Rb6Dy4oxQ8NV5jnkrw80IX/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbw2CsLHreKcn2T2tufQsxU0t6Auk5z2C01gLgfP-GWkBYtYSpfrT-5AZDrmmCcdhRjB/exec'
     };
 
     const CACHE_KEY = `pwa_hogar_cache_${CONFIG_APP.scopeId}`;
@@ -1585,12 +1873,254 @@
     const ICONO_GITHUB_URL = 'https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg';
     const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
+    const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
     let deferredInstallPrompt = null;
     let timerProgresoInstalacion = null;
     let timerCompletarInstalacion = null;
-
     let instaladaConfirmadaEnSistema = false;
+
+    /* Estado del Calendario y Reloj */
+    let calAnioActual = new Date().getFullYear();
+    let calMesActual = new Date().getMonth();
+    let fechaSeleccionadaIso = '';
+    let clockHoraSel = 12;
+    let clockMinSel = 0;
+    let clockAmPmSel = 'Pm';
+
+    function posicionarPopoverCercaDe(popover, ancla) {
+      if (!popover || !ancla) return;
+      const rect = ancla.getBoundingClientRect();
+      const margen = 12;
+      const ancho = Math.min(320, window.innerWidth - margen * 2);
+      let left = rect.right - ancho;
+      if (left < margen) left = margen;
+      if (left + ancho > window.innerWidth - margen) left = window.innerWidth - ancho - margen;
+
+      let top = rect.bottom + 8;
+      const altoEstimado = 310;
+      if (top + altoEstimado > window.innerHeight - margen && rect.top - altoEstimado > margen) {
+        top = rect.top - altoEstimado - 8;
+      }
+      popover.style.left = `${left}px`;
+      popover.style.top = `${Math.max(margen, top)}px`;
+    }
+
+    function cerrarPickers() {
+      const cal = document.getElementById('calendarPopover');
+      const clk = document.getElementById('clockPopover');
+      if (cal) cal.classList.remove('open');
+      if (clk) clk.classList.remove('open');
+    }
+
+    function parsearFechaAFechaObj(valor) {
+      const limpio = String(valor || '').trim();
+      if (!limpio) return null;
+
+      const isoMatch = limpio.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (isoMatch) {
+        const y = parseInt(isoMatch[1], 10);
+        const m = parseInt(isoMatch[2], 10) - 1;
+        const d = parseInt(isoMatch[3], 10);
+        const dt = new Date(y, m, d);
+        if (dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d) return dt;
+      }
+
+      const dmyMatch = limpio.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmyMatch) {
+        const d = parseInt(dmyMatch[1], 10);
+        const m = parseInt(dmyMatch[2], 10) - 1;
+        const y = parseInt(dmyMatch[3], 10);
+        const dt = new Date(y, m, d);
+        if (dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d) return dt;
+      }
+
+      const textoMatch = limpio.toLowerCase().match(/^(\d{1,2}),?\s+(?:de\s+)?([a-záéíóúñ]+),?\s+(?:de\s+)?(\d{4})$/i);
+      if (textoMatch) {
+        const d = parseInt(textoMatch[1], 10);
+        const mesIdx = MESES_ES.findIndex(nombre => nombre.toLowerCase().startsWith(textoMatch[2].slice(0, 3).toLowerCase()));
+        const y = parseInt(textoMatch[3], 10);
+        if (mesIdx >= 0) {
+          const dt = new Date(y, mesIdx, d);
+          if (dt.getFullYear() === y && dt.getMonth() === mesIdx && dt.getDate() === d) return dt;
+        }
+      }
+
+      return null;
+    }
+
+    function fechaObjAIso(dt) {
+      if (!dt) return '';
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function toggleCalendarioPicker(e) {
+      if (e) e.stopPropagation();
+      const cal = document.getElementById('calendarPopover');
+      const clk = document.getElementById('clockPopover');
+      const estaAbierto = cal.classList.contains('open');
+      cerrarPickers();
+      if (estaAbierto) return;
+
+      const inputVal = document.getElementById('reglaFecha').value;
+      const dtBase = parsearFechaAFechaObj(inputVal) || new Date();
+      calAnioActual = dtBase.getFullYear();
+      calMesActual = dtBase.getMonth();
+      fechaSeleccionadaIso = parsearFechaAFechaObj(inputVal) ? fechaObjAIso(dtBase) : '';
+
+      renderCalendarioPicker();
+      cal.classList.add('open');
+      posicionarPopoverCercaDe(cal, document.getElementById('btnAbrirCalendario'));
+    }
+
+    function cambiarMesCalendario(delta) {
+      calMesActual += delta;
+      if (calMesActual < 0) {
+        calMesActual = 11;
+        calAnioActual--;
+      } else if (calMesActual > 11) {
+        calMesActual = 0;
+        calAnioActual++;
+      }
+      renderCalendarioPicker();
+    }
+
+    function renderCalendarioPicker() {
+      const titulo = document.getElementById('calTituloMes');
+      const cuerpo = document.getElementById('calCuerpoDias');
+      if (!titulo || !cuerpo) return;
+
+      titulo.textContent = `${MESES_ES[calMesActual]} ${calAnioActual}`;
+      const hoyIso = fechaObjAIso(new Date());
+
+      const primerDiaMes = new Date(calAnioActual, calMesActual, 1);
+      const offsetLunes = (primerDiaMes.getDay() + 6) % 7;
+      const diasEnMes = new Date(calAnioActual, calMesActual + 1, 0).getDate();
+      const diasMesPrev = new Date(calAnioActual, calMesActual, 0).getDate();
+
+      let html = '';
+
+      for (let i = offsetLunes - 1; i >= 0; i--) {
+        const diaPrev = diasMesPrev - i;
+        html += `<button type="button" class="cal-dia-btn fuera-mes" disabled>${diaPrev}</button>`;
+      }
+
+      for (let d = 1; d <= diasEnMes; d++) {
+        const iso = `${calAnioActual}-${String(calMesActual + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const clases = ['cal-dia-btn'];
+        if (iso === hoyIso) clases.push('hoy');
+        if (iso === fechaSeleccionadaIso) clases.push('seleccionado');
+        html += `<button type="button" class="${clases.join(' ')}" onclick="elegirDiaCalendario('${iso}')">${d}</button>`;
+      }
+
+      const celdasUsadas = offsetLunes + diasEnMes;
+      const celdasRestantes = (7 - (celdasUsadas % 7)) % 7;
+      for (let s = 1; s <= celdasRestantes; s++) {
+        html += `<button type="button" class="cal-dia-btn fuera-mes" disabled>${s}</button>`;
+      }
+
+      cuerpo.innerHTML = html;
+    }
+
+    function elegirDiaCalendario(iso) {
+      fechaSeleccionadaIso = iso;
+      const input = document.getElementById('reglaFecha');
+      if (input) {
+        input.value = capitalizarPalabras(formatearFechaTexto(iso));
+      }
+      cerrarPickers();
+    }
+
+    function seleccionarHoyEnCalendario() {
+      elegirDiaCalendario(fechaObjAIso(new Date()));
+    }
+
+    function construirOpcionesReloj() {
+      const horasCont = document.getElementById('clockHoras');
+      const minsCont = document.getElementById('clockMinutos');
+      if (!horasCont || !minsCont) return;
+
+      let hHtml = '';
+      for (let h = 1; h <= 12; h++) {
+        const activa = h === clockHoraSel ? 'active' : '';
+        hHtml += `<button type="button" class="clock-opt ${activa}" onclick="setClockHora(${h})">${String(h).padStart(2, '0')}</button>`;
+      }
+      horasCont.innerHTML = hHtml;
+
+      let mHtml = '';
+      for (let m = 0; m < 60; m += 5) {
+        const activa = m === clockMinSel ? 'active' : '';
+        mHtml += `<button type="button" class="clock-opt ${activa}" onclick="setClockMin(${m})">${String(m).padStart(2, '0')}</button>`;
+      }
+      minsCont.innerHTML = mHtml;
+
+      document.getElementById('btnAm').classList.toggle('active', clockAmPmSel === 'Am');
+      document.getElementById('btnPm').classList.toggle('active', clockAmPmSel === 'Pm');
+
+      const minLabel = String(clockMinSel).padStart(2, '0');
+      document.getElementById('clockPreview').textContent = `${clockHoraSel}:${minLabel} ${clockAmPmSel}`;
+    }
+
+    function setClockHora(h) {
+      clockHoraSel = h;
+      construirOpcionesReloj();
+    }
+
+    function setClockMin(m) {
+      clockMinSel = m;
+      construirOpcionesReloj();
+    }
+
+    function setClockAmPm(periodo) {
+      clockAmPmSel = periodo;
+      construirOpcionesReloj();
+    }
+
+    function sincronizarRelojDesdeTexto(texto) {
+      const limpio = String(texto || '').trim().toLowerCase();
+      const match = limpio.match(/^(\d{1,2})(?::(\d{1,2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/);
+      if (match) {
+        let h = parseInt(match[1], 10);
+        const m = match[2] ? parseInt(match[2], 10) : 0;
+        const mer = match[3] || '';
+        if (h >= 1 && h <= 12 && m >= 0 && m <= 59) {
+          clockHoraSel = h;
+          clockMinSel = Math.min(55, Math.round(m / 5) * 5);
+          if (mer.includes('a')) clockAmPmSel = 'Am';
+          else if (mer.includes('p')) clockAmPmSel = 'Pm';
+          return;
+        }
+      }
+      const ahora = new Date();
+      let h24 = ahora.getHours();
+      clockAmPmSel = h24 >= 12 ? 'Pm' : 'Am';
+      clockHoraSel = h24 % 12 || 12;
+      clockMinSel = Math.min(55, Math.round(ahora.getMinutes() / 5) * 5);
+    }
+
+    function toggleRelojPicker(e) {
+      if (e) e.stopPropagation();
+      const clk = document.getElementById('clockPopover');
+      const cal = document.getElementById('calendarPopover');
+      const estaAbierto = clk.classList.contains('open');
+      cerrarPickers();
+      if (estaAbierto) return;
+
+      sincronizarRelojDesdeTexto(document.getElementById('reglaHora').value);
+      construirOpcionesReloj();
+      clk.classList.add('open');
+      posicionarPopoverCercaDe(clk, document.getElementById('btnAbrirReloj'));
+    }
+
+    function aplicarHoraReloj() {
+      const minStr = String(clockMinSel).padStart(2, '0');
+      const textoHora = minStr === '00'
+        ? `${clockHoraSel} ${clockAmPmSel}`
+        : `${clockHoraSel}:${minStr} ${clockAmPmSel}`;
+      const input = document.getElementById('reglaHora');
+      if (input) input.value = capitalizarPalabras(textoHora);
+      cerrarPickers();
+    }
 
     function esModoVentanaInstalada() {
       return (
@@ -2016,9 +2546,8 @@
 
     function formatearFechaTexto(fechaStr) {
       if (!fechaStr || !/^\d{4}-\d{2}-\d{2}/.test(fechaStr)) return fechaStr || '-';
-      const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
       const [anio, mes, dia] = fechaStr.slice(0, 10).split('-');
-      return `${parseInt(dia, 10)}, ${meses[parseInt(mes, 10) - 1] || mes}, ${anio}`;
+      return `${parseInt(dia, 10)}, ${MESES_ES[parseInt(mes, 10) - 1] || mes}, ${anio}`;
     }
 
     function mostrarToast(msg) {
@@ -2040,6 +2569,7 @@
 
     function toggleMenuHamburguesa(e) {
       if (e) e.stopPropagation();
+      cerrarPickers();
       actualizarVisibilidadOpcionInstalar();
       const menu = document.getElementById('menuHamburguesa');
       const btn = document.getElementById('btnHamburguesa');
@@ -2095,6 +2625,7 @@
     }
 
     function cambiarTab(tab = null, persistir = true) {
+      cerrarPickers();
       const destino = SECCIONES.includes(tab) ? tab : obtenerUltimaSeccion();
       SECCIONES.forEach(t => {
         document.getElementById('vista-' + t).classList.toggle('hidden', t !== destino);
@@ -2124,12 +2655,28 @@
       if (!wrapper.contains(e.target) && !menu.contains(e.target)) {
         cerrarMenuHamburguesa();
       }
+
+      const calPop = document.getElementById('calendarPopover');
+      const clkPop = document.getElementById('clockPopover');
+      const btnCal = document.getElementById('btnAbrirCalendario');
+      const btnClk = document.getElementById('btnAbrirReloj');
+
+      const clicEnCal = (calPop && calPop.contains(e.target)) || (btnCal && btnCal.contains(e.target));
+      const clicEnClk = (clkPop && clkPop.contains(e.target)) || (btnClk && btnClk.contains(e.target));
+
+      if (!clicEnCal && calPop && calPop.classList.contains('open')) {
+        calPop.classList.remove('open');
+      }
+      if (!clicEnClk && clkPop && clkPop.classList.contains('open')) {
+        clkPop.classList.remove('open');
+      }
     });
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         cerrarMenuHamburguesa();
         cerrarModalConfirmacion();
+        cerrarPickers();
       }
     });
 
@@ -3062,16 +3609,25 @@
 
     function limpiarCamposAgenda() {
       reglaEditandoFila = null;
+      fechaSeleccionadaIso = '';
       document.getElementById('reglaConcepto').value = '';
       document.getElementById('reglaFecha').value = '';
       document.getElementById('reglaHora').value = '';
+      cerrarPickers();
     }
 
     function prepararEdicionRegla(r) {
       reglaEditandoFila = r.fila;
       document.getElementById('reglaConcepto').value = capitalizarPalabras(r.concepto);
-      const f = String(r.fechaEvento || r.reglaDia || '').slice(0, 10);
-      document.getElementById('reglaFecha').value = /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : '';
+      const rawFecha = String(r.fechaEvento || r.reglaDia || '').trim();
+      const dtParsed = parsearFechaAFechaObj(rawFecha);
+      if (dtParsed) {
+        fechaSeleccionadaIso = fechaObjAIso(dtParsed);
+        document.getElementById('reglaFecha').value = capitalizarPalabras(formatearFechaTexto(fechaSeleccionadaIso));
+      } else {
+        fechaSeleccionadaIso = '';
+        document.getElementById('reglaFecha').value = capitalizarPalabras(rawFecha);
+      }
       document.getElementById('reglaHora').value = capitalizarPalabras(String(r.horaEvento || '').trim());
       mostrarToast('Editando: ' + r.concepto);
     }
@@ -3079,10 +3635,14 @@
     async function guardarRegla() {
       const concepto = capitalizarPalabras(document.getElementById('reglaConcepto').value.trim());
       if (!concepto) return mostrarToast('Falta el nombre del evento');
-      const fechaEvento = document.getElementById('reglaFecha').value.trim();
+
+      const fechaInputRaw = document.getElementById('reglaFecha').value.trim();
+      const dtFecha = parsearFechaAFechaObj(fechaInputRaw) || parsearFechaAFechaObj(fechaSeleccionadaIso);
+      const fechaEvento = dtFecha ? fechaObjAIso(dtFecha) : '';
       if (!fechaEvento || !/^\d{4}-\d{2}-\d{2}$/.test(fechaEvento)) {
-        return mostrarToast('Selecciona la fecha del evento');
+        return mostrarToast('Escribe o selecciona una fecha válida');
       }
+
       const horaEvento = capitalizarPalabras(document.getElementById('reglaHora').value.trim());
       const filaAnterior = reglaEditandoFila;
       const mes = fechaEvento.slice(0, 7);
@@ -3275,8 +3835,6 @@
     (function initPwa() {
       actualizarVisibilidadOpcionInstalar();
 
-      const esStandalone = estaAppInstalada();
-
       if (location.protocol === 'https:') {
         const manifest = {
           name: 'HogarApp',
@@ -3309,7 +3867,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'hogarapp-offline-v30';
+          const CACHE_NAME = 'hogarapp-offline-v31';
           const URLS_BASE = ['./', './index.html', '${ICONO_GITHUB_URL}'];
 
           self.addEventListener('install', event => {
@@ -3452,14 +4010,6 @@
       try {
         localStorage.setItem(WELCOME_SEEN_KEY, '1');
       } catch (_) {}
-    }
-
-    function fueBienvenidaVista() {
-      try {
-        return localStorage.getItem(WELCOME_SEEN_KEY) === '1';
-      } catch (_) {
-        return false;
-      }
     }
 
     function mostrarModalBienvenida() {
