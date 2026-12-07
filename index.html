@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#0f172a" />
   <title>HogarApp</title>
 
-  <!-- Vista previa al compartir el enlace -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="HogarApp" />
   <meta property="og:title" content="HogarApp" />
@@ -22,17 +21,8 @@
   <meta name="twitter:description" content="Avisos, despensa semanal, pendientes y notas del hogar." />
   <meta name="twitter:image" content="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg" />
 
-  <link
-    id="favicon-casita"
-    rel="icon"
-    type="image/jpeg"
-    href="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg"
-  />
-  <link
-    id="apple-touch-icon"
-    rel="apple-touch-icon"
-    href="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg"
-  />
+  <link id="favicon-casita" rel="icon" type="image/jpeg" href="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg" />
   <style>
     :root {
       --bg: #0f172a;
@@ -113,9 +103,7 @@
       border-color: #475569;
       color: var(--text);
     }
-    .brand-icon svg {
-      flex-shrink: 0;
-    }
+    .brand-icon svg { flex-shrink: 0; }
     .brand-icon img {
       width: 100%;
       height: 100%;
@@ -143,11 +131,6 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-
-    .cola-badge {
-      display: none !important;
-    }
-    .cola-badge.visible { display: none !important; }
 
     .btn {
       border: none;
@@ -182,11 +165,7 @@
     }
     .btn.sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 7px; }
 
-    /* Menú de hamburguesa */
-    .menu-wrapper {
-      position: relative;
-      flex-shrink: 0;
-    }
+    .menu-wrapper { position: relative; flex-shrink: 0; }
     .hamburger-btn {
       height: 36px;
       padding: 0 11px;
@@ -227,29 +206,15 @@
       top: 56px;
       right: 14px;
       width: min(225px, calc(100vw - 28px));
-      height: auto;
-      max-height: none;
-      overflow: visible;
-      overflow-y: visible;
-      scrollbar-width: none;
       background: #1e293b;
       border: 1px solid #475569;
       border-radius: 12px;
       padding: 6px;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
       z-index: 999;
-      transform: translateZ(0);
-      will-change: transform;
       display: none;
     }
-    .hamburger-dropdown::-webkit-scrollbar {
-      display: none;
-      width: 0;
-      height: 0;
-    }
-    .hamburger-dropdown.open {
-      display: block;
-    }
+    .hamburger-dropdown.open { display: block; }
     .hamburger-item {
       width: 100%;
       border: none;
@@ -267,12 +232,8 @@
       overflow-wrap: anywhere;
       transition: background 0.14s ease, color 0.14s ease;
     }
-    .hamburger-item svg {
-      flex-shrink: 0;
-    }
-    .hamburger-item:hover {
-      background: var(--card-2);
-    }
+    .hamburger-item svg { flex-shrink: 0; }
+    .hamburger-item:hover { background: var(--card-2); }
     .hamburger-item.active {
       background: rgba(34, 197, 94, 0.15);
       color: #4ade80;
@@ -286,7 +247,6 @@
     .perfiles-bar {
       display: flex;
       gap: 6px;
-      margin-bottom: 0;
       flex-wrap: wrap;
     }
 
@@ -331,16 +291,9 @@
       scrollbar-width: thin;
       scrollbar-color: #475569 transparent;
     }
-    .lista-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
-    .lista-scroll::-webkit-scrollbar-thumb {
-      background: #475569;
-      border-radius: 999px;
-    }
-    body.menu-abierto .lista-scroll {
-      overflow: hidden !important;
-    }
+    .lista-scroll::-webkit-scrollbar { width: 4px; }
+    .lista-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
+    body.menu-abierto .lista-scroll { overflow: hidden !important; }
 
     .card {
       background: var(--card);
@@ -351,10 +304,7 @@
       max-width: 100%;
       transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    .card.compacta {
-      padding: 8px 10px;
-      margin-bottom: 6px;
-    }
+    .card.compacta { padding: 8px 10px; margin-bottom: 6px; }
     .row {
       display: flex;
       justify-content: space-between;
@@ -373,27 +323,21 @@
       max-width: 100%;
       overflow-wrap: anywhere;
     }
-    .b-pend { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .b-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .b-ing { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .form-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px;
       margin-bottom: 4px;
     }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .field { display: flex; flex-direction: column; gap: 3px; }
     .field label {
       font-size: 0.74rem;
       font-weight: 600;
       color: var(--muted);
       overflow-wrap: anywhere;
     }
-    input, select, textarea {
+    input, textarea {
       width: 100%;
       max-width: 100%;
       padding: 8px 10px;
@@ -431,7 +375,6 @@
     }
     .item-acciones { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
 
-    /* Horarios Autobuses */
     .buses-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -452,11 +395,7 @@
       flex-direction: column;
       gap: 2px;
     }
-    .bus-titulo-linea {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-    }
+    .bus-titulo-linea { display: flex; align-items: flex-start; gap: 6px; }
     .bus-dot {
       width: 8px;
       height: 8px;
@@ -471,18 +410,8 @@
       line-height: 1.25;
       overflow-wrap: anywhere;
     }
-    .bus-sig {
-      font-size: 0.72rem;
-      color: #4ade80;
-      font-weight: 600;
-      overflow-wrap: anywhere;
-    }
-    .bus-cuenta {
-      font-size: 0.68rem;
-      color: var(--info);
-      font-weight: 600;
-      overflow-wrap: anywhere;
-    }
+    .bus-sig { font-size: 0.72rem; color: #4ade80; font-weight: 600; overflow-wrap: anywhere; }
+    .bus-cuenta { font-size: 0.68rem; color: var(--info); font-weight: 600; overflow-wrap: anywhere; }
     .bus-lista {
       list-style: none;
       margin: 0;
@@ -494,13 +423,8 @@
       scrollbar-width: thin;
       scrollbar-color: #475569 transparent;
     }
-    .bus-lista::-webkit-scrollbar {
-      width: 4px;
-    }
-    .bus-lista::-webkit-scrollbar-thumb {
-      background: #475569;
-      border-radius: 999px;
-    }
+    .bus-lista::-webkit-scrollbar { width: 4px; }
+    .bus-lista::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
     .bus-lista li {
       padding: 7px 10px;
       font-size: 0.84rem;
@@ -511,13 +435,8 @@
       gap: 4px;
       overflow-wrap: anywhere;
     }
-    .bus-lista li:last-child {
-      border-bottom: none;
-    }
-    .bus-lista li.hora-pasada {
-      color: var(--muted);
-      opacity: 0.55;
-    }
+    .bus-lista li:last-child { border-bottom: none; }
+    .bus-lista li.hora-pasada { color: var(--muted); opacity: 0.55; }
     .bus-lista li.hora-proxima {
       background: rgba(34, 197, 94, 0.16);
       color: #4ade80;
@@ -532,7 +451,6 @@
       flex-shrink: 0;
     }
 
-    /* Pull-to-refresh táctil */
     .ptr-indicador {
       position: fixed;
       top: 58px;
@@ -553,21 +471,11 @@
       pointer-events: none;
       transition: opacity 0.16s ease, transform 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
-    .ptr-indicador.visible {
-      opacity: 1;
-    }
-    .ptr-indicador.listo {
-      border-color: var(--accent);
-      color: #4ade80;
-    }
-    .ptr-indicador svg {
-      transition: transform 0.16s ease;
-    }
-    .ptr-indicador.listo svg {
-      transform: rotate(180deg);
-    }
+    .ptr-indicador.visible { opacity: 1; }
+    .ptr-indicador.listo { border-color: var(--accent); color: #4ade80; }
+    .ptr-indicador svg { transition: transform 0.16s ease; }
+    .ptr-indicador.listo svg { transform: rotate(180deg); }
 
-    /* Overlay de actualización / confirmación */
     .sync-overlay {
       position: fixed;
       inset: 0;
@@ -581,10 +489,7 @@
       pointer-events: none;
       transition: opacity 0.28s ease;
     }
-    .sync-overlay.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .sync-overlay.visible { opacity: 1; pointer-events: auto; }
     .sync-box {
       width: min(82vw, 290px);
       padding: 22px 20px;
@@ -599,12 +504,8 @@
       transform: scale(0.92);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
     }
-    .sync-overlay.visible .sync-box {
-      transform: scale(1);
-    }
-    .sync-box.done {
-      border-color: rgba(74, 222, 128, 0.55);
-    }
+    .sync-overlay.visible .sync-box { transform: scale(1); }
+    .sync-box.done { border-color: rgba(74, 222, 128, 0.55); }
     .spinner-ring {
       width: 44px;
       height: 44px;
@@ -613,9 +514,7 @@
       border-top-color: var(--info);
       animation: girarCirculo 0.78s linear infinite;
     }
-    @keyframes girarCirculo {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes girarCirculo { to { transform: rotate(360deg); } }
     .check-badge {
       width: 44px;
       height: 44px;
@@ -639,11 +538,8 @@
       text-align: center;
       overflow-wrap: anywhere;
     }
-    .sync-box.done .sync-label {
-      color: #4ade80;
-    }
+    .sync-box.done .sync-label { color: #4ade80; }
 
-    /* Pequeño modal de confirmación al eliminar */
     .confirm-overlay {
       position: fixed;
       inset: 0;
@@ -658,10 +554,7 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
-    .confirm-overlay.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .confirm-overlay.visible { opacity: 1; pointer-events: auto; }
     .confirm-box {
       width: min(88vw, 310px);
       background: #1e293b;
@@ -672,15 +565,8 @@
       transform: scale(0.93);
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .confirm-overlay.visible .confirm-box {
-      transform: scale(1);
-    }
-    .confirm-title {
-      margin: 0 0 6px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .confirm-overlay.visible .confirm-box { transform: scale(1); }
+    .confirm-title { margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; color: var(--text); }
     .confirm-msg {
       margin: 0 0 14px;
       font-size: 0.82rem;
@@ -688,11 +574,7 @@
       line-height: 1.4;
       overflow-wrap: anywhere;
     }
-    .confirm-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
     .toast {
       position: fixed;
@@ -767,10 +649,7 @@
         </svg>
       </div>
       <div>
-        <h1>
-          <span id="headerTituloTexto">HogarApp</span>
-          <span id="badgeColaSync" class="cola-badge" title="Cambios pendientes por sincronizar"></span>
-        </h1>
+        <h1><span id="headerTituloTexto">HogarApp</span></h1>
         <div id="headerSubBuses" class="sub hidden"></div>
       </div>
     </div>
@@ -888,27 +767,19 @@
 
   <main>
     <div id="appContenido">
-      <!-- VISTA 1: AVISOS -->
       <section id="vista-avisos">
         <div id="listaMovimientos" class="lista-scroll"></div>
       </section>
 
-      <!-- VISTA 2: DESPENSA SEMANAL -->
       <section id="vista-despensa" class="hidden">
         <div class="card compacta">
           <div class="row" style="margin-bottom:8px;">
             <strong style="font-size:0.9rem;">Lista Semanal</strong>
           </div>
-
           <div class="form-grid">
             <div class="field">
               <label for="prodNombre">Producto</label>
-              <input
-                id="prodNombre"
-                type="text"
-                placeholder="Ej. Leche, Tortillas"
-                oninput="this.value = capitalizarPalabras(this.value)"
-              />
+              <input id="prodNombre" type="text" placeholder="Ej. Leche, Tortillas" oninput="this.value = capitalizarPalabras(this.value)" />
             </div>
             <div class="field">
               <label for="prodCantidad">Cantidad</label>
@@ -918,30 +789,22 @@
           </div>
         </div>
 
-        <div class="row" style="margin-bottom:6px;">
-          <button class="btn secondary sm" id="filtroPend" onclick="setFiltroDespensa('Pendiente')">Pendientes</button>
+        <div class="row" style="margin-bottom:6px; justify-content:flex-end;">
           <button id="btnLimpiarDespensa" class="btn danger sm" onclick="confirmarLimpiar('despensa', this)">Limpiar Todo</button>
         </div>
 
         <div id="listaDespensa" class="lista-scroll"></div>
       </section>
 
-      <!-- VISTA 3: PENDIENTES (LISTA ÚNICA) -->
       <section id="vista-pendientes" class="hidden">
         <div class="card compacta">
           <div class="row" style="margin-bottom:8px;">
             <strong style="font-size:0.9rem;">Pendientes</strong>
           </div>
-
           <div class="form-grid">
             <div class="field full">
               <label for="pendienteTexto">Pendiente</label>
-              <input
-                id="pendienteTexto"
-                type="text"
-                placeholder="Escribe un pendiente..."
-                oninput="this.value = capitalizarPalabras(this.value)"
-              />
+              <input id="pendienteTexto" type="text" placeholder="Escribe un pendiente..." oninput="this.value = capitalizarPalabras(this.value)" />
             </div>
             <button id="btnGuardarPendiente" class="btn full" onclick="agregarPendiente()">Guardar Pendiente</button>
           </div>
@@ -954,21 +817,15 @@
         <div id="listaPendientes" class="lista-scroll"></div>
       </section>
 
-      <!-- VISTA 4: NOTAS (LISTA ÚNICA) -->
       <section id="vista-notas" class="hidden">
         <div class="card compacta">
           <div class="row" style="margin-bottom:8px;">
             <strong style="font-size:0.9rem;">Notas</strong>
           </div>
-
           <div class="form-grid">
             <div class="field full">
               <label for="notaTexto">Nota</label>
-              <textarea
-                id="notaTexto"
-                placeholder="Escribe una nota..."
-                oninput="this.value = capitalizarPalabras(this.value)"
-              ></textarea>
+              <textarea id="notaTexto" placeholder="Escribe una nota..." oninput="this.value = capitalizarPalabras(this.value)"></textarea>
             </div>
             <button id="btnGuardarNota" class="btn full" onclick="agregarNota()">Guardar Nota</button>
           </div>
@@ -981,19 +838,13 @@
         <div id="listaNotas" class="lista-scroll"></div>
       </section>
 
-      <!-- VISTA 5: AGENDA -->
       <section id="vista-reglas" class="hidden">
         <div class="card compacta">
           <strong style="display:block; margin-bottom:8px; font-size:0.9rem;">Agenda</strong>
           <div class="form-grid">
             <div class="field full">
               <label for="reglaConcepto">Nombre Del Evento</label>
-              <input
-                id="reglaConcepto"
-                type="text"
-                placeholder="Ej. Cita Médica, Luz, Gas"
-                oninput="this.value = capitalizarPalabras(this.value)"
-              />
+              <input id="reglaConcepto" type="text" placeholder="Ej. Cita Médica, Luz, Gas" oninput="this.value = capitalizarPalabras(this.value)" />
             </div>
             <div class="field full">
               <label for="reglaFecha">Fecha Del Evento</label>
@@ -1001,12 +852,7 @@
             </div>
             <div class="field full">
               <label for="reglaHora">Hora Del Evento</label>
-              <input
-                id="reglaHora"
-                type="text"
-                placeholder="Escribe La Hora De Tu Evento"
-                oninput="this.value = capitalizarPalabras(this.value)"
-              />
+              <input id="reglaHora" type="text" placeholder="Escribe La Hora De Tu Evento" oninput="this.value = capitalizarPalabras(this.value)" />
             </div>
             <button id="btnGuardarRegla" class="btn full" onclick="guardarRegla()">Guardar Agenda</button>
           </div>
@@ -1015,7 +861,6 @@
         <div id="listaReglas" class="lista-scroll"></div>
       </section>
 
-      <!-- VISTA 6: HORARIOS AUTOBUSES -->
       <section id="vista-autobuses" class="hidden">
         <div class="card compacta">
           <div class="row">
@@ -1058,9 +903,8 @@
 
   <script>
     const CONFIG_APP = {
-      usuario: 'Kevin',
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbzhtjYnpWxD8X2bVHYLLYy8p40Xjf0LcBcz7tH64evGwvEHBtlake0u0EPbEVqj-spYKw/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbwhHV3N_2sVxMW2UYwyYus04OvMPpDW6thpi0so39riTHEmOSAhG8GNWg06E-zyq1EdmA/exec'
     };
 
     const CACHE_KEY = `pwa_hogar_cache_${CONFIG_APP.scopeId}`;
@@ -1089,7 +933,6 @@
     };
 
     let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], semanaActual: '' };
-    let filtroDespensa = 'Pendiente';
     let filtroBuses = 'todos';
     let reglaEditandoFila = null;
     let pendienteEditandoFila = null;
@@ -1103,7 +946,6 @@
     const confirmacionesLimpiar = {};
     const timersReenfoqueBus = { listaTecoman: null, listaMadrid: null };
 
-    /* Protección contra reaparición fantasma al borrar */
     const eliminadosRecientes = {
       movimientos: new Set(),
       despensa: new Set(),
@@ -1126,20 +968,12 @@
       const estado = (estadoRaw === 'comprado' || estadoRaw === 'completado' || estadoRaw === 'true' || estadoRaw === 'si')
         ? 'Comprado'
         : 'Pendiente';
-      return {
-        ...it,
-        fila,
-        producto,
-        cantidad,
-        estado
-      };
+      return { ...it, fila, producto, cantidad, estado };
     }
 
     function normalizarListaDespensa(lista) {
       if (!Array.isArray(lista)) return [];
-      return lista
-        .map((it, idx) => normalizarItemDespensa(it, idx))
-        .filter(it => it.producto.length > 0);
+      return lista.map((it, idx) => normalizarItemDespensa(it, idx)).filter(it => it.producto.length > 0);
     }
 
     function claveNormalizada(texto) {
@@ -1147,35 +981,22 @@
     }
 
     function marcarEliminado(listaKey, fila, texto = '') {
-      if (fila > 0) {
-        eliminadosRecientes[listaKey].add(Number(fila));
-      }
+      if (fila > 0) eliminadosRecientes[listaKey].add(Number(fila));
       const clave = claveNormalizada(texto);
-      if (clave && borradosPendientesPorTexto[listaKey]) {
-        borradosPendientesPorTexto[listaKey].add(clave);
-      }
+      if (clave && borradosPendientesPorTexto[listaKey]) borradosPendientesPorTexto[listaKey].add(clave);
     }
 
     function limpiarMarcaEliminado(listaKey, fila, texto = '') {
-      if (fila > 0) {
-        eliminadosRecientes[listaKey].delete(Number(fila));
-      }
+      if (fila > 0) eliminadosRecientes[listaKey].delete(Number(fila));
       const clave = claveNormalizada(texto);
-      if (clave && borradosPendientesPorTexto[listaKey]) {
-        borradosPendientesPorTexto[listaKey].delete(clave);
-      }
+      if (clave && borradosPendientesPorTexto[listaKey]) borradosPendientesPorTexto[listaKey].delete(clave);
     }
 
     function estaEliminado(listaKey, item, campoTexto = 'texto') {
       const fila = Number(item && item.fila);
-      if (fila > 0 && eliminadosRecientes[listaKey].has(fila)) {
-        return true;
-      }
+      if (fila > 0 && eliminadosRecientes[listaKey].has(fila)) return true;
       const clave = claveNormalizada(item && item[campoTexto]);
-      if (clave && borradosPendientesPorTexto[listaKey] && borradosPendientesPorTexto[listaKey].has(clave)) {
-        return true;
-      }
-      return false;
+      return Boolean(clave && borradosPendientesPorTexto[listaKey] && borradosPendientesPorTexto[listaKey].has(clave));
     }
 
     function filtrarEliminadosEnEstado() {
@@ -1187,9 +1008,7 @@
 
     function guardarUltimaSeccion(tab) {
       try {
-        if (SECCIONES.includes(tab)) {
-          localStorage.setItem(LAST_TAB_KEY, tab);
-        }
+        if (SECCIONES.includes(tab)) localStorage.setItem(LAST_TAB_KEY, tab);
       } catch (_) {}
     }
 
@@ -1204,20 +1023,19 @@
 
     function guardarCacheLocal() {
       try {
-        if (!Array.isArray(estadoApp.pendientes)) estadoApp.pendientes = [];
-        if (!Array.isArray(estadoApp.notas)) estadoApp.notas = [];
-        if (!Array.isArray(estadoApp.despensa)) estadoApp.despensa = [];
-        localStorage.setItem(CACHE_KEY, JSON.stringify(estadoApp));
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          ...estadoApp,
+          despensa: normalizarListaDespensa(estadoApp.despensa),
+          pendientes: Array.isArray(estadoApp.pendientes) ? estadoApp.pendientes : [],
+          notas: Array.isArray(estadoApp.notas) ? estadoApp.notas : []
+        }));
       } catch (_) {}
     }
 
     function abrirModalConfirmacion(titulo, texto, onConfirmar) {
       const overlay = document.getElementById('confirmOverlay');
-      const tituloEl = document.getElementById('confirmTitulo');
-      const textoEl = document.getElementById('confirmTexto');
-      if (!overlay || !tituloEl || !textoEl) return;
-      tituloEl.textContent = titulo;
-      textoEl.textContent = texto;
+      document.getElementById('confirmTitulo').textContent = titulo;
+      document.getElementById('confirmTexto').textContent = texto;
       accionConfirmacionPendiente = onConfirmar;
       overlay.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => overlay.classList.add('visible'));
@@ -1225,7 +1043,6 @@
 
     function cerrarModalConfirmacion() {
       const overlay = document.getElementById('confirmOverlay');
-      if (!overlay) return;
       overlay.classList.remove('visible');
       overlay.setAttribute('aria-hidden', 'true');
       accionConfirmacionPendiente = null;
@@ -1243,7 +1060,6 @@
       const overlay = document.getElementById('syncOverlay');
       const box = document.getElementById('syncBox');
       const label = document.getElementById('syncLabel');
-      if (!overlay || !box || !label) return;
       box.classList.remove('done');
       label.textContent = textoCargando;
       overlay.setAttribute('aria-hidden', 'false');
@@ -1254,8 +1070,6 @@
       const overlay = document.getElementById('syncOverlay');
       const box = document.getElementById('syncBox');
       const label = document.getElementById('syncLabel');
-      if (!overlay || !box || !label) return;
-
       box.classList.add('done');
       label.textContent = textoFinal;
 
@@ -1268,14 +1082,6 @@
           label.textContent = 'Actualizando...';
         }, 300);
       }, 900);
-    }
-
-    function iniciarAnimacionActualizacion() {
-      iniciarAnimacionEstado('Actualizando...');
-    }
-
-    function finalizarAnimacionActualizacion(textoFinal = 'Actualización Completa') {
-      finalizarAnimacionEstado(textoFinal);
     }
 
     function leerColaOffline() {
@@ -1292,14 +1098,6 @@
       try {
         localStorage.setItem(OUTBOX_KEY, JSON.stringify(cola));
       } catch (_) {}
-      actualizarIndicadorCola();
-    }
-
-    function actualizarIndicadorCola() {
-      const badge = document.getElementById('badgeColaSync');
-      if (!badge) return;
-      badge.textContent = '';
-      badge.classList.remove('visible');
     }
 
     function encolarAccionOffline(payload) {
@@ -1319,9 +1117,8 @@
       while (true) {
         const actual = leerColaOffline();
         if (!actual.length) break;
-        const item = actual[0];
         try {
-          const data = await apiPost(item.payload);
+          const data = await apiPost(actual[0].payload);
           actual.shift();
           guardarColaOffline(actual);
           huboCambios = true;
@@ -1363,20 +1160,14 @@
     }
 
     function capitalizarPalabras(texto) {
-      return String(texto || '').replace(/(^|\s+)([a-záéíóúñü])/gi, (match, espacio, letra) => {
-        return espacio + letra.toUpperCase();
-      });
+      return String(texto || '').replace(/(^|\s+)([a-záéíóúñü])/gi, (match, espacio, letra) => espacio + letra.toUpperCase());
     }
 
     function formatearFechaTexto(fechaStr) {
       if (!fechaStr || !/^\d{4}-\d{2}-\d{2}/.test(fechaStr)) return fechaStr || '-';
-      const meses = [
-        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-      ];
+      const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
       const [anio, mes, dia] = fechaStr.slice(0, 10).split('-');
-      const nombreMes = meses[parseInt(mes, 10) - 1] || mes;
-      return `${parseInt(dia, 10)}, ${nombreMes}, ${anio}`;
+      return `${parseInt(dia, 10)}, ${meses[parseInt(mes, 10) - 1] || mes}, ${anio}`;
     }
 
     function mostrarToast(msg) {
@@ -1400,7 +1191,6 @@
       if (e) e.stopPropagation();
       const menu = document.getElementById('menuHamburguesa');
       const btn = document.getElementById('btnHamburguesa');
-      if (!menu || !btn) return;
       const estaAbierto = menu.classList.toggle('open');
       btn.setAttribute('aria-expanded', estaAbierto ? 'true' : 'false');
       document.documentElement.classList.toggle('menu-abierto', estaAbierto);
@@ -1411,88 +1201,52 @@
       const esBuses = destino === 'autobuses';
       const iconBox = document.getElementById('brandIconBox');
       const logoImg = document.getElementById('brandLogoImg');
-      const homeFallback = document.getElementById('brandHomeFallback');
       const busIcon = document.getElementById('brandBusIcon');
       const tituloEl = document.getElementById('headerTituloTexto');
       const subBusesEl = document.getElementById('headerSubBuses');
 
       const mapaSecciones = {
-        avisos: {
-          titulo: 'Avisos',
-          icono: document.getElementById('brandSecAvisosIcon')
-        },
-        despensa: {
-          titulo: 'Despensa',
-          icono: document.getElementById('brandSecDespensaIcon')
-        },
-        pendientes: {
-          titulo: 'Pendientes',
-          icono: document.getElementById('brandSecPendientesIcon')
-        },
-        notas: {
-          titulo: 'Notas',
-          icono: document.getElementById('brandSecNotasIcon')
-        },
-        reglas: {
-          titulo: 'Agenda',
-          icono: document.getElementById('brandSecReglasIcon')
-        }
+        avisos: { titulo: 'Avisos', icono: document.getElementById('brandSecAvisosIcon') },
+        despensa: { titulo: 'Despensa', icono: document.getElementById('brandSecDespensaIcon') },
+        pendientes: { titulo: 'Pendientes', icono: document.getElementById('brandSecPendientesIcon') },
+        notas: { titulo: 'Notas', icono: document.getElementById('brandSecNotasIcon') },
+        reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') }
       };
 
       const confSeccion = mapaSecciones[destino] || null;
       const iconoSeccionActivo = confSeccion ? confSeccion.icono : null;
-      const tieneIconoSeccion = Boolean(iconoSeccionActivo);
 
-      if (iconBox) {
-        iconBox.classList.toggle('modo-bus', esBuses);
-        iconBox.classList.toggle('modo-seccion', tieneIconoSeccion);
-      }
-      if (tituloEl) {
-        tituloEl.textContent = esBuses
-          ? 'Horarios Autobuses'
-          : (confSeccion ? confSeccion.titulo : 'HogarApp');
-      }
-      if (subBusesEl) subBusesEl.classList.toggle('hidden', !esBuses);
+      iconBox.classList.toggle('modo-bus', esBuses);
+      iconBox.classList.toggle('modo-seccion', Boolean(iconoSeccionActivo));
+      tituloEl.textContent = esBuses ? 'Horarios Autobuses' : (confSeccion ? confSeccion.titulo : 'HogarApp');
+      subBusesEl.classList.toggle('hidden', !esBuses);
 
       Object.values(mapaSecciones).forEach(({ icono }) => {
         if (icono) icono.style.display = 'none';
       });
 
       if (esBuses) {
-        if (logoImg) logoImg.style.display = 'none';
-        if (homeFallback) homeFallback.style.display = 'none';
-        if (busIcon) busIcon.style.display = 'block';
-      } else if (tieneIconoSeccion) {
-        if (busIcon) busIcon.style.display = 'none';
-        if (logoImg) logoImg.style.display = 'none';
-        if (homeFallback) homeFallback.style.display = 'none';
+        logoImg.style.display = 'none';
+        busIcon.style.display = 'block';
+      } else if (iconoSeccionActivo) {
+        busIcon.style.display = 'none';
+        logoImg.style.display = 'none';
         iconoSeccionActivo.style.display = 'block';
       } else {
-        if (busIcon) busIcon.style.display = 'none';
-        if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-          logoImg.style.display = 'block';
-          if (homeFallback) homeFallback.style.display = 'none';
-        } else if (logoImg) {
-          logoImg.style.display = 'block';
-        }
+        busIcon.style.display = 'none';
+        logoImg.style.display = 'block';
       }
     }
 
     function cambiarTab(tab = null, persistir = true) {
       const destino = SECCIONES.includes(tab) ? tab : obtenerUltimaSeccion();
       SECCIONES.forEach(t => {
-        const sec = document.getElementById('vista-' + t);
-        if (sec) sec.classList.toggle('hidden', t !== destino);
-        const menuItem = document.getElementById('menu-' + t);
-        if (menuItem) menuItem.classList.toggle('active', t === destino);
+        document.getElementById('vista-' + t).classList.toggle('hidden', t !== destino);
+        document.getElementById('menu-' + t).classList.toggle('active', t === destino);
       });
       actualizarEncabezadoSegunVista(destino);
-      if (destino === 'autobuses') {
-        renderHorariosAutobuses(true);
-      }
-      if (persistir) {
-        guardarUltimaSeccion(destino);
-      }
+      if (destino === 'autobuses') renderHorariosAutobuses(true);
+      if (persistir) guardarUltimaSeccion(destino);
       cerrarMenuHamburguesa();
     }
 
@@ -1508,9 +1262,7 @@
     document.addEventListener('click', e => {
       const wrapper = document.getElementById('menuWrapper');
       const menu = document.getElementById('menuHamburguesa');
-      const clicDentroWrapper = wrapper && wrapper.contains(e.target);
-      const clicDentroMenu = menu && menu.contains(e.target);
-      if (!clicDentroWrapper && !clicDentroMenu) {
+      if (!wrapper.contains(e.target) && !menu.contains(e.target)) {
         cerrarMenuHamburguesa();
       }
     });
@@ -1522,13 +1274,10 @@
       }
     });
 
-    /* ================= HORARIOS AUTOBUSES ================= */
     function setFiltroBuses(modo) {
       filtroBuses = modo === 'proximos' ? 'proximos' : 'todos';
-      const btnTodos = document.getElementById('filtroBusTodos');
-      const btnProx = document.getElementById('filtroBusProximos');
-      if (btnTodos) btnTodos.classList.toggle('perfil-activo', filtroBuses === 'todos');
-      if (btnProx) btnProx.classList.toggle('perfil-activo', filtroBuses === 'proximos');
+      document.getElementById('filtroBusTodos').classList.toggle('perfil-activo', filtroBuses === 'todos');
+      document.getElementById('filtroBusProximos').classList.toggle('perfil-activo', filtroBuses === 'proximos');
       renderHorariosAutobuses(true);
     }
 
@@ -1536,15 +1285,12 @@
       const texto = String(horaStr || '').toLowerCase().trim();
       const matchHora = texto.match(/(\d{1,2}):(\d{2})/);
       if (!matchHora) return 0;
-
       let horas = parseInt(matchHora[1], 10);
       const minutos = parseInt(matchHora[2], 10) || 0;
       const esPm = texto.includes('p. m.') || texto.includes('p.m.') || texto.includes('pm');
       const esAm = texto.includes('a. m.') || texto.includes('a.m.') || texto.includes('am');
-
       if (esPm && horas !== 12) horas += 12;
       if (esAm && horas === 12) horas = 0;
-
       return horas * 60 + minutos;
     }
 
@@ -1555,34 +1301,24 @@
     function formatearFechaHoraHeaderBuses(fecha = new Date()) {
       const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
       const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-      const diaSemana = dias[fecha.getDay()];
-      const diaNum = fecha.getDate();
-      const mesNombre = meses[fecha.getMonth()];
       let h = fecha.getHours();
       const m = String(fecha.getMinutes()).padStart(2, '0');
       const periodo = h >= 12 ? 'P.m.' : 'A.m.';
-      h = h % 12 || 12;
-      const hh = String(h).padStart(2, '0');
-      return `Hora Actual · ${diaSemana} ${diaNum} ${mesNombre} · ${hh}:${m} ${periodo}`;
+      h = String(h % 12 || 12).padStart(2, '0');
+      return `Hora Actual · ${dias[fecha.getDay()]} ${fecha.getDate()} ${meses[fecha.getMonth()]} · ${h}:${m} ${periodo}`;
     }
 
     function enfocarProximoBus(ul, hacerScroll = true) {
       if (!hacerScroll || !ul) return;
       const target = ul.querySelector('li.hora-proxima') || ul.querySelector('li:not(.hora-pasada)') || ul.querySelector('li');
       if (!target) return;
-
-      const centrarEnLista = () => {
+      const centrar = () => {
         const ulRect = ul.getBoundingClientRect();
         const liRect = target.getBoundingClientRect();
-        const objetivo = ul.scrollTop + (liRect.top - ulRect.top) - Math.max(0, (ul.clientHeight - target.offsetHeight) * 0.25);
-        ul.scrollTop = Math.max(0, objetivo);
+        ul.scrollTop = Math.max(0, ul.scrollTop + (liRect.top - ulRect.top) - Math.max(0, (ul.clientHeight - target.offsetHeight) * 0.25));
       };
-
-      centrarEnLista();
-      requestAnimationFrame(() => {
-        centrarEnLista();
-        setTimeout(centrarEnLista, 60);
-      });
+      centrar();
+      requestAnimationFrame(() => { centrar(); setTimeout(centrar, 60); });
     }
 
     function programarReenfoqueTrasDesenfocar(ulId) {
@@ -1591,107 +1327,68 @@
       clearTimeout(timersReenfoqueBus[ulId]);
       timersReenfoqueBus[ulId] = setTimeout(() => {
         const vistaBuses = document.getElementById('vista-autobuses');
-        if (vistaBuses && !vistaBuses.classList.contains('hidden')) {
-          enfocarProximoBus(ul, true);
-        }
+        if (vistaBuses && !vistaBuses.classList.contains('hidden')) enfocarProximoBus(ul, true);
       }, 5000);
     }
 
-    (function initListenersReenfoqueBuses() {
-      ['listaTecoman', 'listaMadrid'].forEach(ulId => {
-        const ul = document.getElementById(ulId);
-        if (!ul) return;
-        const disparar = () => programarReenfoqueTrasDesenfocar(ulId);
-        ul.addEventListener('scroll', disparar, { passive: true });
-        ul.addEventListener('touchstart', disparar, { passive: true });
-        ul.addEventListener('wheel', disparar, { passive: true });
-      });
-    })();
+    ['listaTecoman', 'listaMadrid'].forEach(ulId => {
+      const ul = document.getElementById(ulId);
+      if (!ul) return;
+      const disparar = () => programarReenfoqueTrasDesenfocar(ulId);
+      ul.addEventListener('scroll', disparar, { passive: true });
+      ul.addEventListener('touchstart', disparar, { passive: true });
+      ul.addEventListener('wheel', disparar, { passive: true });
+    });
 
     function renderColumnaBus(horas, ulId, sigId, cuentaId, hacerScroll = false) {
       const ul = document.getElementById(ulId);
       const sigEl = document.getElementById(sigId);
       const cuentaEl = document.getElementById(cuentaId);
-      if (!ul) return;
-
       const scrollPrevio = ul.scrollTop;
       const ahora = new Date();
       const minsAhora = ahora.getHours() * 60 + ahora.getMinutes();
-      const pendientesHoy = horas
-        .map(h => ({ hora: h, mins: horaAMinutos(h) }))
-        .filter(item => item.mins >= minsAhora);
-
-      const listaMostrar = filtroBuses === 'proximos'
-        ? pendientesHoy
-        : horas.map(h => ({ hora: h, mins: horaAMinutos(h) }));
-
-      let textoSiguiente = '';
-      let textoCuenta = '';
+      const pendientesHoy = horas.map(h => ({ hora: h, mins: horaAMinutos(h) })).filter(item => item.mins >= minsAhora);
+      const listaMostrar = filtroBuses === 'proximos' ? pendientesHoy : horas.map(h => ({ hora: h, mins: horaAMinutos(h) }));
 
       if (pendientesHoy.length > 0) {
-        const primero = pendientesHoy[0];
-        const diffPrimero = primero.mins - minsAhora;
-        textoSiguiente = `Siguiente: ${formatearHoraAmPmMayus(primero.hora)}`;
-        textoCuenta = diffPrimero === 0 ? 'Sale Ahora' : `En ${diffPrimero} Min`;
+        const diffPrimero = pendientesHoy[0].mins - minsAhora;
+        sigEl.textContent = `Siguiente: ${formatearHoraAmPmMayus(pendientesHoy[0].hora)}`;
+        cuentaEl.textContent = diffPrimero === 0 ? 'Sale Ahora' : `En ${diffPrimero} Min`;
       } else {
-        textoSiguiente = `Mañana: ${formatearHoraAmPmMayus(horas[0])}`;
-        textoCuenta = 'Sin Salidas Hoy';
+        sigEl.textContent = `Mañana: ${formatearHoraAmPmMayus(horas[0])}`;
+        cuentaEl.textContent = 'Sin Salidas Hoy';
       }
 
-      if (listaMostrar.length === 0) {
+      if (!listaMostrar.length) {
         ul.innerHTML = `<li class="hora-pasada"><span>No quedan salidas hoy</span></li>`;
       } else {
         const proximoMins = pendientesHoy.length > 0 ? pendientesHoy[0].mins : null;
-
         ul.innerHTML = listaMostrar.map(item => {
           const esPasada = item.mins < minsAhora;
           const esProximo = proximoMins !== null && item.mins === proximoMins;
-          let clase = '';
-          let badge = '';
-
-          if (esPasada) {
-            clase = 'hora-pasada';
-          } else if (esProximo) {
-            clase = 'hora-proxima';
-            badge = `<span class="bus-tag">Próx.</span>`;
-          }
-
+          const clase = esPasada ? 'hora-pasada' : (esProximo ? 'hora-proxima' : '');
+          const badge = esProximo ? `<span class="bus-tag">Próx.</span>` : '';
           return `<li class="${clase}"><span>${item.hora}</span>${badge}</li>`;
         }).join('');
       }
 
-      if (sigEl) sigEl.textContent = textoSiguiente;
-      if (cuentaEl) cuentaEl.textContent = textoCuenta;
-      if (hacerScroll) {
-        enfocarProximoBus(ul, true);
-      } else {
-        ul.scrollTop = scrollPrevio;
-      }
+      if (hacerScroll) enfocarProximoBus(ul, true);
+      else ul.scrollTop = scrollPrevio;
     }
 
     function renderHorariosAutobuses(hacerScroll = true) {
       const vistaBuses = document.getElementById('vista-autobuses');
-      const visible = Boolean(vistaBuses && !vistaBuses.classList.contains('hidden'));
-      const debeEnfocar = hacerScroll && visible;
+      const debeEnfocar = hacerScroll && Boolean(vistaBuses && !vistaBuses.classList.contains('hidden'));
       renderColumnaBus(HORARIOS_AUTOBUSES.tecoman, 'listaTecoman', 'sigTecoman', 'cuentaTecoman', debeEnfocar);
       renderColumnaBus(HORARIOS_AUTOBUSES.madrid, 'listaMadrid', 'sigMadrid', 'cuentaMadrid', debeEnfocar);
-      const headerSub = document.getElementById('headerSubBuses');
-      if (headerSub) {
-        headerSub.textContent = formatearFechaHoraHeaderBuses(new Date());
-      }
+      document.getElementById('headerSubBuses').textContent = formatearFechaHoraHeaderBuses(new Date());
     }
 
     function confirmarLimpiar(tipo, btnEl) {
       const mapa = {
         despensa: { fn: limpiarTodaDespensa, count: () => (estadoApp.despensa || []).length },
-        pendientes: {
-          fn: limpiarTodosPendientes,
-          count: () => (estadoApp.pendientes || []).length
-        },
-        notas: {
-          fn: limpiarTodasNotas,
-          count: () => (estadoApp.notas || []).length
-        }
+        pendientes: { fn: limpiarTodosPendientes, count: () => (estadoApp.pendientes || []).length },
+        notas: { fn: limpiarTodasNotas, count: () => (estadoApp.notas || []).length }
       };
       const conf = mapa[tipo];
       if (!conf || conf.count() === 0) return mostrarToast('La lista ya está vacía');
@@ -1699,37 +1396,29 @@
       if (confirmacionesLimpiar[tipo]) {
         clearTimeout(confirmacionesLimpiar[tipo]);
         delete confirmacionesLimpiar[tipo];
-        if (btnEl) {
-          btnEl.textContent = 'Limpiar Todo';
-          btnEl.className = 'btn danger sm';
-        }
+        btnEl.textContent = 'Limpiar Todo';
+        btnEl.className = 'btn danger sm';
         conf.fn();
         return;
       }
 
-      if (btnEl) {
-        btnEl.textContent = '¿Confirmar?';
-        btnEl.className = 'btn warn sm';
-      }
+      btnEl.textContent = '¿Confirmar?';
+      btnEl.className = 'btn warn sm';
       confirmacionesLimpiar[tipo] = setTimeout(() => {
         delete confirmacionesLimpiar[tipo];
-        if (btnEl) {
-          btnEl.textContent = 'Limpiar Todo';
-          btnEl.className = 'btn danger sm';
-        }
+        btnEl.textContent = 'Limpiar Todo';
+        btnEl.className = 'btn danger sm';
       }, 3000);
     }
 
     function calcularFechaAvisoAutomatica(fechaEventoStr) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fechaEventoStr || ''))) return '';
       const [y, m, d] = fechaEventoStr.split('-').map(Number);
-      const ev = new Date(y, m - 1, d);
-      const aviso = new Date(ev.getFullYear(), ev.getMonth(), ev.getDate() - 3);
+      const aviso = new Date(y, m - 1, d - 3);
       return `${aviso.getFullYear()}-${String(aviso.getMonth() + 1).padStart(2, '0')}-${String(aviso.getDate()).padStart(2, '0')}`;
     }
 
     async function apiGet(params = {}) {
-      if (!CONFIG_APP.apiUrl) throw new Error('API no configurada');
       const qs = new URLSearchParams(params).toString();
       const res = await fetch(`${CONFIG_APP.apiUrl}?${qs}`, { cache: 'no-store' });
       const data = await res.json();
@@ -1738,7 +1427,6 @@
     }
 
     async function apiPost(payload) {
-      if (!CONFIG_APP.apiUrl) throw new Error('API no configurada');
       const res = await fetch(CONFIG_APP.apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1770,13 +1458,13 @@
 
       if (mostrarAnimacion) {
         actualizandoEnCurso = true;
-        iniciarAnimacionActualizacion();
+        iniciarAnimacionEstado('Actualizando...');
       }
 
       if (!navigator.onLine) {
         if (mostrarAnimacion) {
           await new Promise(r => setTimeout(r, 350));
-          finalizarAnimacionActualizacion('Sin conexión');
+          finalizarAnimacionEstado('Sin conexión');
           actualizandoEnCurso = false;
         } else {
           mostrarToast('Sin conexión · Modo offline');
@@ -1786,10 +1474,8 @@
 
       try {
         await procesarColaOffline();
-        const data = await apiGet({ action: 'estado', semana: estadoApp.semanaActual || '', _t: Date.now() });
-        const despensaRemota = Array.isArray(data.despensa)
-          ? normalizarListaDespensa(data.despensa)
-          : (Array.isArray(data.items) ? normalizarListaDespensa(data.items) : estadoApp.despensa);
+        const data = await apiGet({ action: 'estado', _t: Date.now() });
+        const despensaRemota = Array.isArray(data.despensa) ? normalizarListaDespensa(data.despensa) : estadoApp.despensa;
 
         if (leerColaOffline().length === 0) {
           eliminadosRecientes.despensa.clear();
@@ -1808,12 +1494,12 @@
         renderTodo();
         if (mostrarAnimacion) {
           await new Promise(r => setTimeout(r, 250));
-          finalizarAnimacionActualizacion('Actualización Completa');
+          finalizarAnimacionEstado('Actualización Completa');
         }
       } catch (err) {
         if (mostrarAnimacion) {
           await new Promise(r => setTimeout(r, 250));
-          finalizarAnimacionActualizacion('Error al actualizar');
+          finalizarAnimacionEstado('Error al actualizar');
           mostrarToast(err.message || 'No se pudo actualizar');
         } else if (forzarRed) {
           mostrarToast(err.message || 'No se pudo actualizar');
@@ -1831,7 +1517,6 @@
       renderPendientes();
       renderNotas();
       renderHorariosAutobuses(false);
-      actualizarIndicadorCola();
     }
 
     function renderMovimientos() {
@@ -1844,13 +1529,9 @@
 
       cont.innerHTML = movs.map(m => {
         const estadoActual = String(m.estado || 'Pendiente');
-        const badgeEstado = estadoActual !== 'Pendiente'
-          ? `<span class="badge b-ok">${estadoActual}</span>`
-          : '';
+        const badgeEstado = estadoActual !== 'Pendiente' ? `<span class="badge b-ok">${estadoActual}</span>` : '';
         const horaStr = String(m.horaEvento || '').trim();
-        const lineaHora = horaStr
-          ? `<div>Hora Del Evento: <b>${capitalizarPalabras(horaStr)}</b></div>`
-          : '';
+        const lineaHora = horaStr ? `<div>Hora Del Evento: <b>${capitalizarPalabras(horaStr)}</b></div>` : '';
 
         return `
           <div id="item-mov-${m.fila}" class="card compacta">
@@ -1874,62 +1555,11 @@
       }).join('');
     }
 
-    async function enviarReglaAAvisos(regla, btnEl) {
-      const fechaEvento = String(regla.fechaEvento || regla.reglaDia || '').slice(0, 10);
-      const horaEvento = capitalizarPalabras(String(regla.horaEvento || '').trim());
-      const mes = /^\d{4}-\d{2}/.test(fechaEvento)
-        ? fechaEvento.slice(0, 7)
-        : (estadoApp.hoy && /^\d{4}-\d{2}/.test(estadoApp.hoy) ? estadoApp.hoy.slice(0, 7) : new Date().toISOString().slice(0, 7));
-      const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
-
-      limpiarMarcaEliminado('movimientos', null, regla.concepto);
-
-      estadoApp.reglas = (estadoApp.reglas || []).filter(r =>
-        r.fila !== regla.fila && String(r.concepto).toLowerCase() !== String(regla.concepto).toLowerCase()
-      );
-      estadoApp.movimientos = (estadoApp.movimientos || []).filter(m =>
-        !(m.mes === mes && String(m.concepto).toLowerCase() === String(regla.concepto).toLowerCase())
-      );
-      estadoApp.movimientos.unshift({
-        fila: tempIdCounter--,
-        mes,
-        concepto: regla.concepto,
-        tipo: regla.tipo || 'General',
-        fechaEvento,
-        horaEvento,
-        fechaAviso,
-        monto: Number(regla.montoEstimado || 0),
-        estado: 'Pendiente',
-        fechaConfirmacion: '',
-        tocaAviso: false
-      });
-      guardarCacheLocal();
-      renderMovimientos();
-      renderReglas();
-      cambiarTab('avisos', true);
-      mostrarToast(`"${regla.concepto}" enviada a Avisos`);
-
-      sincronizarFondo({
-        action: 'enviarReglaAAvisos',
-        mes,
-        fila: regla.fila > 0 ? regla.fila : null,
-        regla: { ...regla, fechaEvento, horaEvento }
-      }, 'Guardado en cola offline', data => {
-        if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
-        if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
-        filtrarEliminadosEnEstado();
-        guardarCacheLocal();
-        renderMovimientos();
-        renderReglas();
-      });
-    }
-
     function solicitarEliminarMovimiento(fila, btnEl) {
       const item = (estadoApp.movimientos || []).find(m => m.fila === fila);
-      const nombre = item ? `"${item.concepto}"` : 'este aviso';
       abrirModalConfirmacion(
         '¿Eliminar aviso?',
-        `Se eliminará ${nombre} de tu lista de avisos.`,
+        `Se eliminará ${item ? `"${item.concepto}"` : 'este aviso'} de tu lista de avisos.`,
         () => eliminarMovimiento(fila, btnEl)
       );
     }
@@ -1965,11 +1595,6 @@
       }
     }
 
-    function setFiltroDespensa() {
-      filtroDespensa = 'Pendiente';
-      renderDespensa();
-    }
-
     function renderDespensa() {
       const items = normalizarListaDespensa(estadoApp.despensa).filter(it => !estaEliminado('despensa', it, 'producto'));
       const cont = document.getElementById('listaDespensa');
@@ -1995,20 +1620,13 @@
     }
 
     function toggleCheckDespensa(fila, checked) {
-      const nuevoEstado = checked ? 'Comprado' : 'Pendiente';
       estadoApp.despensa = (estadoApp.despensa || []).map(i =>
-        i.fila === fila ? { ...i, estado: nuevoEstado } : i
+        i.fila === fila ? { ...i, estado: checked ? 'Comprado' : 'Pendiente' } : i
       );
       guardarCacheLocal();
       renderDespensa();
-
       if (fila > 0) {
-        sincronizarFondo({
-          action: 'toggleItemDespensa',
-          fila,
-          comprado: checked,
-          semana: estadoApp.semanaActual || ''
-        });
+        sincronizarFondo({ action: 'toggleItemDespensa', fila, comprado: checked });
       }
     }
 
@@ -2026,11 +1644,7 @@
       mostrarToast('Despensa limpiada');
 
       filas.forEach(fila => {
-        sincronizarFondo({
-          action: 'eliminarItemDespensa',
-          fila,
-          semana: estadoApp.semanaActual || ''
-        }, 'Guardado en cola offline', data => {
+        sincronizarFondo({ action: 'eliminarItemDespensa', fila }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.despensa)) {
             estadoApp.despensa = normalizarListaDespensa(data.despensa);
             filtrarEliminadosEnEstado();
@@ -2043,19 +1657,16 @@
     }
 
     async function agregarItem() {
-      const productoRaw = document.getElementById('prodNombre').value.trim();
-      const producto = capitalizarPalabras(productoRaw);
+      const producto = capitalizarPalabras(document.getElementById('prodNombre').value.trim());
       if (!producto) return mostrarToast('Escribe un producto');
       const cantidad = document.getElementById('prodCantidad').value.trim();
       const semana = estadoApp.semanaActual || '';
       const btn = document.getElementById('btnAgregarDespensa');
-      const filaTemp = tempIdCounter--;
 
       limpiarMarcaEliminado('despensa', null, producto);
-
       estadoApp.despensa = estadoApp.despensa || [];
       estadoApp.despensa.unshift({
-        fila: filaTemp,
+        fila: tempIdCounter--,
         semana,
         producto,
         categoria: 'General',
@@ -2069,20 +1680,18 @@
       document.getElementById('prodCantidad').value = '';
       renderDespensa();
 
-      if (btn) {
-        btn.className = 'btn completado full';
-        btn.innerHTML = `<span class="check-pop">✓</span> Agregado`;
-        setTimeout(() => {
-          btn.className = 'btn full';
-          btn.innerHTML = 'Agregar';
-        }, 320);
-      }
+      btn.className = 'btn completado full';
+      btn.innerHTML = `<span class="check-pop">✓</span> Agregado`;
+      setTimeout(() => {
+        btn.className = 'btn full';
+        btn.innerHTML = 'Agregar';
+      }, 320);
       mostrarToast('Agregado');
 
       sincronizarFondo({
         action: 'agregarItemDespensa',
         semana,
-        item: { producto, categoria: 'General', cantidad, frecuente: false }
+        item: { producto, categoria: 'General', cantidad }
       }, 'Guardado en cola offline', data => {
         if (Array.isArray(data.despensa)) {
           estadoApp.despensa = normalizarListaDespensa(data.despensa);
@@ -2095,10 +1704,9 @@
 
     function solicitarBorrarItem(fila, btnEl) {
       const item = (estadoApp.despensa || []).find(i => i.fila === fila);
-      const nombre = item ? `"${capitalizarPalabras(item.producto)}"` : 'este producto';
       abrirModalConfirmacion(
         '¿Eliminar producto?',
-        `Se quitará ${nombre} de la lista de despensa.`,
+        `Se quitará ${item ? `"${capitalizarPalabras(item.producto)}"` : 'este producto'} de la lista de despensa.`,
         () => borrarItem(fila, btnEl)
       );
     }
@@ -2121,11 +1729,7 @@
       mostrarToast('Eliminado');
 
       if (fila > 0) {
-        sincronizarFondo({
-          action: 'eliminarItemDespensa',
-          fila,
-          semana: estadoApp.semanaActual || ''
-        }, 'Guardado en cola offline', data => {
+        sincronizarFondo({ action: 'eliminarItemDespensa', fila }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.despensa)) {
             estadoApp.despensa = normalizarListaDespensa(data.despensa);
             filtrarEliminadosEnEstado();
@@ -2160,28 +1764,24 @@
         return;
       }
 
-      cont.innerHTML = items.map(p => {
-        const textoCap = capitalizarPalabras(p.texto);
-        return `
-          <div id="item-pend-${p.fila}" class="card compacta row no-wrap ${p._completado ? 'item-completado' : ''}">
-            <label class="item-check">
-              <input type="checkbox" ${p._completado ? 'checked' : ''} onchange="toggleCheckPendiente(${p.fila}, this.checked)" />
-              <div style="min-width:0; flex:1;">
-                <div class="prod-texto"><b>${textoCap}</b></div>
-              </div>
-            </label>
-            <div class="item-acciones">
-              <button class="btn secondary sm" aria-label="Editar pendiente" onclick="prepararEdicionPendiente(${p.fila})">✎</button>
-              <button class="btn danger sm" aria-label="Eliminar pendiente" onclick="solicitarBorrarPendiente(${p.fila}, this)">✕</button>
+      cont.innerHTML = items.map(p => `
+        <div id="item-pend-${p.fila}" class="card compacta row no-wrap ${p._completado ? 'item-completado' : ''}">
+          <label class="item-check">
+            <input type="checkbox" ${p._completado ? 'checked' : ''} onchange="toggleCheckPendiente(${p.fila}, this.checked)" />
+            <div style="min-width:0; flex:1;">
+              <div class="prod-texto"><b>${capitalizarPalabras(p.texto)}</b></div>
             </div>
+          </label>
+          <div class="item-acciones">
+            <button class="btn secondary sm" aria-label="Editar pendiente" onclick="prepararEdicionPendiente(${p.fila})">✎</button>
+            <button class="btn danger sm" aria-label="Eliminar pendiente" onclick="solicitarBorrarPendiente(${p.fila}, this)">✕</button>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
     }
 
     async function agregarPendiente() {
-      const raw = document.getElementById('pendienteTexto').value.trim();
-      const texto = capitalizarPalabras(raw);
+      const texto = capitalizarPalabras(document.getElementById('pendienteTexto').value.trim());
       if (!texto) return mostrarToast('Escribe un pendiente');
       const btn = document.getElementById('btnGuardarPendiente');
       const filaEditar = pendienteEditandoFila;
@@ -2190,31 +1790,22 @@
       estadoApp.pendientes = estadoApp.pendientes || [];
 
       if (filaEditar !== null) {
-        estadoApp.pendientes = estadoApp.pendientes.map(p =>
-          p.fila === filaEditar ? { ...p, texto, fechaLimite: '' } : p
-        );
+        estadoApp.pendientes = estadoApp.pendientes.map(p => p.fila === filaEditar ? { ...p, texto } : p);
         pendienteEditandoFila = null;
         guardarCacheLocal();
         document.getElementById('pendienteTexto').value = '';
         renderPendientes();
 
-        if (btn) {
-          btn.className = 'btn completado full';
-          btn.innerHTML = `<span class="check-pop">✓</span> Actualizado`;
-          setTimeout(() => {
-            btn.className = 'btn full';
-            btn.innerHTML = 'Guardar Pendiente';
-          }, 320);
-        }
+        btn.className = 'btn completado full';
+        btn.innerHTML = `<span class="check-pop">✓</span> Actualizado`;
+        setTimeout(() => {
+          btn.className = 'btn full';
+          btn.innerHTML = 'Guardar Pendiente';
+        }, 320);
         mostrarToast('Pendiente actualizado');
 
-        if (filaEditar > 0) {
-          sincronizarFondo({ action: 'eliminarPendiente', fila: filaEditar });
-        }
-        sincronizarFondo({
-          action: 'agregarPendiente',
-          pendiente: { texto, fechaLimite: '' }
-        }, 'Guardado en cola offline', data => {
+        if (filaEditar > 0) sincronizarFondo({ action: 'eliminarPendiente', fila: filaEditar });
+        sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.pendientes)) {
             estadoApp.pendientes = data.pendientes;
             filtrarEliminadosEnEstado();
@@ -2225,32 +1816,20 @@
         return;
       }
 
-      const filaTemp = tempIdCounter--;
-      estadoApp.pendientes.unshift({
-        fila: filaTemp,
-        texto,
-        fechaLimite: '',
-        estado: 'Pendiente'
-      });
+      estadoApp.pendientes.unshift({ fila: tempIdCounter--, texto, estado: 'Pendiente' });
       guardarCacheLocal();
-
       document.getElementById('pendienteTexto').value = '';
       renderPendientes();
 
-      if (btn) {
-        btn.className = 'btn completado full';
-        btn.innerHTML = `<span class="check-pop">✓</span> Guardado`;
-        setTimeout(() => {
-          btn.className = 'btn full';
-          btn.innerHTML = 'Guardar Pendiente';
-        }, 320);
-      }
+      btn.className = 'btn completado full';
+      btn.innerHTML = `<span class="check-pop">✓</span> Guardado`;
+      setTimeout(() => {
+        btn.className = 'btn full';
+        btn.innerHTML = 'Guardar Pendiente';
+      }, 320);
       mostrarToast('Pendiente guardado');
 
-      sincronizarFondo({
-        action: 'agregarPendiente',
-        pendiente: { texto, fechaLimite: '' }
-      }, 'Guardado en cola offline', data => {
+      sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline', data => {
         if (Array.isArray(data.pendientes)) {
           estadoApp.pendientes = data.pendientes;
           filtrarEliminadosEnEstado();
@@ -2261,20 +1840,12 @@
     }
 
     function toggleCheckPendiente(fila, checked) {
-      const nuevoEstado = checked ? 'Completado' : 'Pendiente';
       estadoApp.pendientes = (estadoApp.pendientes || []).map(p =>
-        p.fila === fila ? { ...p, estado: nuevoEstado } : p
+        p.fila === fila ? { ...p, estado: checked ? 'Completado' : 'Pendiente' } : p
       );
       guardarCacheLocal();
       renderPendientes();
-
-      if (fila > 0) {
-        sincronizarFondo({
-          action: 'togglePendiente',
-          fila,
-          completado: checked
-        });
-      }
+      if (fila > 0) sincronizarFondo({ action: 'togglePendiente', fila, completado: checked });
     }
 
     function limpiarTodosPendientes() {
@@ -2292,10 +1863,7 @@
       mostrarToast('Pendientes limpiados');
 
       filas.forEach(fila => {
-        sincronizarFondo({
-          action: 'eliminarPendiente',
-          fila
-        }, 'Guardado en cola offline', data => {
+        sincronizarFondo({ action: 'eliminarPendiente', fila }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.pendientes)) {
             estadoApp.pendientes = data.pendientes;
             filtrarEliminadosEnEstado();
@@ -2309,10 +1877,9 @@
 
     function solicitarBorrarPendiente(fila, btnEl) {
       const item = (estadoApp.pendientes || []).find(p => p.fila === fila);
-      const nombre = item ? `"${capitalizarPalabras(item.texto)}"` : 'este pendiente';
       abrirModalConfirmacion(
         '¿Eliminar pendiente?',
-        `Se eliminará ${nombre} de tu lista.`,
+        `Se eliminará ${item ? `"${capitalizarPalabras(item.texto)}"` : 'este pendiente'} de tu lista.`,
         () => borrarPendiente(fila, btnEl)
       );
     }
@@ -2335,10 +1902,7 @@
       mostrarToast('Eliminado');
 
       if (fila > 0) {
-        sincronizarFondo({
-          action: 'eliminarPendiente',
-          fila
-        }, 'Guardado en cola offline', data => {
+        sincronizarFondo({ action: 'eliminarPendiente', fila }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.pendientes)) {
             estadoApp.pendientes = data.pendientes;
             filtrarEliminadosEnEstado();
@@ -2369,23 +1933,19 @@
         return;
       }
 
-      cont.innerHTML = items.map(n => {
-        const textoCap = capitalizarPalabras(n.texto);
-        return `
-          <div id="item-nota-${n.fila}" class="card compacta row no-wrap" style="align-items:flex-start;">
-            <div class="nota-texto">${textoCap}</div>
-            <div class="item-acciones">
-              <button class="btn secondary sm" aria-label="Editar nota" onclick="prepararEdicionNota(${n.fila})">✎</button>
-              <button class="btn danger sm" aria-label="Eliminar nota" onclick="solicitarBorrarNota(${n.fila}, this)">✕</button>
-            </div>
+      cont.innerHTML = items.map(n => `
+        <div id="item-nota-${n.fila}" class="card compacta row no-wrap" style="align-items:flex-start;">
+          <div class="nota-texto">${capitalizarPalabras(n.texto)}</div>
+          <div class="item-acciones">
+            <button class="btn secondary sm" aria-label="Editar nota" onclick="prepararEdicionNota(${n.fila})">✎</button>
+            <button class="btn danger sm" aria-label="Eliminar nota" onclick="solicitarBorrarNota(${n.fila}, this)">✕</button>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
     }
 
     async function agregarNota() {
-      const raw = document.getElementById('notaTexto').value.trim();
-      const texto = capitalizarPalabras(raw);
+      const texto = capitalizarPalabras(document.getElementById('notaTexto').value.trim());
       if (!texto) return mostrarToast('Escribe una nota');
       const btn = document.getElementById('btnGuardarNota');
       const filaEditar = notaEditandoFila;
@@ -2394,31 +1954,22 @@
       estadoApp.notas = estadoApp.notas || [];
 
       if (filaEditar !== null) {
-        estadoApp.notas = estadoApp.notas.map(n =>
-          n.fila === filaEditar ? { ...n, texto } : n
-        );
+        estadoApp.notas = estadoApp.notas.map(n => n.fila === filaEditar ? { ...n, texto } : n);
         notaEditandoFila = null;
         guardarCacheLocal();
         document.getElementById('notaTexto').value = '';
         renderNotas();
 
-        if (btn) {
-          btn.className = 'btn completado full';
-          btn.innerHTML = `<span class="check-pop">✓</span> Actualizada`;
-          setTimeout(() => {
-            btn.className = 'btn full';
-            btn.innerHTML = 'Guardar Nota';
-          }, 320);
-        }
+        btn.className = 'btn completado full';
+        btn.innerHTML = `<span class="check-pop">✓</span> Actualizada`;
+        setTimeout(() => {
+          btn.className = 'btn full';
+          btn.innerHTML = 'Guardar Nota';
+        }, 320);
         mostrarToast('Nota actualizada');
 
-        if (filaEditar > 0) {
-          sincronizarFondo({ action: 'eliminarNota', fila: filaEditar });
-        }
-        sincronizarFondo({
-          action: 'agregarNota',
-          nota: { texto }
-        }, 'Guardado en cola offline', data => {
+        if (filaEditar > 0) sincronizarFondo({ action: 'eliminarNota', fila: filaEditar });
+        sincronizarFondo({ action: 'agregarNota', nota: { texto } }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.notas)) {
             estadoApp.notas = data.notas;
             filtrarEliminadosEnEstado();
@@ -2429,30 +1980,20 @@
         return;
       }
 
-      const filaTemp = tempIdCounter--;
-      estadoApp.notas.unshift({
-        fila: filaTemp,
-        texto
-      });
+      estadoApp.notas.unshift({ fila: tempIdCounter--, texto });
       guardarCacheLocal();
-
       document.getElementById('notaTexto').value = '';
       renderNotas();
 
-      if (btn) {
-        btn.className = 'btn completado full';
-        btn.innerHTML = `<span class="check-pop">✓</span> Guardada`;
-        setTimeout(() => {
-          btn.className = 'btn full';
-          btn.innerHTML = 'Guardar Nota';
-        }, 320);
-      }
+      btn.className = 'btn completado full';
+      btn.innerHTML = `<span class="check-pop">✓</span> Guardada`;
+      setTimeout(() => {
+        btn.className = 'btn full';
+        btn.innerHTML = 'Guardar Nota';
+      }, 320);
       mostrarToast('Nota guardada');
 
-      sincronizarFondo({
-        action: 'agregarNota',
-        nota: { texto }
-      }, 'Guardado en cola offline', data => {
+      sincronizarFondo({ action: 'agregarNota', nota: { texto } }, 'Guardado en cola offline', data => {
         if (Array.isArray(data.notas)) {
           estadoApp.notas = data.notas;
           filtrarEliminadosEnEstado();
@@ -2477,10 +2018,7 @@
       mostrarToast('Notas limpiadas');
 
       filas.forEach(fila => {
-        sincronizarFondo({
-          action: 'eliminarNota',
-          fila
-        }, 'Guardado en cola offline', data => {
+        sincronizarFondo({ action: 'eliminarNota', fila }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.notas)) {
             estadoApp.notas = data.notas;
             filtrarEliminadosEnEstado();
@@ -2493,11 +2031,7 @@
     }
 
     function solicitarBorrarNota(fila, btnEl) {
-      abrirModalConfirmacion(
-        '¿Eliminar nota?',
-        'Esta nota se eliminará de forma permanente.',
-        () => borrarNota(fila, btnEl)
-      );
+      abrirModalConfirmacion('¿Eliminar nota?', 'Esta nota se eliminará de forma permanente.', () => borrarNota(fila, btnEl));
     }
 
     async function borrarNota(fila, btnEl) {
@@ -2518,10 +2052,7 @@
       mostrarToast('Eliminada');
 
       if (fila > 0) {
-        sincronizarFondo({
-          action: 'eliminarNota',
-          fila
-        }, 'Guardado en cola offline', data => {
+        sincronizarFondo({ action: 'eliminarNota', fila }, 'Guardado en cola offline', data => {
           if (Array.isArray(data.notas)) {
             estadoApp.notas = data.notas;
             filtrarEliminadosEnEstado();
@@ -2541,12 +2072,10 @@
         return;
       }
 
-      cont.innerHTML = reglas.map((r, idx) => {
+      cont.innerHTML = reglas.map(r => {
         const fechaMostrar = formatearFechaTexto(r.fechaEvento || r.reglaDia || '');
         const horaStr = String(r.horaEvento || '').trim();
-        const horaMostrar = horaStr
-          ? `<div class="sub">Hora Del Evento: <b>${capitalizarPalabras(horaStr)}</b></div>`
-          : '';
+        const horaMostrar = horaStr ? `<div class="sub">Hora Del Evento: <b>${capitalizarPalabras(horaStr)}</b></div>` : '';
         return `
           <div class="card compacta row">
             <div style="flex:1; min-width:0;">
@@ -2555,7 +2084,6 @@
               ${horaMostrar}
             </div>
             <div class="item-acciones">
-              <button id="btn-enviar-regla-${idx}" class="btn sm" onclick='enviarReglaAAvisos(${JSON.stringify(r)}, this)'>Enviar a Avisos</button>
               <button class="btn secondary sm" onclick='prepararEdicionRegla(${JSON.stringify(r)})'>Editar</button>
             </div>
           </div>
@@ -2567,8 +2095,7 @@
       reglaEditandoFila = null;
       document.getElementById('reglaConcepto').value = '';
       document.getElementById('reglaFecha').value = '';
-      const horaEl = document.getElementById('reglaHora');
-      if (horaEl) horaEl.value = '';
+      document.getElementById('reglaHora').value = '';
     }
 
     function prepararEdicionRegla(r) {
@@ -2576,8 +2103,7 @@
       document.getElementById('reglaConcepto').value = capitalizarPalabras(r.concepto);
       const f = String(r.fechaEvento || r.reglaDia || '').slice(0, 10);
       document.getElementById('reglaFecha').value = /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : '';
-      const horaEl = document.getElementById('reglaHora');
-      if (horaEl) horaEl.value = capitalizarPalabras(String(r.horaEvento || '').trim());
+      document.getElementById('reglaHora').value = capitalizarPalabras(String(r.horaEvento || '').trim());
       mostrarToast('Editando: ' + r.concepto);
     }
 
@@ -2588,14 +2114,12 @@
       if (!fechaEvento || !/^\d{4}-\d{2}-\d{2}$/.test(fechaEvento)) {
         return mostrarToast('Selecciona la fecha del evento');
       }
-      const horaEvento = capitalizarPalabras((document.getElementById('reglaHora')?.value || '').trim());
-      const tipo = '';
+      const horaEvento = capitalizarPalabras(document.getElementById('reglaHora').value.trim());
       const filaAnterior = reglaEditandoFila;
       const mes = fechaEvento.slice(0, 7);
       const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
 
       limpiarMarcaEliminado('movimientos', null, concepto);
-
       iniciarAnimacionEstado('Guardando agenda...');
 
       estadoApp.reglas = (estadoApp.reglas || []).filter(r =>
@@ -2608,7 +2132,7 @@
         fila: tempIdCounter--,
         mes,
         concepto,
-        tipo,
+        tipo: 'General',
         fechaEvento,
         horaEvento,
         fechaAviso,
@@ -2633,7 +2157,7 @@
         regla: {
           fila: filaAnterior > 0 ? filaAnterior : null,
           concepto,
-          tipo,
+          tipo: 'General',
           fechaEvento,
           horaEvento,
           reglaDia: fechaEvento,
@@ -2666,32 +2190,28 @@
           background_color: '#0f172a',
           theme_color: '#0f172a'
         };
-        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
         const link = document.createElement('link');
         link.rel = 'manifest';
-        link.href = URL.createObjectURL(mBlob);
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
         document.head.appendChild(link);
       }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'hogarapp-offline-v20';
+          const CACHE_NAME = 'hogarapp-offline-v21';
           const URLS_BASE = ['./', './index.html', '${ICONO_GITHUB_URL}'];
 
           self.addEventListener('install', event => {
             self.skipWaiting();
             event.waitUntil(
-              caches.open(CACHE_NAME).then(cache =>
-                Promise.allSettled(URLS_BASE.map(u => cache.add(u)))
-              )
+              caches.open(CACHE_NAME).then(cache => Promise.allSettled(URLS_BASE.map(u => cache.add(u))))
             );
           });
 
           self.addEventListener('activate', event => {
             event.waitUntil(
-              caches.keys().then(keys =>
-                Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-              ).then(() => self.clients.claim())
+              caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+                .then(() => self.clients.claim())
             );
           });
 
@@ -2712,9 +2232,7 @@
           });
         `;
         try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
+          navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(() => {});
         } catch (_) {}
       }
     })();
@@ -2743,17 +2261,12 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         refrescarSeguimientoBuses(true);
-        if (navigator.onLine) {
-          procesarColaOffline();
-        }
+        if (navigator.onLine) procesarColaOffline();
       }
     });
 
-    setInterval(() => {
-      refrescarSeguimientoBuses(false);
-    }, 1000);
+    setInterval(() => refrescarSeguimientoBuses(false), 1000);
 
-    /* ================= PULL TO REFRESH TÁCTIL ================= */
     (function initPullToRefresh() {
       let ptrStartX = 0;
       let ptrStartY = 0;
@@ -2761,11 +2274,6 @@
       let ptrListo = false;
       const UMBRAL_PTR = 80;
       const MAX_PTR = 130;
-
-      function obtenerContenedorScrollable(target) {
-        if (!target || typeof target.closest !== 'function') return null;
-        return target.closest('.lista-scroll, .bus-lista, textarea');
-      }
 
       function resetPtr() {
         ptrActivo = false;
@@ -2778,29 +2286,16 @@
       }
 
       document.addEventListener('touchstart', e => {
-        if (e.touches.length !== 1 || actualizandoEnCurso) {
-          resetPtr();
-          return;
-        }
+        if (e.touches.length !== 1 || actualizandoEnCurso) return resetPtr();
         const menu = document.getElementById('menuHamburguesa');
         const confirmOverlay = document.getElementById('confirmOverlay');
-        if ((menu && menu.classList.contains('open')) ||
-            (confirmOverlay && confirmOverlay.classList.contains('visible'))) {
-          resetPtr();
-          return;
+        if ((menu && menu.classList.contains('open')) || (confirmOverlay && confirmOverlay.classList.contains('visible'))) {
+          return resetPtr();
         }
-
-        const winScrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-        if (winScrollTop > 2) {
-          resetPtr();
-          return;
-        }
-
-        const scroller = obtenerContenedorScrollable(e.target);
-        if (scroller && scroller.scrollTop > 2) {
-          resetPtr();
-          return;
-        }
+        const winScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        if (winScrollTop > 2) return resetPtr();
+        const scroller = e.target && e.target.closest ? e.target.closest('.lista-scroll, .bus-lista, textarea') : null;
+        if (scroller && scroller.scrollTop > 2) return resetPtr();
 
         ptrStartX = e.touches[0].clientX;
         ptrStartY = e.touches[0].clientY;
@@ -2810,34 +2305,22 @@
 
       document.addEventListener('touchmove', e => {
         if (!ptrActivo || e.touches.length !== 1 || actualizandoEnCurso) return;
-
         const dx = e.touches[0].clientX - ptrStartX;
         const dy = e.touches[0].clientY - ptrStartY;
+        if (dy <= 0 || Math.abs(dx) > dy * 1.2) return resetPtr();
 
-        if (dy <= 0 || Math.abs(dx) > dy * 1.2) {
-          resetPtr();
-          return;
-        }
+        const winScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        const scroller = e.target && e.target.closest ? e.target.closest('.lista-scroll, .bus-lista, textarea') : null;
+        if (winScrollTop > 2 || (scroller && scroller.scrollTop > 2)) return resetPtr();
 
-        const winScrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-        const scroller = obtenerContenedorScrollable(e.target);
-        if (winScrollTop > 2 || (scroller && scroller.scrollTop > 2)) {
-          resetPtr();
-          return;
-        }
-
-        if (dy > 10 && e.cancelable) {
-          e.preventDefault();
-        }
+        if (dy > 10 && e.cancelable) e.preventDefault();
 
         const distancia = Math.min(MAX_PTR, dy * 0.65);
         const ind = document.getElementById('ptrIndicador');
         if (ind) {
           const progreso = Math.min(1, distancia / UMBRAL_PTR);
-          const escala = 0.85 + progreso * 0.15;
-          const offsetY = -18 + distancia * 0.52;
           ind.classList.add('visible');
-          ind.style.transform = `translate(-50%, ${offsetY.toFixed(1)}px) scale(${escala.toFixed(2)})`;
+          ind.style.transform = `translate(-50%, ${(-18 + distancia * 0.52).toFixed(1)}px) scale(${(0.85 + progreso * 0.15).toFixed(2)})`;
           ptrListo = dy >= UMBRAL_PTR;
           ind.classList.toggle('listo', ptrListo);
         }
@@ -2847,16 +2330,13 @@
         if (!ptrActivo) return;
         const disparar = ptrListo && !actualizandoEnCurso;
         resetPtr();
-        if (disparar) {
-          actualizarDesdeMenu();
-        }
+        if (disparar) actualizarDesdeMenu();
       }, { passive: true });
 
       document.addEventListener('touchcancel', resetPtr, { passive: true });
     })();
 
     (function init() {
-      actualizarIndicadorCola();
       cambiarTab(obtenerUltimaSeccion(), false);
       renderHorariosAutobuses(true);
       cargarEstado(false, false);
