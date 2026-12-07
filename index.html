@@ -695,6 +695,71 @@
       overflow-wrap: anywhere;
       text-align: center;
     }
+
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .welcome-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .welcome-box {
+      width: min(92vw, 350px);
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transform: scale(0.93);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .welcome-overlay.visible .welcome-box {
+      transform: scale(1);
+    }
+    .welcome-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .welcome-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .welcome-desc {
+      margin: 0 0 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .welcome-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -893,6 +958,30 @@
     </div>
   </div>
 
+
+  <div id="welcomeOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="welcome-box">
+      <img
+        src="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg"
+        alt="HogarApp"
+        class="welcome-logo"
+        onerror="this.style.display='none';"
+      />
+      <h2 class="welcome-title">Bienvenido A HogarApp</h2>
+      <p class="welcome-desc">
+        ¿Deseas instalar la aplicación en tu dispositivo para acceder más rápido o usarla directamente en el navegador?
+      </p>
+      <div class="welcome-actions">
+        <button id="btnBienvenidaInstalar" type="button" class="btn" onclick="instalarDesdeBienvenida()">
+          Instalar App
+        </button>
+        <button id="btnBienvenidaNavegador" type="button" class="btn secondary" onclick="usarEnNavegadorDesdeBienvenida()">
+          Usar En Navegador
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <main>
@@ -1079,6 +1168,8 @@
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
     const OUTBOX_KEY = `pwa_hogar_outbox_v1_${CONFIG_APP.scopeId}`;
     const INSTALLED_KEY = `pwa_hogar_instalada_${CONFIG_APP.scopeId}`;
+    const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
+
     const ICONO_GITHUB_URL = 'https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg';
     const SECCIONES = ['avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses', 'papelera', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
@@ -1108,7 +1199,7 @@
     function actualizarVisibilidadOpcionInstalar() {
       const btnMenuInstalar = document.getElementById('menu-instalar');
       if (!btnMenuInstalar) return;
-      btnMenuInstalar.classList.toggle('hidden', estaAppInstalada());
+      btnMenuInstalar.classList.remove('hidden');
     }
 
     function marcarInstalacionCompletaUI(mensajeDetalle = 'HogarApp ya está lista en tu dispositivo.') {
@@ -1150,7 +1241,7 @@
 
       if (estaAppInstalada()) {
         timerCompletarInstalacion = setTimeout(() => {
-          marcarInstalacionCompletaUI('HogarApp ya se encuentra instalada.');
+          marcarInstalacionCompletaUI('HogarApp ya se encuentra abierta en modo app instalada.');
         }, 650);
         return;
       }
@@ -2733,15 +2824,29 @@
 
       const esStandalone = estaAppInstalada();
 
-      if (location.protocol === 'https:' && !esStandalone) {
+      if (location.protocol === 'https:') {
         const manifest = {
           name: 'HogarApp',
           short_name: 'HogarApp',
-          start_url: 'https://ingarrezola.github.io/HogarAppv2/',
-          scope: 'https://ingarrezola.github.io/HogarAppv2/',
+          start_url: './',
+          scope: './',
           display: 'standalone',
           background_color: '#0f172a',
-          theme_color: '#0f172a'
+          theme_color: '#0f172a',
+          icons: [
+            {
+              src: ICONO_GITHUB_URL,
+              sizes: '192x192',
+              type: 'image/jpeg',
+              purpose: 'any'
+            },
+            {
+              src: ICONO_GITHUB_URL,
+              sizes: '512x512',
+              type: 'image/jpeg',
+              purpose: 'any'
+            }
+          ]
         };
         const link = document.createElement('link');
         link.rel = 'manifest';
@@ -2890,11 +2995,65 @@
       document.addEventListener('touchcancel', resetPtr, { passive: true });
     })();
 
+
+    function marcarBienvenidaVista() {
+      try {
+        localStorage.setItem(WELCOME_SEEN_KEY, '1');
+      } catch (_) {}
+    }
+
+    function fueBienvenidaVista() {
+      try {
+        return localStorage.getItem(WELCOME_SEEN_KEY) === '1';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function mostrarModalBienvenida() {
+      const overlay = document.getElementById('welcomeOverlay');
+      if (!overlay) return;
+      overlay.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => overlay.classList.add('visible'));
+    }
+
+    function ocultarModalBienvenida() {
+      const overlay = document.getElementById('welcomeOverlay');
+      if (!overlay) return;
+      overlay.classList.remove('visible');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function usarEnNavegadorDesdeBienvenida() {
+      marcarBienvenidaVista();
+      ocultarModalBienvenida();
+      actualizarVisibilidadOpcionInstalar();
+      mostrarToast('Usando en navegador · Puedes instalar desde el menú');
+    }
+
+    async function instalarDesdeBienvenida() {
+      marcarBienvenidaVista();
+      ocultarModalBienvenida();
+      await abrirSeccionInstalarApp();
+    }
+
+    function evaluarPantallaBienvenidaInicial() {
+      if (estaAppInstalada()) {
+        marcarBienvenidaVista();
+        ocultarModalBienvenida();
+        return;
+      }
+      if (!fueBienvenidaVista()) {
+        mostrarModalBienvenida();
+      }
+    }
+
     (function init() {
       actualizarVisibilidadOpcionInstalar();
       cambiarTab(obtenerUltimaSeccion(), false);
       renderHorariosAutobuses(true);
       cargarEstado(false, false);
+      evaluarPantallaBienvenidaInicial();
     })();
   </script>
 </body>
