@@ -547,12 +547,21 @@
       margin: 0 auto;
     }
     .lista-scroll {
-      max-height: 68vh;
+      max-height: calc(100dvh - 285px);
       overflow-y: auto;
       overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
       padding-right: 2px;
+      padding-bottom: 24px;
       scrollbar-width: thin;
       scrollbar-color: #475569 transparent;
+    }
+    #vista-avisos .lista-scroll {
+      max-height: calc(100dvh - 155px);
+    }
+    #vista-reglas .lista-scroll {
+      max-height: calc(100dvh - 365px);
     }
     .lista-scroll::-webkit-scrollbar { width: 4px; }
     .lista-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
@@ -1206,8 +1215,9 @@
 
     .bienvenida-hero {
       position: relative;
-      min-height: calc(100vh - 82px);
-      min-height: calc(100dvh - 82px);
+      height: calc(100vh - 144px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      height: calc(100dvh - 144px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      min-height: 360px;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid rgba(74, 222, 128, 0.32);
@@ -2925,6 +2935,7 @@
       if (btnMas) {
         btnMas.classList.toggle('active', !SECCIONES_BARRA_INFERIOR.includes(destino));
       }
+      document.body.style.overflowY = destino === 'bienvenida' ? 'hidden' : '';
       actualizarEncabezadoSegunVista(destino);
       actualizarVisibilidadOpcionInstalar();
       if (destino === 'autobuses') renderHorariosAutobuses(true);
