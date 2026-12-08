@@ -5324,6 +5324,52 @@
       cambiarTab(obtenerUltimaSeccion(), false);
     }
 
+    function configurarNavegacionConEnter() {
+      const formulariosSeccion = [
+        { campos: ['prodNombre', 'prodCantidad'], boton: 'btnAgregarDespensa' },
+        { campos: ['pendienteTexto'], boton: 'btnGuardarPendiente' },
+        { campos: ['notaTexto'], boton: 'btnGuardarNota' },
+        { campos: ['wifiNombre', 'wifiContrasena', 'wifiNota'], boton: 'btnGuardarWifi' },
+        { campos: ['reglaConcepto', 'reglaFecha', 'reglaHora'], boton: 'btnGuardarRegla' }
+      ];
+
+      formulariosSeccion.forEach(({ campos, boton }) => {
+        campos.forEach((campoId, idx) => {
+          const el = document.getElementById(campoId);
+          if (!el) return;
+
+          el.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' || e.isComposing) return;
+
+            if (el.tagName === 'TEXTAREA' && e.shiftKey) {
+              return;
+            }
+
+            e.preventDefault();
+            cerrarPickers();
+
+            const siguienteId = campos[idx + 1];
+            if (siguienteId) {
+              const siguienteEl = document.getElementById(siguienteId);
+              if (siguienteEl) {
+                siguienteEl.focus();
+                if (typeof siguienteEl.select === 'function' && siguienteEl.type !== 'hidden') {
+                  try { siguienteEl.select(); } catch (_) {}
+                }
+                siguienteEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+              }
+            }
+
+            const btnGuardar = document.getElementById(boton);
+            if (btnGuardar && !btnGuardar.disabled) {
+              btnGuardar.click();
+            }
+          });
+        });
+      });
+    }
+
     function configurarTecladoMovil() {
       const actualizarEstadoTeclado = () => {
         const activo = document.activeElement;
@@ -5384,6 +5430,7 @@
     (async function init() {
       limpiarParametroActualizacionUrl();
       configurarTecladoMovil();
+      configurarNavegacionConEnter();
       actualizarEstadoConexionUI();
       await verificarEstadoInstalacionSistema();
       cambiarTab('bienvenida', false);
