@@ -1,0 +1,26 @@
+{
+  "name": "HogarApp",
+  "short_name": "HogarApp",
+  "description": "Avisos, despensa semanal, pendientes y notas del hogar.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
