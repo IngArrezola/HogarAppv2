@@ -1750,6 +1750,11 @@
           <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#4ade80"></path>
           <circle cx="12" cy="19.5" r="1.2" fill="#fbbf24" stroke="#fbbf24"></circle>
         </svg>
+        <svg id="brandSecComidasIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" stroke="#4ade80"></path>
+          <path d="M7 2v20" stroke="#4ade80"></path>
+          <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" stroke="#fbbf24"></path>
+        </svg>
         <svg id="brandSecReglasIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#c084fc" fill="rgba(192,132,252,0.16)"></rect>
           <path d="M9 2h6v3H9z" stroke="#f472b6" fill="rgba(244,114,182,0.25)"></path>
@@ -1870,6 +1875,14 @@
           <circle cx="12" cy="19.5" r="1.2" fill="#fbbf24" stroke="#fbbf24"></circle>
         </svg>
         <span>Wi-Fi</span>
+      </button>
+      <button id="menu-comidas" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('comidas')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" stroke="#4ade80"></path>
+          <path d="M7 2v20" stroke="#4ade80"></path>
+          <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" stroke="#fbbf24"></path>
+        </svg>
+        <span>Comidas</span>
       </button>
       <button id="menu-reglas" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('reglas')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2265,6 +2278,45 @@
         <div id="listaWifi" class="lista-scroll"></div>
       </section>
 
+      <section id="vista-comidas" class="hidden">
+        <div class="card compacta">
+          <div class="row" style="margin-bottom:8px;">
+            <div>
+              <strong class="card-title">Menú Semanal</strong>
+              <span class="sub">Sugerencias Diarias Con Ingredientes Y Videos</span>
+            </div>
+            <button type="button" class="btn sm" onclick="generarMenuSemanalAleatorio(true)">🎲 Nueva Semana</button>
+          </div>
+          <div class="perfiles-bar" id="filtrosComidasModo">
+            <button id="btnModoSemana" type="button" class="btn secondary sm perfil-activo" onclick="setModoVistaComidas('semana')">Lunes A Domingo (7)</button>
+            <button id="btnModoTop10" type="button" class="btn secondary sm" onclick="setModoVistaComidas('top10')">10 Ideas Al Azar</button>
+            <button id="btnToggleFormReceta" type="button" class="btn secondary sm" onclick="toggleFormularioNuevaReceta()">+ Mi Receta</button>
+          </div>
+
+          <div id="formNuevaRecetaBox" class="form-grid hidden" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+            <div class="field">
+              <label for="recetaNombre">Nombre Del Platillo</label>
+              <input id="recetaNombre" type="text" placeholder="Ej. Tacos De Barbacoa" oninput="this.value = capitalizarPalabras(this.value)" />
+            </div>
+            <div class="field">
+              <label for="recetaCategoria">Categoría / Tiempo</label>
+              <input id="recetaCategoria" type="text" placeholder="Ej. Pollo · 30 Min" oninput="this.value = capitalizarPalabras(this.value)" />
+            </div>
+            <div class="field full">
+              <label for="recetaIngredientes">Ingredientes (Separados Por Coma)</label>
+              <input id="recetaIngredientes" type="text" placeholder="Ej. 500g pechuga, 3 jitomates, 1/2 cebolla, ajo" />
+            </div>
+            <div class="field full">
+              <label for="recetaPreparacion">Nota Rápida De Preparación (Opcional)</label>
+              <input id="recetaPreparacion" type="text" placeholder="Ej. Freír el recaudo y sazonar 15 minutos" />
+            </div>
+            <button id="btnGuardarReceta" type="button" class="btn full" onclick="guardarRecetaPersonalizada()">Guardar En Recetario</button>
+          </div>
+        </div>
+
+        <div id="listaComidas" class="lista-scroll"></div>
+      </section>
+
       <section id="vista-reglas" class="hidden">
         <div class="card compacta">
           <div class="row">
@@ -2573,7 +2625,7 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbyCnVD4dxqv2ibyfOOtv5SC8BZDSm8unomf4feBE_sx7IkERcRUMcwAQF69CePj5G_JxA/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbz5YsDbuSA9ruXI0VMkNbs2MB3JvZaU6nQ0Oe29o55H8ATbJ1ROEBWZZyPbbKQnlgsL3A/exec'
     };
 
     const CACHE_KEY = `pwa_hogar_cache_${CONFIG_APP.scopeId}`;
@@ -2583,7 +2635,7 @@
     const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
 
     const ICONO_GITHUB_URL = 'https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg';
-    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
+    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -3217,7 +3269,7 @@
       ]
     };
 
-    let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], wifi: [], papelera: [], semanaActual: '' };
+    let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], wifi: [], recetas: [], papelera: [], semanaActual: '' };
     let filtroBuses = 'todos';
     let filtroPapelera = 'avisos';
     let reglaEditandoFila = null;
@@ -3305,6 +3357,7 @@
       if (Array.isArray(data.pendientes)) estadoApp.pendientes = data.pendientes;
       if (Array.isArray(data.notas)) estadoApp.notas = data.notas;
       if (Array.isArray(data.wifi)) estadoApp.wifi = data.wifi;
+      if (Array.isArray(data.recetas)) estadoApp.recetas = data.recetas;
       if (Array.isArray(data.papelera)) estadoApp.papelera = data.papelera;
       if (data.semanaActual) estadoApp.semanaActual = data.semanaActual;
       if (data.hoy) estadoApp.hoy = data.hoy;
@@ -3595,6 +3648,7 @@
         pendientes: { titulo: 'Pendientes', icono: document.getElementById('brandSecPendientesIcon') },
         notas: { titulo: 'Notas', icono: document.getElementById('brandSecNotasIcon') },
         wifi: { titulo: 'Wi-Fi', icono: document.getElementById('brandSecWifiIcon') },
+        comidas: { titulo: 'Menú Semanal', icono: document.getElementById('brandSecComidasIcon') },
         reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
         papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
         tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
@@ -4000,6 +4054,7 @@
       filtrarEliminadosEnEstado();
       actualizarVisibilidadOpcionInstalar();
       actualizarContadoresNavegacion();
+      renderComidas();
 
       const fMovs = JSON.stringify({ m: estadoApp.movimientos || [], h: estadoApp.hoy || '', c: cargandoInicialActivo });
       if (forzar || fMovs !== _firmasRender.movimientos) {
@@ -5330,6 +5385,7 @@
         { campos: ['pendienteTexto'], boton: 'btnGuardarPendiente' },
         { campos: ['notaTexto'], boton: 'btnGuardarNota' },
         { campos: ['wifiNombre', 'wifiContrasena', 'wifiNota'], boton: 'btnGuardarWifi' },
+        { campos: ['recetaNombre', 'recetaCategoria', 'recetaIngredientes', 'recetaPreparacion'], boton: 'btnGuardarReceta' },
         { campos: ['reglaConcepto', 'reglaFecha', 'reglaHora'], boton: 'btnGuardarRegla' }
       ];
 
@@ -5467,6 +5523,319 @@
     });
 
     registrarServiceWorkerConActualizacion();
+    const MENU_SEMANAL_KEY = `pwa_hogar_menu_semanal_${CONFIG_APP.scopeId}`;
+    let modoVistaComidas = 'semana';
+    let menuSemanalActual = [];
+
+    const CATALOGO_100_RECETAS = [
+      { nombre: 'Pechuga A La Plancha Con Ensalada', categoria: 'Pollo', tiempo: '25 Min', ingredientes: ['2 pechugas de pollo', 'Lechuga romana', '2 jitomates', '1/2 pepino', '1 aguacate', 'Limón y sal'], preparacion: 'Salpimentar las pechugas, asar 6 min por lado y acompañar con ensalada fresca.' },
+      { nombre: 'Enchiladas Verdes De Pollo', categoria: 'Pollo', tiempo: '40 Min', ingredientes: ['500g pechuga deshebrada', '500g tomate verde', '2 chiles serranos', '12 tortillas de maíz', 'Crema y queso fresco', 'Cebolla y cilantro'], preparacion: 'Hervir tomates con chile, licuar con cilantro, bañar tortillas rellenas y gratinar.' },
+      { nombre: 'Tinga De Pollo Casera', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['500g pechuga deshebrada', '4 jitomates', '2 cebollas fileteadas', '2 chiles chipotles en adobo', '1 diente de ajo', 'Tostadas y crema'], preparacion: 'Acitronar cebolla, agregar salsa de jitomate con chipotle y mezclar con el pollo.' },
+      { nombre: 'Caldo Tlapeño', categoria: 'Pollo', tiempo: '45 Min', ingredientes: ['500g pollo en piezas', '1 taza garbanzos cocidos', '2 zanahorias', '2 calabacitas', '1 chile chipotle', 'Aguacate y queso panela'], preparacion: 'Cocer el pollo con verduras, añadir garbanzos y chipotle al final; servir con aguacate.' },
+      { nombre: 'Pollo En Mole Rojo Con Arroz', categoria: 'Pollo', tiempo: '50 Min', ingredientes: ['4 piezas de pollo', '250g pasta de mole', '2 tazas caldo de pollo', '1 taza arroz blanco', 'Ajonjolí tostado'], preparacion: 'Cocer el pollo, disolver el mole en el caldo caliente y servir con arroz rojo o blanco.' },
+      { nombre: 'Fajitas De Pollo Con Pimientos', categoria: 'Pollo', tiempo: '30 Min', ingredientes: ['500g pechuga en tiras', '2 pimientos morrones', '1 cebolla morada', '2 cdas salsa de soya', 'Ajo en polvo y pimienta'], preparacion: 'Saltear el pollo a fuego alto, incorporar pimientos y cebolla en julianas hasta dorar.' },
+      { nombre: 'Milanesas De Pollo Empanizadas', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['4 milanesas de pollo', '2 huevos', '1 taza pan molido', '1/2 taza leche', 'Ajo, sal y aceite'], preparacion: 'Pasar las milanesas por huevo con leche, cubrir con pan molido y freír hasta dorar.' },
+      { nombre: 'Pollo A La Crema Con Champiñones', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['500g pechuga en cubos', '250g champiñones rebanados', '200ml media crema', '1/2 cebolla picada', '1 cda mantequilla'], preparacion: 'Dorar pollo y champiñones en mantequilla, agregar crema y dejar espesar 8 minutos.' },
+      { nombre: 'Chilaquiles Rojos Con Pollo Y Huevo', categoria: 'Pollo', tiempo: '25 Min', ingredientes: ['1 bolsa totopos', '4 jitomates', '2 chiles guajillos', '1 taza pollo deshebrado', 'Crema, queso y cebolla'], preparacion: 'Hervir jitomate y guajillo, licuar, freír salsa y bañar totopos justo antes de servir.' },
+      { nombre: 'Pollo En Salsa Verde Con Calabacitas', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['4 piezas de pollo', '400g tomate verde', '3 calabacitas picadas', '2 chiles serranos', 'Cilantro y ajo'], preparacion: 'Sellar el pollo, agregar salsa verde licuada y cocer con calabacitas por 15 minutos.' },
+      { nombre: 'Alitas BBQ Caseras Al Sartén', categoria: 'Pollo', tiempo: '40 Min', ingredientes: ['800g alitas de pollo', '1/2 taza salsa BBQ', '1 cda miel', 'Ajo en polvo', 'Pimienta y sal'], preparacion: 'Dorar las alitas tapadas hasta cocer, bañar con salsa BBQ y caramelizar 5 minutos.' },
+      { nombre: 'Pollo Adobado Al Horno O Sartén', categoria: 'Pollo', tiempo: '45 Min', ingredientes: ['4 muslos con pierna', '3 chiles guajillos', '1 chile ancho', '2 dientes de ajo', '1/4 taza jugo de naranja', 'Comino y orégano'], preparacion: 'Marinar el pollo en el adobo licuado por 20 min y cocinar tapado a fuego medio.' },
+      { nombre: 'Flautas Doradas De Pollo', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['400g pollo deshebrado', '12 tortillas de maíz', 'Lechuga picada', 'Crema y queso rallado', 'Salsa verde'], preparacion: 'Enrollar tortillas con pollo, freír en aceite caliente y servir con lechuga, crema y queso.' },
+      { nombre: 'Arroz Con Pollo A La Jardinera', categoria: 'Pollo', tiempo: '40 Min', ingredientes: ['400g pollo en trozos', '1.5 tazas arroz', '1 taza verduras mixtas', '2 jitomates', '3 tazas caldo de pollo'], preparacion: 'Dorar pollo y arroz, añadir recaudo de jitomate, caldo y verduras; tapar 20 minutos.' },
+      { nombre: 'Pollo En Pipián Verde', categoria: 'Pollo', tiempo: '45 Min', ingredientes: ['4 piezas de pollo', '150g pepita de calabaza', '300g tomate verde', '1 chile poblano', 'Lechuga y cilantro'], preparacion: 'Tostar pepitas, licuar con tomate verde, poblano y cilantro; hervir con el pollo cocido.' },
+      { nombre: 'Sopes De Tinga De Pollo', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['8 sopes de maíz', '350g tinga de pollo', 'Frijoles refritos', 'Lechuga, crema y queso'], preparacion: 'Calentar los sopes, untar frijoles, colocar tinga encima y decorar con verdura y crema.' },
+      { nombre: 'Pollo En Escabeche Casero', categoria: 'Pollo', tiempo: '40 Min', ingredientes: ['4 piezas de pollo', '2 zanahorias en rodajas', '1 cebolla fileteada', '2 chiles jalapeños', '1/3 taza vinagre blanco', 'Laurel y pimienta'], preparacion: 'Dorar pollo y verduras, agregar vinagre, agua y especias; cocinar 20 minutos.' },
+      { nombre: 'Tacos Dorados De Pollo Con Papa', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['300g pollo deshebrado', '2 papas cocidas machacadas', '12 tortillas', 'Crema, queso y salsa'], preparacion: 'Mezclar papa con pollo, rellenar tortillas, dorar en sartén y acompañar con salsa.' },
+      { nombre: 'Pechuga Rellena De Jamón Y Queso', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['2 pechugas abiertas', '4 rebanadas jamón', '4 rebanadas queso manchego', 'Palillos y pimienta'], preparacion: 'Rellenar pechugas con jamón y queso, cerrar con palillos y dorar tapadas a fuego bajo.' },
+      { nombre: 'Salpicón De Pollo Fresco', categoria: 'Pollo', tiempo: '25 Min', ingredientes: ['400g pechuga deshebrada', 'Lechuga fina', '2 jitomates sin semilla', '1/2 cebolla morada', 'Aceite de oliva y vinagre', 'Aguacate y tostadas'], preparacion: 'Mezclar el pollo frío con verduras picadas, aderezar con aceite, vinagre y orégano.' },
+      { nombre: 'Picadillo De Res Con Papa Y Zanahoria', categoria: 'Carne De Res', tiempo: '35 Min', ingredientes: ['500g carne molida de res', '2 papas en cubos', '2 zanahorias en cubos', '3 jitomates', '1/2 cebolla y ajo'], preparacion: 'Sofreír la carne, agregar verduras y salsa de jitomate licuada; cocinar 15 minutos.' },
+      { nombre: 'Albóndigas En Caldillo De Jitomate', categoria: 'Carne De Res', tiempo: '45 Min', ingredientes: ['500g carne molida', '1 huevo', '3 cdas arroz crudo', '4 jitomates', '1 chile chipotle', 'Hierbabuena'], preparacion: 'Formar bolitas con carne, huevo, arroz y hierbabuena; cocer en caldillo de jitomate.' },
+      { nombre: 'Bistec A La Mexicana', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g bistec de res en tiras', '3 jitomates picados', '1 cebolla fileteada', '2 chiles serranos', 'Cilantro y ajo'], preparacion: 'Dorar los bistecs, añadir cebolla, chile y jitomate; tapar hasta que suelte jugo.' },
+      { nombre: 'Carne En Su Jugo Estilo Jalisco', categoria: 'Carne De Res', tiempo: '45 Min', ingredientes: ['500g bistec picado fino', '150g tocino picado', '400g tomate verde', '2 tazas frijoles de la olla', 'Cilantro, cebolla y limón'], preparacion: 'Dorar tocino y carne, licuar tomate verde con cilantro y cocer todo con frijoles.' },
+      { nombre: 'Tacos De Bistec Asado Con Nopales', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g bistec de res', '3 nopales en tiras', 'Tortillas de maíz', 'Cilantro, cebolla y salsa'], preparacion: 'Asar la carne y los nopales en comal, picar y servir en tortillas calientes.' },
+      { nombre: 'Alambre De Res Con Tocino Y Queso', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g bistec en cubos', '100g tocino', '2 pimientos morrones', '1 cebolla', '150g queso manchego'], preparacion: 'Freír tocino, carne y verduras; cubrir con queso manchego y tapar hasta gratinar.' },
+      { nombre: 'Tortitas De Carne Deshebrada En Salsa', categoria: 'Carne De Res', tiempo: '45 Min', ingredientes: ['400g falda de res deshebrada', '3 huevos separados', '4 jitomates', '2 chiles serranos', 'Harina y aceite'], preparacion: 'Capear la carne con huevo batido, freír tortitas y sumergir en salsa roja o verde.' },
+      { nombre: 'Caldo De Res Con Verduras', categoria: 'Carne De Res', tiempo: '60 Min', ingredientes: ['600g chambarete de res', '2 elotes en trozos', '2 zanahorias', '2 papas', '1/4 col blanca', 'Cilantro y limón'], preparacion: 'Cocer la carne hasta suavizar, añadir elote y verduras en orden de dureza.' },
+      { nombre: 'Bistec Encebollado Con Papas Fritas', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g bistec de res', '2 cebollas grandes en rodajas', '2 papas en bastones', 'Jugo Maggi y pimienta'], preparacion: 'Sazonar bistecs, dorar con abundante cebolla caramelizada y acompañar con papas.' },
+      { nombre: 'Ropa Vieja Mexicana', categoria: 'Carne De Res', tiempo: '40 Min', ingredientes: ['450g falda de res deshebrada', '3 jitomates', '1 cebolla', '1/2 taza aceitunas o chícharos', 'Laurel y tomillo'], preparacion: 'Guisar la carne deshebrada con jitomate picado, cebolla, hierbas de olor y aceitunas.' },
+      { nombre: 'Hamburguesas Caseras Al Sartén', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g carne molida de res', '4 panes de hamburguesa', '4 rebanadas queso amarillo', 'Lechuga, jitomate y cebolla', 'Mostaza y catsup'], preparacion: 'Formar carnes sazonadas, cocinar 4 min por lado, fundir queso y armar al gusto.' },
+      { nombre: 'Chiles Rellenos De Picadillo', categoria: 'Carne De Res', tiempo: '50 Min', ingredientes: ['4 chiles poblanos', '350g picadillo de res', '3 huevos', '4 jitomates para caldillo', 'Harina y aceite'], preparacion: 'Asar y pelar poblanos, rellenar de picadillo, capear con huevo y bañar en caldillo.' },
+      { nombre: 'Bistec En Salsa Pasilla Con Papas', categoria: 'Carne De Res', tiempo: '40 Min', ingredientes: ['500g bistec en trozos', '4 chiles pasilla', '2 jitomates', '2 papas en cubos', 'Ajo y comino'], preparacion: 'Hervir chiles pasilla con jitomate, licuar y cocer junto con el bistec dorado y papas.' },
+      { nombre: 'Tostadas De Salpicón De Res', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['400g falda de res deshebrada', 'Lechuga picada', '2 jitomates', '1/2 cebolla morada', 'Vinagreta y tostadas'], preparacion: 'Mezclar carne deshebrada con vegetales frescos, vinagreta y servir sobre tostadas.' },
+      { nombre: 'Espagueti A La Boloñesa Casera', categoria: 'Carne De Res', tiempo: '35 Min', ingredientes: ['250g espagueti', '400g carne molida de res', '4 jitomates o puré', '1/2 cebolla y ajo', 'Orégano y queso rallado'], preparacion: 'Cocer pasta al dente; sofreír carne con ajo, cebolla, jitomate y orégano por 15 min.' },
+      { nombre: 'Chuletas Ahumadas En Salsa Verde', categoria: 'Cerdo', tiempo: '30 Min', ingredientes: ['4 chuletas ahumadas', '400g tomate verde', '2 chiles serranos', '1/2 cebolla y cilantro', '2 nopales cocidos'], preparacion: 'Dorar las chuletas, verter salsa verde licuada y hervir 10 minutos con nopales.' },
+      { nombre: 'Costillas De Cerdo En Salsa Roja', categoria: 'Cerdo', tiempo: '50 Min', ingredientes: ['600g costilla de cerdo', '4 jitomates', '3 chiles guajillos', '2 dientes de ajo', 'Comino y sal'], preparacion: 'Dorar costillas en su propia grasa y cocer tapadas en salsa roja por 30 minutos.' },
+      { nombre: 'Cochinita Pibil Express En Sartén', categoria: 'Cerdo', tiempo: '45 Min', ingredientes: ['600g pierna de cerdo en trozos', '50g pasta de achiote', '1/2 taza jugo de naranja', '1 cebolla morada encurtida', 'Tortillas'], preparacion: 'Licuar achiote con jugo de naranja y ajo, cocer la carne hasta deshebrar y servir.' },
+      { nombre: 'Chicharrón En Salsa Verde', categoria: 'Cerdo', tiempo: '25 Min', ingredientes: ['250g chicharrón de cerdo', '400g tomate verde', '2 chiles serranos', 'Cilantro y cebolla', 'Frijoles refritos'], preparacion: 'Hervir salsa verde bien sazonada, agregar trozos de chicharrón y cocinar 6 minutos.' },
+      { nombre: 'Chuletas A La Hawaiana', categoria: 'Cerdo', tiempo: '25 Min', ingredientes: ['4 chuletas ahumadas', '4 rebanadas de piña', '4 rebanadas jamón', '100g queso manchego'], preparacion: 'Dorar chuletas, colocar jamón, piña y queso encima y tapar 3 minutos para gratinar.' },
+      { nombre: 'Lomo De Cerdo En Adobo De Chipotle', categoria: 'Cerdo', tiempo: '45 Min', ingredientes: ['500g lomo o pierna de cerdo', '3 chiles chipotles', '3 jitomates', '1/2 cebolla y ajo', '2 papas en cubos'], preparacion: 'Sellar la carne, licuar jitomate con chipotle y ajo, y guisar junto con las papas.' },
+      { nombre: 'Tacos Al Pastor Caseros En Sartén', categoria: 'Cerdo', tiempo: '35 Min', ingredientes: ['500g bistec de cerdo picado', '2 chiles guajillos', '1 cda achiote', '1/4 taza jugo de piña', 'Piña picada, cilantro y cebolla'], preparacion: 'Marinar la carne en salsa de guajillo con achiote, dorar en sartén y servir en tacos.' },
+      { nombre: 'Pozole Rojo Rápido De Cerdo', categoria: 'Cerdo', tiempo: '60 Min', ingredientes: ['500g maciza de cerdo', '1 bolsa maíz pozolero precocido', '4 chiles guajillos', 'Lechuga, rábano y cebolla', 'Tostadas y orégano'], preparacion: 'Cocer maíz y carne, añadir salsa de guajillo colada y servir con guarnición fresca.' },
+      { nombre: 'Carne De Puerco Con Verdolagas', categoria: 'Cerdo', tiempo: '45 Min', ingredientes: ['500g trozos de cerdo', '1 manojo verdolagas limpias', '400g tomate verde', '2 chiles serranos', 'Ajo y cebolla'], preparacion: 'Dorar el cerdo, agregar salsa verde y al final incorporar verdolagas por 10 minutos.' },
+      { nombre: 'Molletes Con Chorizo Y Queso', categoria: 'Cerdo', tiempo: '20 Min', ingredientes: ['4 bolillos partidos', '200g chorizo doradito', '1 taza frijoles refritos', '150g queso manchego', 'Pico de gallo'], preparacion: 'Untar frijoles al pan, agregar chorizo y queso, gratinar y coronar con pico de gallo.' },
+      { nombre: 'Papas Con Chorizo A La Mexicana', categoria: 'Cerdo', tiempo: '25 Min', ingredientes: ['250g chorizo', '3 papas cocidas en cubos', '2 jitomates picados', '1/2 cebolla', 'Tortillas de harina o maíz'], preparacion: 'Freír el chorizo, agregar cebolla, jitomate y papas en cubos hasta integrar sabores.' },
+      { nombre: 'Chuletas Empanizadas Con Puré De Papa', categoria: 'Cerdo', tiempo: '35 Min', ingredientes: ['4 chuletas de cerdo', '2 huevos y pan molido', '3 papas para puré', '1 cda mantequilla y leche'], preparacion: 'Empanizar y freír las chuletas; acompañar con puré cremoso de papa con mantequilla.' },
+      { nombre: 'Cerdo En Salsa De Cacahuate', categoria: 'Cerdo', tiempo: '40 Min', ingredientes: ['500g pierna de cerdo', '1/2 taza cacahuate tostado', '3 jitomates', '2 chiles guajillos', 'Ajo y caldo'], preparacion: 'Licuar cacahuates con jitomate y guajillo, verter sobre el cerdo dorado y hervir 15 min.' },
+      { nombre: 'Tacos De Carnitas Caseras Express', categoria: 'Cerdo', tiempo: '55 Min', ingredientes: ['600g pierna y costilla de cerdo', '1/2 taza jugo de naranja', '2 dientes de ajo', 'Cilantro, cebolla y salsa'], preparacion: 'Cocer la carne con agua, jugo de naranja y ajo hasta evaporar líquido y dorar en su grasa.' },
+      { nombre: 'Frijoles Charros Completos', categoria: 'Cerdo', tiempo: '35 Min', ingredientes: ['3 tazas frijoles de la olla', '100g tocino', '100g chorizo', '2 salchichas picadas', '2 jitomates, cebolla y cilantro'], preparacion: 'Freír tocino, chorizo y salchicha; añadir pico de gallo y vaciar en frijoles caldosos.' },
+      { nombre: 'Filete De Pescado Al Mojo De Ajo', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['4 filetes de tilapia o basa', '5 dientes de ajo laminados', '2 cdas mantequilla', 'Jugo de 1 limón', 'Arroz blanco y ensalada'], preparacion: 'Dorar ajo en mantequilla sin quemar, cocinar los filetes 4 min por lado y bañar con limón.' },
+      { nombre: 'Atún A La Mexicana', categoria: 'Pescado Y Mariscos', tiempo: '15 Min', ingredientes: ['2 latas de atún drenadas', '3 jitomates picados', '1/2 cebolla picada', '1 chile serrano', 'Cilantro y tostadas'], preparacion: 'Sofreír cebolla, chile y jitomate, incorporar el atún y sazonar por 5 minutos.' },
+      { nombre: 'Ceviche De Pescado Fresco', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['400g filete de pescado en cubos', '5 limones', '2 jitomates', '1/2 cebolla morada', '1 pepino y cilantro', 'Tostadas'], preparacion: 'Curtir el pescado en jugo de limón 15 min y mezclar con verdura picada y cilantro.' },
+      { nombre: 'Tortitas De Atún Con Papa', categoria: 'Pescado Y Mariscos', tiempo: '30 Min', ingredientes: ['2 latas de atún', '2 papas cocidas machacadas', '1 huevo', '3 cdas pan molido', 'Ensalada verde'], preparacion: 'Mezclar atún, papa, huevo y pan; formar tortitas y dorar en sartén con poco aceite.' },
+      { nombre: 'Camarones A La Diabla', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['500g camarón limpio', '3 jitomates', '2 chiles chipotles', '2 chiles guajillos', '1 cda mantequilla y ajo'], preparacion: 'Saltear camarones con ajo y mantequilla; bañar en salsa picante licuada por 4 minutos.' },
+      { nombre: 'Filete De Pescado Empanizado', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['4 filetes de pescado', '1 huevo', '1 taza pan molido', 'Mayonesa y limón', 'Ensalada de col'], preparacion: 'Salpimentar filetes, pasar por huevo y pan molido, freír y servir con aderezo y limón.' },
+      { nombre: 'Ensalada De Atún Cremosa Con Verduras', categoria: 'Pescado Y Mariscos', tiempo: '15 Min', ingredientes: ['2 latas de atún', '1 taza chícharos con zanahoria', '2 cdas mayonesa', '1 cda crema', 'Galletas saladas o tostadas'], preparacion: 'Mezclar atún drenado con verduras cocidas, mayonesa, crema y pizca de pimienta.' },
+      { nombre: 'Caldo De Pescado Con Verduras', categoria: 'Pescado Y Mariscos', tiempo: '35 Min', ingredientes: ['500g filete o posta de pescado', '2 jitomates', '2 zanahorias', '1 papa en cubos', 'Epazote o cilantro y limón'], preparacion: 'Hervir caldillo de jitomate con zanahoria y papa; añadir pescado los últimos 8 minutos.' },
+      { nombre: 'Tacos Gobernador De Camarón', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['400g camarón picado', '1 jitomate y 1/2 cebolla', '1 chile poblano en rajas', '150g queso manchego', 'Tortillas de harina o maíz'], preparacion: 'Guisar camarón con verdura, rellenar tortillas con queso y dorar en comal hasta fundir.' },
+      { nombre: 'Pescado A La Veracruzana', categoria: 'Pescado Y Mariscos', tiempo: '35 Min', ingredientes: ['4 filetes de pescado', '4 jitomates picados', '1/2 cebolla fileteada', 'Aceitunas y alcaparras', '2 chiles güeros', 'Orégano'], preparacion: 'Sofreír recaudo con aceitunas y chiles güeros, colocar filetes encima y tapar 10 minutos.' },
+      { nombre: 'Chilaquiles Verdes Con Huevo Estrellado', categoria: 'Huevo Y Desayuno', tiempo: '20 Min', ingredientes: ['1 bolsa totopos', '400g tomate verde', '4 huevos', 'Crema, queso y cebolla'], preparacion: 'Preparar salsa verde, bañar los totopos calientes y coronar con huevo estrellado.' },
+      { nombre: 'Huevos Rancheros', categoria: 'Huevo Y Desayuno', tiempo: '20 Min', ingredientes: ['4 huevos', '4 tortillas de maíz', '4 jitomates', '2 chiles serranos', 'Frijoles refritos'], preparacion: 'Pasar tortillas por aceite, colocar huevo estrellado encima y bañar con salsa ranchera.' },
+      { nombre: 'Huevos A La Mexicana Con Frijoles', categoria: 'Huevo Y Desayuno', tiempo: '15 Min', ingredientes: ['5 huevos', '2 jitomates picados', '1/2 cebolla picada', '1 chile serrano', 'Frijoles refritos'], preparacion: 'Sofreír jitomate, cebolla y chile; agregar huevos batidos y cuajar al gusto.' },
+      { nombre: 'Omelette De Espinacas Y Queso', categoria: 'Huevo Y Desayuno', tiempo: '15 Min', ingredientes: ['4 huevos', '1 taza espinacas frescas', '100g queso panela o manchego', '1 cda mantequilla'], preparacion: 'Batir huevos, verter en sartén con mantequilla, rellenar de espinaca y queso y doblar.' },
+      { nombre: 'Huevos Divorciados', categoria: 'Huevo Y Desayuno', tiempo: '25 Min', ingredientes: ['4 huevos', 'Salsa verde', 'Salsa roja', '4 tortillas y frijoles refritos'], preparacion: 'Servir dos huevos estrellados sobre tortillas separados por frijoles, uno con salsa verde y otro roja.' },
+      { nombre: 'Ejotes Con Huevo En Salsa Roja', categoria: 'Huevo Y Desayuno', tiempo: '25 Min', ingredientes: ['250g ejotes picados', '4 huevos', '3 jitomates', '1/4 cebolla y ajo'], preparacion: 'Cocer ejotes, revolver con huevo batido, freír y bañar en salsa de jitomate.' },
+      { nombre: 'Nopales Con Huevo A La Mexicana', categoria: 'Huevo Y Desayuno', tiempo: '20 Min', ingredientes: ['3 nopales picados cocidos', '4 huevos', '2 jitomates', '1/2 cebolla y cilantro'], preparacion: 'Saltear nopales con jitomate y cebolla, añadir huevos batidos y sazonar con sal.' },
+      { nombre: 'Machaca Con Huevo Estilo Norteño', categoria: 'Huevo Y Desayuno', tiempo: '20 Min', ingredientes: ['150g carne machaca', '4 huevos', '2 jitomates picados', '1/2 cebolla y chile verde', 'Tortillas de harina'], preparacion: 'Dorar ligeramente la machaca con verdura, incorporar huevos batidos y servir con tortillas.' },
+      { nombre: 'Torta De Huevo Con Jamón Y Frijoles', categoria: 'Huevo Y Desayuno', tiempo: '15 Min', ingredientes: ['2 teleras o bolillos', '3 huevos', '3 rebanadas jamón', 'Frijoles refritos y aguacate'], preparacion: 'Preparar torta de huevo con jamón, untar frijoles al pan y acompañar con aguacate.' },
+      { nombre: 'Huevos Ahogados En Salsa Verde', categoria: 'Huevo Y Desayuno', tiempo: '25 Min', ingredientes: ['5 huevos', '450g tomate verde', '2 chiles serranos', 'Cilantro y cebolla'], preparacion: 'Hervir salsa verde caldosa, romper los huevos directamente en la salsa y tapar 6 minutos.' },
+      { nombre: 'Espagueti Verde Con Poblano', categoria: 'Pastas Y Arroz', tiempo: '30 Min', ingredientes: ['250g espagueti', '2 chiles poblanos asados', '200ml media crema', '90g queso crema', 'Ajo y mantequilla'], preparacion: 'Licuar poblanos pelados con crema, queso crema y ajo; mezclar con pasta cocida.' },
+      { nombre: 'Espagueti Rojo Con Jamón Y Crema', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['250g espagueti', '4 jitomates', '150g jamón en cuadritos', '1/2 taza crema', 'Queso rallado'], preparacion: 'Cocer pasta, bañar en salsa de jitomate con crema y dorar con jamón en cuadritos.' },
+      { nombre: 'Coditos Con Crema, Jamón Y Elote', categoria: 'Pastas Y Arroz', tiempo: '20 Min', ingredientes: ['250g pasta de codito', '150g jamón picado', '1 lata granos de elote', '200ml crema', '2 cdas mayonesa'], preparacion: 'Cocer coditos, enfriar un poco y mezclar con crema, mayonesa, jamón y elote.' },
+      { nombre: 'Arroz Rojo Mexicano Con Verduras', categoria: 'Pastas Y Arroz', tiempo: '30 Min', ingredientes: ['1 taza arroz', '3 jitomates', '1/4 cebolla y 1 ajo', '1 taza zanahoria y chícharo', '2 tazas agua o caldo'], preparacion: 'Freír el arroz hasta dorar, agregar jitomate licuado y verduras; cocer tapado 18 minutos.' },
+      { nombre: 'Fideo Seco Con Crema Y Queso', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['200g fideo grueso', '4 jitomates', '1 chile chipotle', 'Crema, queso fresco y aguacate'], preparacion: 'Dorar el fideo, añadir salsa de jitomate con chipotle y cocinar hasta que absorba el líquido.' },
+      { nombre: 'Arroz Blanco Con Elote Y Mantequilla', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['1 taza arroz', '1 lata elote dorado', '1 cda mantequilla', '1/4 cebolla y ajo', '2 tazas agua'], preparacion: 'Sofreír arroz en mantequilla, añadir elote, cebolla, ajo y agua; cocer tapado.' },
+      { nombre: 'Pasta Alfredo Rápida Con Pollo', categoria: 'Pastas Y Arroz', tiempo: '30 Min', ingredientes: ['250g fettuccine o espagueti', '300g pechuga en tiras', '200ml crema para batir o media crema', '50g queso parmesano', 'Ajo y mantequilla'], preparacion: 'Dorar pollo, preparar salsa de mantequilla, ajo, crema y parmesano y mezclar con pasta.' },
+      { nombre: 'Sopa De Fideo Con Pollo Y Verduras', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['1 paquete fideo fino', '3 jitomates', '1 taza pollo deshebrado', '1 calabacita picada', '1.5 litros caldo'], preparacion: 'Dorar fideo, verter recaudo de jitomate y caldo; cocer con verduras y pollo.' },
+      { nombre: 'Arroz Frito Estilo Oriental Casero', categoria: 'Pastas Y Arroz', tiempo: '30 Min', ingredientes: ['2 tazas arroz cocido frío', '2 huevos revueltos', '1 zanahoria picada', '1 calabacita picada', '3 cdas salsa de soya'], preparacion: 'Saltear verduras y huevo, incorporar el arroz frío y sazonar con salsa de soya.' },
+      { nombre: 'Macarrones Con Queso Cremosos', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['250g macarrones o coditos', '150g queso cheddar o manchego', '1 taza leche', '1 cda mantequilla y 1 cda harina'], preparacion: 'Hacer salsa blanca ligera con mantequilla, harina y leche; fundir queso y mezclar pasta.' },
+      { nombre: 'Enfrijoladas Con Queso Y Crema', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['2 tazas frijoles negros licuados', '12 tortillas de maíz', 'Queso fresco rallado', 'Crema y cebolla morada', 'Aguacate'], preparacion: 'Calentar salsa espesa de frijol, sumergir tortillas dobladas y decorar con queso y crema.' },
+      { nombre: 'Quesadillas De Champiñones Con Epazote', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['250g champiñones rebanados', '150g queso Oaxaca', '10 tortillas de maíz', '1/4 cebolla y epazote'], preparacion: 'Saltear champiñones con cebolla y epazote, rellenar tortillas con queso y dorar en comal.' },
+      { nombre: 'Rajas Poblanas Con Crema Y Elote', categoria: 'Antojitos Y Vegetarianos', tiempo: '30 Min', ingredientes: ['4 chiles poblanos asados', '1 lata granos de elote', '200ml media crema', '1/2 cebolla fileteada', '100g queso panela'], preparacion: 'Sofreír cebolla, rajas y elote; agregar crema y cubos de queso panela por 5 minutos.' },
+      { nombre: 'Entomatadas Rellenas De Queso', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['5 jitomates', '12 tortillas de maíz', '250g queso panela o fresco', 'Crema y cebolla'], preparacion: 'Licuar jitomate cocido con ajo y cebolla, freír salsa y bañar tortillas rellenas de queso.' },
+      { nombre: 'Sincronizadas Completas Con Aguacate', categoria: 'Antojitos Y Vegetarianos', tiempo: '15 Min', ingredientes: ['8 tortillas de harina', '6 rebanadas jamón', '150g queso manchego', '1 aguacate y pico de gallo'], preparacion: 'Armar tortillas con jamón y queso, dorar en comal por ambos lados y servir con aguacate.' },
+      { nombre: 'Tostadas De Frijoles Con Queso Y Nopales', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['8 tostadas', '1.5 tazas frijoles refritos', '2 nopales cocidos picados', 'Lechuga, queso y crema'], preparacion: 'Untar frijoles en tostadas y coronar con ensalada de nopales, lechuga, queso y salsa.' },
+      { nombre: 'Calabacitas Rellenas De Queso En Caldillo', categoria: 'Antojitos Y Vegetarianos', tiempo: '35 Min', ingredientes: ['4 calabacitas grandes', '150g queso panela o Oaxaca', '4 jitomates', '1/4 cebolla y ajo'], preparacion: 'Ahuecar calabacitas cocidas, rellenar con queso y hervir 8 min en caldillo de jitomate.' },
+      { nombre: 'Sopa De Lentejas Con Plátano Y Tocino', categoria: 'Antojitos Y Vegetarianos', tiempo: '40 Min', ingredientes: ['1 taza lentejas', '3 jitomates', '1/2 cebolla y ajo', '1 plátano macho picado', 'Cilantro'], preparacion: 'Cocer lentejas con recaudo de jitomate; añadir plátano macho los últimos 10 minutos.' },
+      { nombre: 'Sopa Tarasca De Frijol', categoria: 'Antojitos Y Vegetarianos', tiempo: '30 Min', ingredientes: ['2 tazas frijoles bayos', '3 jitomates asados', '1 chile ancho', 'Totopos, crema, queso y aguacate'], preparacion: 'Licuar frijoles con jitomate y chile ancho, hervir y servir con tiras de tortilla y queso.' },
+      { nombre: 'Gorditas O Pellizcadas Con Salsa', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['2 tazas harina de maíz (Maseca)', 'Frijoles refritos', 'Queso fresco rallado', 'Salsa verde o roja'], preparacion: 'Formar gorditas con masa hidratada, cocer en comal, pellizcar bordes y cubrir con frijoles y queso.' },
+      { nombre: 'Tortitas De Papa Con Queso', categoria: 'Antojitos Y Vegetarianos', tiempo: '35 Min', ingredientes: ['4 papas cocidas', '150g queso panela o manchego', '1 huevo', '3 cdas pan molido', 'Ensalada de jitomate'], preparacion: 'Machacar papas con queso, huevo y pan; formar tortitas y dorar en sartén hasta crujir.' },
+      { nombre: 'Crema De Calabacita Con Elote', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['4 calabacitas', '1/2 taza elote', '1 taza leche o crema', '1/4 cebolla y ajo', 'Crutones o queso'], preparacion: 'Cocer calabacitas con cebolla, licuar con leche y sazonar; servir con granos de elote.' },
+      { nombre: 'Ensalada César Con Pollo Y Crutones', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['1 lechuga orejona', '250g pechuga asada', 'Aderezo César', 'Queso parmesano y crutones'], preparacion: 'Trocear lechuga fresca, mezclar con aderezo, agregar tiras de pollo, crutones y parmesano.' },
+      { nombre: 'Burritos De Frijol Con Queso Y Rajas', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['6 tortillas de harina grandes', '1.5 tazas frijoles refritos', '150g queso manchego', 'Rajas de chile poblano'], preparacion: 'Rellenar tortillas de harina con frijoles, queso y rajas; enrollar y dorar en comal.' },
+      { nombre: 'Sopa De Verduras Con Pollo Ligera', categoria: 'Antojitos Y Vegetarianos', tiempo: '30 Min', ingredientes: ['2 zanahorias', '2 calabacitas', '1 papa', '1 chayote', '2 jitomates y cilantro'], preparacion: 'Sofreír recaudo de jitomate, agregar agua y verduras picadas; hervir hasta que estén tiernas.' },
+      { nombre: 'Chayotes Rellenos De Jamón Y Queso', categoria: 'Antojitos Y Vegetarianos', tiempo: '35 Min', ingredientes: ['3 chayotes cocidos partidos', '100g jamón picado', '150g queso manchego', '2 cdas crema'], preparacion: 'Sacar pulpa de chayotes, mezclar con jamón y crema, rellenar y gratinar con queso.' },
+      { nombre: 'Tacos De Papa Con Rajas Y Crema', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['3 papas en cubos', '2 chiles poblanos en rajas', '1/2 cebolla', 'Crema y tortillas'], preparacion: 'Dorar papas con cebolla y rajas poblanas, añadir crema al final y servir en tacos.' },
+      { nombre: 'Club Sándwich Casero Completo', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['6 rebanadas pan de caja', 'Jamón y pechuga de pollo', 'Queso amarillo', 'Tocino, lechuga y jitomate', 'Mayonesa'], preparacion: 'Tostar el pan, armar en tres pisos con carnes, queso y verduras, y cortar en triángulos.' },
+      { nombre: 'Sopa Azteca (Sopa De Tortilla)', categoria: 'Antojitos Y Vegetarianos', tiempo: '35 Min', ingredientes: ['5 jitomates', '2 chiles pasilla', 'Tiras de tortilla fritas', 'Queso panela, crema y aguacate'], preparacion: 'Hervir caldillo de jitomate con pasilla, servir sobre totopos y decorar con aguacate y queso.' },
+      { nombre: 'Pimientos Rellenos De Arroz Y Queso', categoria: 'Antojitos Y Vegetarianos', tiempo: '40 Min', ingredientes: ['4 pimientos morrones', '1.5 tazas arroz cocido', '150g queso manchego', '1 taza puré de jitomate'], preparacion: 'Rellenar pimientos limpios con arroz y salsa, cubrir con queso y cocer tapados 20 minutos.' }
+    ];
+
+    function obtenerCatalogoCompletoRecetas() {
+      const personalizadas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
+      return [...personalizadas, ...CATALOGO_100_RECETAS];
+    }
+
+    function generarLinksVideoReceta(nombreReceta) {
+      const query = encodeURIComponent(`receta ${nombreReceta}`);
+      return {
+        youtube: `https://www.youtube.com/results?search_query=${query}`,
+        tiktok: `https://www.tiktok.com/search?q=${query}`
+      };
+    }
+
+    function obtenerMenuGuardadoLocal() {
+      try {
+        const raw = localStorage.getItem(MENU_SEMANAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+          return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function guardarMenuLocal(items, modo) {
+      try {
+        localStorage.setItem(MENU_SEMANAL_KEY, JSON.stringify({
+          semana: estadoApp.semanaActual || obtenerClaveSemana(new Date()),
+          modo: modo || modoVistaComidas,
+          items
+        }));
+      } catch (_) {}
+    }
+
+    function mezclarArrayAleatorio(arr) {
+      const copia = [...arr];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function generarMenuSemanalAleatorio(notificar = false) {
+      const catalogo = obtenerCatalogoCompletoRecetas();
+      const mezcladas = mezclarArrayAleatorio(catalogo);
+      const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+      if (modoVistaComidas === 'top10') {
+        menuSemanalActual = mezcladas.slice(0, 10).map((receta, idx) => ({
+          etiquetaDia: `Opción ${idx + 1}`,
+          receta
+        }));
+      } else {
+        menuSemanalActual = diasSemana.map((dia, idx) => ({
+          etiquetaDia: dia,
+          receta: mezcladas[idx % mezcladas.length]
+        }));
+      }
+
+      guardarMenuLocal(menuSemanalActual, modoVistaComidas);
+      renderComidas();
+      if (notificar) mostrarToast(modoVistaComidas === 'top10' ? '10 nuevas ideas generadas' : 'Nuevo menú semanal listo');
+    }
+
+    function cambiarRecetaDeUnDia(indice) {
+      if (!menuSemanalActual[indice]) return;
+      const catalogo = obtenerCatalogoCompletoRecetas();
+      const usadas = new Set(menuSemanalActual.map(m => m.receta.nombre));
+      const disponibles = catalogo.filter(r => !usadas.has(r.nombre));
+      const pool = disponibles.length ? disponibles : catalogo;
+      const elegida = pool[Math.floor(Math.random() * pool.length)];
+      menuSemanalActual[indice].receta = elegida;
+      guardarMenuLocal(menuSemanalActual, modoVistaComidas);
+      renderComidas();
+      mostrarToast(`Cambiado: ${elegida.nombre}`);
+    }
+
+    function setModoVistaComidas(modo) {
+      modoVistaComidas = modo === 'top10' ? 'top10' : 'semana';
+      document.getElementById('btnModoSemana').classList.toggle('perfil-activo', modoVistaComidas === 'semana');
+      document.getElementById('btnModoTop10').classList.toggle('perfil-activo', modoVistaComidas === 'top10');
+      generarMenuSemanalAleatorio(false);
+    }
+
+    function toggleFormularioNuevaReceta() {
+      const box = document.getElementById('formNuevaRecetaBox');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function renderComidas() {
+      const cont = document.getElementById('listaComidas');
+      if (!cont) return;
+
+      if (!menuSemanalActual.length) {
+        const guardado = obtenerMenuGuardadoLocal();
+        if (guardado && guardado.items && guardado.items.length) {
+          modoVistaComidas = guardado.modo || 'semana';
+          menuSemanalActual = guardado.items;
+        } else {
+          generarMenuSemanalAleatorio(false);
+          return;
+        }
+      }
+
+      cont.innerHTML = menuSemanalActual.map((entrada, idx) => {
+        const r = entrada.receta || {};
+        const links = generarLinksVideoReceta(r.nombre || 'comida casera');
+        const ingredientesHtml = (r.ingredientes || []).map(ing =>
+          `<span class="badge b-info" style="font-weight:500;">• ${ing}</span>`
+        ).join(' ');
+        const prepHtml = r.preparacion
+          ? `<div class="sub" style="margin-top:6px;">${r.preparacion}</div>`
+          : '';
+        const btnEliminarCustom = (r.personalizada && Number(r.fila) > 0)
+          ? `<button type="button" class="btn danger sm" title="Eliminar receta personalizada" onclick="eliminarRecetaPersonalizada(${r.fila})">✕</button>`
+          : '';
+
+        return `
+          <div class="card compacta">
+            <div class="row" style="margin-bottom:6px; align-items:center;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="badge b-ok">${entrada.etiquetaDia}</span>
+                <span class="badge b-warn">${r.categoria || 'Casera'} · ${r.tiempo || '30 Min'}</span>
+              </div>
+              <div class="item-acciones">
+                <button type="button" class="btn secondary sm" title="Cambiar platillo" onclick="cambiarRecetaDeUnDia(${idx})">↻ Cambiar</button>
+                ${btnEliminarCustom}
+              </div>
+            </div>
+
+            <strong class="card-title" style="margin-bottom:6px;">${r.nombre}</strong>
+
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
+              ${ingredientesHtml}
+            </div>
+
+            ${prepHtml}
+
+            <div class="row" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-subtle);">
+              <a href="${links.youtube}" target="_blank" rel="noopener noreferrer" class="btn secondary sm" style="flex:1; text-decoration:none;">
+                ▶ Ver En YouTube
+              </a>
+              <a href="${links.tiktok}" target="_blank" rel="noopener noreferrer" class="btn secondary sm" style="flex:1; text-decoration:none;">
+                ♪ Ver En TikTok
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function guardarRecetaPersonalizada() {
+      const nombre = capitalizarPalabras(document.getElementById('recetaNombre').value.trim());
+      const catRaw = capitalizarPalabras(document.getElementById('recetaCategoria').value.trim());
+      const ingRaw = document.getElementById('recetaIngredientes').value.trim();
+      const preparacion = document.getElementById('recetaPreparacion').value.trim();
+
+      if (!nombre) return mostrarToast('Escribe el nombre del platillo');
+      if (!ingRaw) return mostrarToast('Escribe al menos un ingrediente');
+
+      const ingredientes = ingRaw.split(',').map(s => s.trim()).filter(Boolean);
+      const nuevaReceta = {
+        fila: tempIdCounter--,
+        nombre,
+        categoria: catRaw || 'Casera',
+        tiempo: '30 Min',
+        ingredientes,
+        preparacion,
+        personalizada: true
+      };
+
+      estadoApp.recetas = estadoApp.recetas || [];
+      estadoApp.recetas.unshift(nuevaReceta);
+
+      document.getElementById('recetaNombre').value = '';
+      document.getElementById('recetaCategoria').value = '';
+      document.getElementById('recetaIngredientes').value = '';
+      document.getElementById('recetaPreparacion').value = '';
+      document.getElementById('formNuevaRecetaBox').classList.add('hidden');
+
+      if (menuSemanalActual.length > 0) {
+        menuSemanalActual[0].receta = nuevaReceta;
+        guardarMenuLocal(menuSemanalActual, modoVistaComidas);
+      }
+
+      guardarCacheLocal();
+      renderComidas();
+      mostrarToast('Receta agregada al catálogo');
+
+      sincronizarFondo({
+        action: 'guardarReceta',
+        receta: { nombre, categoria: nuevaReceta.categoria, tiempo: '30 Min', ingredientes, preparacion }
+      }, 'Guardada en cola offline');
+    }
+
+    function eliminarRecetaPersonalizada(fila) {
+      estadoApp.recetas = (estadoApp.recetas || []).filter(r => Number(r.fila) !== Number(fila));
+      guardarCacheLocal();
+      generarMenuSemanalAleatorio(false);
+      mostrarToast('Receta eliminada');
+      if (Number(fila) > 0) {
+        sincronizarFondo({ action: 'eliminarReceta', fila: Number(fila) }, 'Guardado en cola offline');
+      }
+    }
+
   </script>
 </body>
 </html>
