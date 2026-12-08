@@ -822,6 +822,12 @@
     .b-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
     .b-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .b-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge-sync {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
 
     .wifi-pass-box {
       margin-top: 6px;
@@ -2303,7 +2309,7 @@
             <button type="button" class="btn sm" onclick="generarMenuSemanalAleatorio(true)">🎲 Nueva Semana</button>
           </div>
           <div class="perfiles-bar" id="filtrosComidasModo">
-            <button id="btnModoSemana" type="button" class="btn secondary sm perfil-activo" onclick="setModoVistaComidas('semana')">Lunes A Domingo (7)</button>
+            <button id="btnModoSemana" type="button" class="btn secondary sm perfil-activo" onclick="setModoVistaComidas('semana')">Lunes A Domingo</button>
             <button id="btnModoTop10" type="button" class="btn secondary sm" onclick="setModoVistaComidas('top10')">10 Ideas Al Azar</button>
             <button id="btnToggleFormReceta" type="button" class="btn secondary sm" onclick="toggleFormularioNuevaReceta()">+ Mi Receta</button>
           </div>
@@ -2640,10 +2646,11 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbw_0Xd2_Nd1dMbULrNB8zt-zua6U8d1GHa_n0jG3W85Xd5Pr7POJyssBdhvP1W5Hndmhg/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbypS_hMUxnjH8ll2XlQMhtH-mP1eumWjKfy4s9U0lpkBmUhjfzzF1fp32E_FGKc5rg8UA/exec'
     };
 
     const CACHE_KEY = `pwa_hogar_cache_${CONFIG_APP.scopeId}`;
+    const PANTRY_CACHE_KEY = `pwa_hogar_despensa_${CONFIG_APP.scopeId}`;
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
     const OUTBOX_KEY = `pwa_hogar_outbox_v1_${CONFIG_APP.scopeId}`;
     const INSTALLED_KEY = `pwa_hogar_instalada_${CONFIG_APP.scopeId}`;
@@ -3309,6 +3316,7 @@
     };
 
     let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], wifi: [], recetas: [], papelera: [], semanaActual: '' };
+    let pendingItems = [];
     let filtroBuses = 'todos';
     let filtroPapelera = 'avisos';
     let reglaEditandoFila = null;
@@ -3348,7 +3356,8 @@
       const estado = (estadoRaw === 'comprado' || estadoRaw === 'completado' || estadoRaw === 'true' || estadoRaw === 'si')
         ? 'Comprado'
         : 'Pendiente';
-      return { ...it, fila, producto, cantidad, estado };
+      const sincronizando = Boolean(it && it.sincronizando);
+      return { ...it, fila, producto, cantidad, estado, sincronizando };
     }
 
     function normalizarListaDespensa(lista) {
@@ -3392,7 +3401,10 @@
       if (!data) return;
       if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
       if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
-      if (Array.isArray(data.despensa)) estadoApp.despensa = normalizarListaDespensa(data.despensa);
+      if (Array.isArray(data.despensa)) {
+        estadoApp.despensa = normalizarListaDespensa(data.despensa).map(it => ({ ...it, sincronizando: false }));
+        pendingItems = [];
+      }
       if (Array.isArray(data.pendientes)) estadoApp.pendientes = data.pendientes;
       if (Array.isArray(data.notas)) estadoApp.notas = data.notas;
       if (Array.isArray(data.wifi)) estadoApp.wifi = data.wifi;
@@ -3404,6 +3416,7 @@
       filtrarEliminadosEnEstado();
       guardarCacheLocal();
       renderTodo(false);
+      renderPantry();
       actualizarEstadoConexionUI();
     }
 
@@ -3424,11 +3437,33 @@
       }
     }
 
+    function guardarDespensaLocal(lista) {
+      try {
+        const normalizada = normalizarListaDespensa(lista);
+        localStorage.setItem(PANTRY_CACHE_KEY, JSON.stringify(normalizada));
+        return normalizada;
+      } catch (_) {
+        return normalizarListaDespensa(lista);
+      }
+    }
+
+    function leerDespensaLocal() {
+      try {
+        const raw = localStorage.getItem(PANTRY_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? normalizarListaDespensa(parsed) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     function guardarCacheLocal() {
       try {
+        const despensaNorm = guardarDespensaLocal(estadoApp.despensa);
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           ...estadoApp,
-          despensa: normalizarListaDespensa(estadoApp.despensa),
+          despensa: despensaNorm,
           pendientes: Array.isArray(estadoApp.pendientes) ? estadoApp.pendientes : [],
           notas: Array.isArray(estadoApp.notas) ? estadoApp.notas : [],
           wifi: Array.isArray(estadoApp.wifi) ? estadoApp.wifi : [],
@@ -3602,7 +3637,10 @@
             if (data && data.ok) {
               if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
               if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
-              if (Array.isArray(data.despensa)) estadoApp.despensa = normalizarListaDespensa(data.despensa);
+              if (Array.isArray(data.despensa)) {
+                estadoApp.despensa = normalizarListaDespensa(data.despensa).map(it => ({ ...it, sincronizando: false }));
+                pendingItems = [];
+              }
               if (Array.isArray(data.pendientes)) estadoApp.pendientes = data.pendientes;
               if (Array.isArray(data.notas)) estadoApp.notas = data.notas;
               if (Array.isArray(data.wifi)) estadoApp.wifi = data.wifi;
@@ -3622,6 +3660,7 @@
         procesandoCola = false;
         actualizarEstadoConexionUI();
         renderTodo(false);
+        renderPantry();
       }
     }
 
@@ -3637,7 +3676,8 @@
             onSuccess(data);
           } else if (data && data.ok) {
             if (Array.isArray(data.despensa) && payload.action && payload.action.includes('Despensa')) {
-              estadoApp.despensa = normalizarListaDespensa(data.despensa);
+              estadoApp.despensa = normalizarListaDespensa(data.despensa).map(it => ({ ...it, sincronizando: false }));
+              pendingItems = [];
             }
             if (Array.isArray(data.pendientes) && payload.action && payload.action.includes('Pendiente')) {
               estadoApp.pendientes = data.pendientes;
@@ -3659,6 +3699,7 @@
             }
             guardarCacheLocal();
             renderTodo(false);
+            renderPantry();
           }
           actualizarEstadoConexionUI();
         })
@@ -3778,7 +3819,7 @@
       document.body.style.overflowY = destino === 'bienvenida' ? 'hidden' : '';
       actualizarEncabezadoSegunVista(destino);
       actualizarVisibilidadOpcionInstalar();
-      if (destino === 'despensa') renderDespensa();
+      if (destino === 'despensa') renderPantry();
       if (destino === 'pendientes') renderPendientes();
       if (destino === 'notas') renderNotas();
       if (destino === 'avisos') renderMovimientos();
@@ -4055,13 +4096,17 @@
       }
 
       const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) {
+      const despensaCacheDirecta = leerDespensaLocal();
+      if (cached || despensaCacheDirecta) {
         try {
-          const parsed = JSON.parse(cached);
+          const parsed = cached ? JSON.parse(cached) : {};
+          const despensaInicial = despensaCacheDirecta && despensaCacheDirecta.length
+            ? despensaCacheDirecta
+            : normalizarListaDespensa(parsed.despensa);
           estadoApp = {
             ...estadoApp,
             ...parsed,
-            despensa: normalizarListaDespensa(parsed.despensa),
+            despensa: despensaInicial,
             pendientes: Array.isArray(parsed.pendientes) ? parsed.pendientes : [],
             notas: Array.isArray(parsed.notas) ? parsed.notas : [],
             wifi: Array.isArray(parsed.wifi) ? parsed.wifi : [],
@@ -4070,12 +4115,13 @@
           cargandoInicialActivo = false;
           filtrarEliminadosEnEstado();
           renderTodo(false);
+          renderPantry();
         } catch (_) {}
       } else {
         renderTodo(false);
       }
 
-      if (mostrarAnimacion) {
+      if (mostrarAnimacion && !silenciosa) {
         actualizandoEnCurso = true;
         iniciarAnimacionEstado('Cargando...');
       }
@@ -4083,8 +4129,9 @@
       if (!navigator.onLine) {
         cargandoInicialActivo = false;
         renderTodo(false);
+        renderPantry();
         actualizarEstadoConexionUI();
-        if (mostrarAnimacion) {
+        if (mostrarAnimacion && !silenciosa) {
           await new Promise(r => setTimeout(r, 350));
           finalizarAnimacionEstado('Sin conexión');
           actualizandoEnCurso = false;
@@ -4114,15 +4161,16 @@
 
         _ultimaSyncSilenciosaMs = Date.now();
         aplicarRespuestaUnificada(data);
-        if (mostrarAnimacion) {
+        if (mostrarAnimacion && !silenciosa) {
           await new Promise(r => setTimeout(r, 250));
           finalizarAnimacionEstado('Carga Completada');
         }
       } catch (err) {
         cargandoInicialActivo = false;
         renderTodo(false);
+        renderPantry();
         actualizarEstadoConexionUI();
-        if (mostrarAnimacion) {
+        if (mostrarAnimacion && !silenciosa) {
           await new Promise(r => setTimeout(r, 250));
           finalizarAnimacionEstado('Error al cargar');
         }
@@ -4318,6 +4366,12 @@
       }
     }
 
+    function renderPantry() {
+      renderDespensa();
+      actualizarContadoresNavegacion();
+      guardarDespensaLocal(estadoApp.despensa);
+    }
+
     function renderDespensa() {
       const items = normalizarListaDespensa(estadoApp.despensa).filter(it => !estaEliminado('despensa', it, 'producto'));
       const cont = document.getElementById('listaDespensa');
@@ -4347,6 +4401,7 @@
       cont.innerHTML = ordenados.map(({ it }) => {
         const comprado = it.estado === 'Comprado';
         const cantTexto = it.cantidad ? `<span class="badge b-info tabular">${it.cantidad}</span>` : '';
+        const syncBadge = it.sincronizando ? `<span class="badge badge-sync">Sincronizando...</span>` : '';
         return `
           <div id="item-desp-${it.fila}" class="card compacta ${comprado ? 'item-completado' : ''}">
             <div class="row no-wrap">
@@ -4354,6 +4409,7 @@
                 <input type="checkbox" ${comprado ? 'checked' : ''} onchange="toggleComprado(${it.fila}, this.checked, this)">
                 <span class="prod-texto">${it.producto}</span>
                 ${cantTexto}
+                ${syncBadge}
               </label>
               <button class="btn danger sm" aria-label="Eliminar producto" onclick="eliminarItemDespensa(${it.fila}, this)">✕</button>
             </div>
@@ -4373,20 +4429,27 @@
       if (!prod) return mostrarToast('Escribe un producto');
 
       const tempFila = tempIdCounter--;
+      const nuevoItem = { fila: tempFila, producto: prod, cantidad: cant, estado: 'Pendiente', sincronizando: true };
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
-      estadoApp.despensa.push({ fila: tempFila, producto: prod, cantidad: cant, estado: 'Pendiente' });
+      estadoApp.despensa.push(nuevoItem);
+      pendingItems.push(nuevoItem);
       prodInput.value = '';
       cantInput.value = '';
       guardarCacheLocal();
-      actualizarContadoresNavegacion();
-      renderDespensa();
-      mostrarToast('Producto agregado');
+      renderPantry();
+      mostrarToast('Producto agregado · Sincronizando...');
 
-      sincronizarFondo({
-        action: 'agregarItemDespensa',
-        semana: estadoApp.semanaActual,
-        item: { producto: prod, cantidad: cant }
-      });
+      sincronizarFondo(
+        {
+          action: 'agregarItemDespensa',
+          semana: estadoApp.semanaActual,
+          item: { producto: prod, cantidad: cant }
+        },
+        'Guardado localmente',
+        data => {
+          reconciliarDespensaConServidor(data, [tempFila]);
+        }
+      );
     }
 
     function toggleComprado(fila, comprado, checkboxEl) {
@@ -4396,8 +4459,7 @@
 
       item.estado = comprado ? 'Comprado' : 'Pendiente';
       guardarCacheLocal();
-      actualizarContadoresNavegacion();
-      renderDespensa();
+      renderPantry();
 
       if (Number(fila) > 0) {
         sincronizarFondo({ action: 'toggleItemDespensa', fila: Number(fila), comprado });
@@ -4431,9 +4493,9 @@
       }
 
       estadoApp.despensa = estadoApp.despensa.filter(i => !estaEliminado('despensa', i, 'producto'));
+      pendingItems = pendingItems.filter(p => Number(p.fila) !== Number(fila));
       guardarCacheLocal();
-      actualizarContadoresNavegacion();
-      renderDespensa();
+      renderPantry();
       renderPapelera();
       mostrarToast('Movido a papelera');
 
@@ -4461,9 +4523,9 @@
       });
 
       estadoApp.despensa = [];
+      pendingItems = [];
       guardarCacheLocal();
-      actualizarContadoresNavegacion();
-      renderDespensa();
+      renderPantry();
       renderPapelera();
       mostrarToast('Despensa movida a papelera');
 
@@ -4554,6 +4616,7 @@
         guardarCacheLocal();
         actualizarContadoresNavegacion();
         renderPendientes();
+        renderPantry();
         mostrarToast('Pendiente actualizado');
 
         if (filaEd > 0) {
@@ -4573,6 +4636,7 @@
       guardarCacheLocal();
       actualizarContadoresNavegacion();
       renderPendientes();
+      renderPantry();
       mostrarToast('Pendiente guardado');
 
       sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } });
@@ -4585,6 +4649,7 @@
       guardarCacheLocal();
       actualizarContadoresNavegacion();
       renderPendientes();
+      renderPantry();
 
       if (Number(fila) > 0) {
         sincronizarFondo({ action: 'togglePendiente', fila: Number(fila), completado });
@@ -4621,6 +4686,7 @@
       guardarCacheLocal();
       actualizarContadoresNavegacion();
       renderPendientes();
+      renderPantry();
       renderPapelera();
       mostrarToast('Movido a papelera');
 
@@ -4651,6 +4717,7 @@
       guardarCacheLocal();
       actualizarContadoresNavegacion();
       renderPendientes();
+      renderPantry();
       renderPapelera();
       mostrarToast('Pendientes movidos a papelera');
 
@@ -5023,120 +5090,98 @@
       { id: 'r2', nombre: 'Enchiladas Suizas Gratinadas', categoria: 'Horno / Sartén · 30 Min', ingredientes: ['12 tortillas de maíz', '400g pechuga deshebrada', '500g tomatillo', '150ml crema ácida', '200g queso manchego o chihuahua', '1 chile jalapeño'], preparacion: 'Rellenar tortillas con pollo, bañar en salsa cremosa verde, cubrir con queso y gratinar.' },
       { id: 'r3', nombre: 'Tinga De Pollo En Tostadas', categoria: 'Rápido · 25 Min', ingredientes: ['500g pechuga de pollo', '3 jitomates', '2 chiles chipotles', '2 cebollas en juliana', 'tostadas de maíz', 'crema y queso fresco'], preparacion: 'Acitronar cebolla, agregar pollo deshebrado y salsa de jitomate con chipotle hasta espesar.' },
       { id: 'r4', nombre: 'Albóndigas En Caldillo De Jitomate', categoria: 'Caldoso · 40 Min', ingredientes: ['500g carne molida mixta', '1 huevo', '3 cucharadas de arroz crudo', '2 zanahorias', '2 calabacitas', '4 jitomates', 'hierbabuena'], preparacion: 'Formar albóndigas con carne, huevo, arroz y hierbabuena, y cocerlas en el caldillo con verduras.' },
-      { id: 'r5', nombre: 'Fajitas De Res Con Pimientos', categoria: 'Sartén · 20 Min', ingredientes: ['500g bistec de res en tiras', '1 pimiento morrón rojo', '1 pimiento morrón amarillo', '1 cebolla', 'aceite', 'sal y pimienta'], preparacion: 'Saltear la res a fuego alto y añadir tiras de pimiento y cebolla hasta dorar ligeramente.' },
-      { id: 'r6', nombre: 'Chiles Rellenos De Queso En Caldillo', categoria: 'Tradicional · 45 Min', ingredientes: ['6 chiles poblanos', '300g queso panela o fresco', '3 huevos', '4 jitomates', '1 diente de ajo', 'harina'], preparacion: 'Asar, pelar y rellenar los chiles, capear en huevo batido y servir con caldillo de jitomate.' },
-      { id: 'r7', nombre: 'Espagueti Rojo Con Carne Molida', categoria: 'Pasta · 25 Min', ingredientes: ['250g espagueti', '350g carne molida de res', '3 jitomates', '1/4 cebolla', '1 diente de ajo', 'queso rallado'], preparacion: 'Cocer la pasta, freír la carne con ajo y cebolla, integrar salsa de jitomate y mezclar.' },
-      { id: 'r8', nombre: 'Caldo De Pollo Con Verduras', categoria: 'Reconfortante · 45 Min', ingredientes: ['1 kg piezas de pollo', '2 papas', '2 zanahorias', '2 chayotes', '1 calabacita', 'cilantro', 'limones y chile'], preparacion: 'Cocer el pollo con ajo y cebolla, agregar verduras picadas y servir con cilantro y limón.' },
-      { id: 'r9', nombre: 'Tacos Dorados De Papa Y Queso', categoria: 'Crujiente · 25 Min', ingredientes: ['4 papas cocidas y machacadas', '150g queso fresco', '16 tortillas de maíz', 'lechuga picada', 'crema', 'salsa verde o roja'], preparacion: 'Rellenar tortillas con papa y queso, enrollar, freír hasta dorar y acompañar con lechuga y salsa.' },
-      { id: 'r10', nombre: 'Pechugas Empanizadas Con Ensalada', categoria: 'Clásico · 25 Min', ingredientes: ['4 milanesas de pollo', '1 huevo', 'pan molido', 'lechuga', 'jitomate', 'pepino', 'limón'], preparacion: 'Pasar las milanesas por huevo y pan molido, freír y acompañar con ensalada fresca.' },
-      { id: 'r11', nombre: 'Picadillo A La Mexicana', categoria: 'Casero · 30 Min', ingredientes: ['500g carne molida de res', '2 papas en cubos', '1 zanahoria en cubos', '3 jitomates', '1/2 cebolla', '1 chile serrano'], preparacion: 'Freír la carne con cebolla y ajo, sumar verduras y jitomate picado y cocinar hasta suavizar.' },
-      { id: 'r12', nombre: 'Quesadillas Sincronizadas De Jamón', categoria: 'Exprés · 15 Min', ingredientes: ['8 tortillas de harina', '200g queso Oaxaca o manchego', '150g jamón de pavo', 'jitomate en rodajas', 'aguacate'], preparacion: 'Armar con queso, jamón y jitomate entre dos tortillas y dorar en comal hasta fundir el queso.' },
-      { id: 'r13', nombre: 'Arroz A La Tumbada Con Camarón', categoria: 'Costeño · 35 Min', ingredientes: ['1 taza de arroz', '350g camarón pelado', '3 jitomates', '1/2 cebolla', '1 diente de ajo', 'cilantro'], preparacion: 'Sofreír arroz y camarones, verter caldillo de jitomate y caldo y cocer a fuego suave.' },
-      { id: 'r14', nombre: 'Lentejas Guisadas Con Plátano Macho', categoria: 'Nutritivo · 35 Min', ingredientes: ['1.5 tazas de lentejas', '1 plátano macho maduro en cubos', '2 jitomates', '1/2 cebolla', '1 diente de ajo', 'cilantro'], preparacion: 'Cocer las lentejas y guisarlas con sofrito de jitomate, cebolla, ajo y cubos de plátano macho.' },
-      { id: 'r15', nombre: 'Gorditas De Chicharrón Prensado', categoria: 'Antojo · 30 Min', ingredientes: ['500g masa de maíz', '250g chicharrón prensado', '1/2 cebolla', 'cilantro', 'salsa al gusto'], preparacion: 'Rellenar discos de masa con chicharrón sazonado y cocer en comal hasta inflar y dorar.' },
-      { id: 'r16', nombre: 'Filete De Pescado Al Ajillo', categoria: 'Ligero · 20 Min', ingredientes: ['4 filetes de pescado blanco', '4 dientes de ajo picados', '2 cucharadas de mantequilla o aceite', 'perejil o cilantro', 'arroz blanco'], preparacion: 'Dorar el ajo suavemente sin quemar, sellar los filetes y terminar con cilantro y limón.' },
-      { id: 'r17', nombre: 'Calabacitas Rellenas De Queso', categoria: 'Vegetariano · 30 Min', ingredientes: ['4 calabacitas medianas', '250g queso panela o fresco', '1/2 elote desgranado', '3 jitomates', '1/4 cebolla'], preparacion: 'Ahuecar y cocer ligeramente las calabacitas, rellenar con queso y elote y cubrir con caldillo.' },
-      { id: 'r18', nombre: 'Sopa De Fideo Seco Con Crema', categoria: 'Clásico · 20 Min', ingredientes: ['200g fideo mediano', '3 jitomates', '1/4 cebolla', '1 diente de ajo', 'crema', 'queso fresco'], preparacion: 'Dorar el fideo, agregar salsa de jitomate sazonada y dejar que consuma el líquido.' }
+      { id: 'r5', nombre: 'Fajitas De Res Con Pimientos', categoria: 'Sartén · 25 Min', ingredientes: ['500g bistec de res', '2 pimientos morrones', '1 cebolla morada', '2 dientes de ajo', 'aceite de oliva', 'tortillas de harina'], preparacion: 'Saltear tiras de res a fuego alto y añadir pimientos y cebolla en tiras hasta tiernos.' },
+      { id: 'r6', nombre: 'Chiles Rellenos De Queso En Caldillo', categoria: 'Tradicional · 45 Min', ingredientes: ['6 chiles poblanos', '350g queso panela o fresco', '3 huevos', '4 jitomates', '1/2 cebolla', '1 diente de ajo'], preparacion: 'Tatemar, pelar y rellenar los chiles; capear con huevo batido y servir en caldillo de jitomate.' },
+      { id: 'r7', nombre: 'Calabacitas A La Mexicana Con Elote', categoria: 'Ligero · 20 Min', ingredientes: ['4 calabacitas en cubos', '1 taza de granos de elote', '2 jitomates', '1/2 cebolla', '1 chile serrano', 'queso panela'], preparacion: 'Sofreír cebolla, jitomate y chile, incorporar calabacitas y elote hasta cocer.' },
+      { id: 'r8', nombre: 'Milanesas De Pollo Con Ensalada Fresca', categoria: 'Práctico · 25 Min', ingredientes: ['500g milanesa de pollo', '1 taza de pan molido', '1 huevo', 'lechuga', '2 jitomates', '1 pepino', 'limón'], preparacion: 'Empanizar y freír las milanesas; acompañar con ensalada fresca de lechuga, jitomate y pepino.' },
+      { id: 'r9', nombre: 'Picadillo De Res Con Papa Y Zanahoria', categoria: 'Casero · 30 Min', ingredientes: ['500g carne molida de res', '2 papas en cubos', '2 zanahorias en cubos', '3 jitomates', '1/2 cebolla', '1 diente de ajo'], preparacion: 'Guisa la carne con ajo y cebolla, agrega verdura en cubos y jitomate molido hasta cocer.' },
+      { id: 'r10', nombre: 'Quesadillas De Champiñones Y Queso', categoria: 'Express · 15 Min', ingredientes: ['300g champiñones rebanados', '250g queso Oaxaca o asadero', '8 tortillas de maíz', '1/2 cebolla', 'epazote'], preparacion: 'Saltear champiñones con cebolla y epazote; rellenar tortillas con queso y dorar en comal.' },
+      { id: 'r11', nombre: 'Pescado Empapelado Con Verduras', categoria: 'Saludable · 25 Min', ingredientes: ['4 filetes de pescado blanco', '1 calabacita', '1 zanahoria', '1/2 cebolla', 'mantequilla', 'limón y orégano'], preparacion: 'Colocar filete, verduras en rodajas, mantequilla y limón en aluminio y hornear o cocer en sartén tapada.' },
+      { id: 'r12', nombre: 'Sopa De Fideo Seco Con Crema', categoria: 'Reconfortante · 20 Min', ingredientes: ['250g sopa de fideo', '3 jitomates', '1/2 cebolla', '1 diente de ajo', 'crema', 'queso fresco'], preparacion: 'Dorar ligeramente el fideo, bañar con recaudo de jitomate y cocer hasta absorber el caldo.' },
+      { id: 'r13', nombre: 'Tacos Dorados De Papa Y Queso', categoria: 'Botana / Cena · 25 Min', ingredientes: ['4 papas cocidas y machacadas', '150g queso fresco', '12 tortillas de maíz', 'lechuga picada', 'crema y salsa'], preparacion: 'Rellenar tortillas con puré de papa y queso, enrollar, freír y servir con lechuga y crema.' },
+      { id: 'r14', nombre: 'Pollo En Chipotle Cremoso', categoria: 'Pollo · 30 Min', ingredientes: ['500g pechuga en trozos', '2 chiles chipotles', '150ml crema', '1 queso crema chico', '1/2 cebolla', '2 ajos'], preparacion: 'Licuar chipotle, crema y queso crema; verter sobre el pollo dorado y sazonar.' },
+      { id: 'r15', nombre: 'Lentejas Guisadas Con Plátano Y Tocino', categoria: 'Nutritivo · 35 Min', ingredientes: ['2 tazas de lentejas', '150g tocino en trozos', '1 plátano macho', '2 jitomates', '1/2 cebolla', 'cilantro'], preparacion: 'Cocer lentejas y guisar con tocino, jitomate, cebolla y trozos de plátano macho.' },
+      { id: 'r16', nombre: 'Pasta Roja Con Carne Molida', categoria: 'Rápido · 25 Min', ingredientes: ['250g pasta corta', '350g carne molida de res', '4 jitomates', '1/2 cebolla', '2 ajos', 'queso rallado'], preparacion: 'Cocer la pasta al dente, mezclar con salsa de jitomate y carne molida sazonada y espolvorear queso.' },
+      { id: 'r17', nombre: 'Chilaquiles Verdes Con Huevo Estrellado', categoria: 'Desayuno / Comida · 20 Min', ingredientes: ['totopos de maíz', '500g tomatillo verde', '1 chile jalapeño', '1/2 cebolla', 'cilantro', '4 huevos', 'crema y queso'], preparacion: 'Preparar salsa verde, bañar totopos al momento y coronar con huevo, crema, cebolla y queso.' },
+      { id: 'r18', nombre: 'Gorditas De Chicharrón Prensado', categoria: 'Tradicional · 35 Min', ingredientes: ['500g masa de maíz', '300g chicharrón prensado', '1 chile guajillo o ancho', '1/2 cebolla', 'cilantro'], preparacion: 'Guisar chicharrón con salsa suave, rellenar gorditas de masa y cocer en comal.' },
+      { id: 'r19', nombre: 'Pollo A La Mostaza Y Miel', categoria: 'Horno / Sartén · 30 Min', ingredientes: ['6 piezas de pollo', '2 cucharadas de mostaza', '1 cucharada de miel', '2 dientes de ajo', 'mantequilla'], preparacion: 'Sellar el pollo y glasear con mezcla de mostaza, miel, ajo y mantequilla hasta dorar.' },
+      { id: 'r20', nombre: 'Tostadas De Atún Fresco Con Aguacate', categoria: 'Sin Estufa · 15 Min', ingredientes: ['3 latas de atún drenadas', '2 jitomates', '1/2 cebolla morada', '2 aguacates', 'limón', 'tostadas'], preparacion: 'Mezclar atún con jitomate, cebolla y limón; servir sobre tostadas con rebanadas de aguacate.' }
     ];
 
-    const DIAS_SEMANA_COMIDAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-    const RECETAS_PERSONALIZADAS_KEY = `pwa_hogar_recetas_custom_${CONFIG_APP.scopeId}`;
-    const MENU_SEMANAL_KEY = `pwa_hogar_menu_semanal_${CONFIG_APP.scopeId}`;
-
+    const DIAS_SEMANA_MENU = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const MENU_SEMANA_KEY = `pwa_hogar_menu_semana_${CONFIG_APP.scopeId}`;
+    const RECETAS_CUSTOM_KEY = `pwa_hogar_recetas_custom_${CONFIG_APP.scopeId}`;
     let modoVistaComidas = 'semana';
-    let menuSemanalIds = [];
-    let top10Ids = [];
 
     function obtenerRecetasPersonalizadas() {
+      const desdeServidor = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
+      let locales = [];
       try {
-        const raw = localStorage.getItem(RECETAS_PERSONALIZADAS_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function guardarRecetasPersonalizadas(lista) {
-      try {
-        localStorage.setItem(RECETAS_PERSONALIZADAS_KEY, JSON.stringify(lista));
+        const raw = localStorage.getItem(RECETAS_CUSTOM_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) locales = parsed;
       } catch (_) {}
-    }
 
-    function obtenerCatalogoComidas() {
-      const custom = obtenerRecetasPersonalizadas();
-      const backend = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
+      const combinadas = [...desdeServidor, ...locales];
       const mapa = new Map();
-      [...RECETAS_BASE_HOGAR, ...backend, ...custom].forEach((r, i) => {
+      combinadas.forEach((r, idx) => {
         if (!r || !r.nombre) return;
-        const id = String(r.id || `rec_${i}_${r.nombre.toLowerCase().replace(/\W+/g, '_')}`);
-        const ingredientes = Array.isArray(r.ingredientes)
+        const id = String(r.id || `custom_${idx}_${claveNormalizada(r.nombre)}`);
+        const ings = Array.isArray(r.ingredientes)
           ? r.ingredientes.map(x => String(x || '').trim()).filter(Boolean)
           : String(r.ingredientes || '').split(',').map(x => x.trim()).filter(Boolean);
         mapa.set(id, {
           id,
           nombre: capitalizarPalabras(String(r.nombre).trim()),
-          categoria: String(r.categoria || 'Casero · 30 Min').trim(),
-          ingredientes: ingredientes.length ? ingredientes : ['Ingredientes al gusto'],
-          preparacion: String(r.preparacion || '').trim()
+          categoria: String(r.categoria || 'Receta Casera · 25 Min').trim(),
+          ingredientes: ings.length ? ings : ['Ingredientes al gusto'],
+          preparacion: String(r.preparacion || 'Preparar al gusto en casa.').trim(),
+          personalizada: true
         });
       });
       return Array.from(mapa.values());
     }
 
-    function seleccionarIdsAleatorios(catalogo, cantidad) {
-      const copia = [...catalogo];
+    function obtenerCatalogoComidas() {
+      return [...obtenerRecetasPersonalizadas(), ...RECETAS_BASE_HOGAR];
+    }
+
+    function seleccionarAleatorios(lista, cantidad) {
+      const copia = [...lista];
       for (let i = copia.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [copia[i], copia[j]] = [copia[j], copia[i]];
       }
-      return copia.slice(0, Math.min(cantidad, copia.length)).map(r => r.id);
+      return copia.slice(0, Math.min(cantidad, copia.length));
     }
 
-    function asegurarMenusListos(forzarNuevo = false) {
+    function obtenerSeleccionMenuSemanal() {
       const catalogo = obtenerCatalogoComidas();
-      if (!catalogo.length) {
-        menuSemanalIds = [];
-        top10Ids = [];
-        return;
-      }
-      const idsValidos = new Set(catalogo.map(r => r.id));
-
-      if (!forzarNuevo) {
-        try {
-          const guardado = JSON.parse(localStorage.getItem(MENU_SEMANAL_KEY) || 'null');
-          if (guardado && Array.isArray(guardado.semana) && guardado.semana.length) {
-            menuSemanalIds = guardado.semana.filter(id => idsValidos.has(id));
-          }
-          if (guardado && Array.isArray(guardado.top10) && guardado.top10.length) {
-            top10Ids = guardado.top10.filter(id => idsValidos.has(id));
-          }
-        } catch (_) {}
-      }
-
-      if (menuSemanalIds.length < 7) {
-        const extra = seleccionarIdsAleatorios(catalogo.filter(r => !menuSemanalIds.includes(r.id)), 7 - menuSemanalIds.length);
-        menuSemanalIds = [...menuSemanalIds, ...extra];
-      }
-      if (top10Ids.length < 10) {
-        const extra10 = seleccionarIdsAleatorios(catalogo.filter(r => !top10Ids.includes(r.id)), 10 - top10Ids.length);
-        top10Ids = [...top10Ids, ...extra10];
-      }
-
       try {
-        localStorage.setItem(MENU_SEMANAL_KEY, JSON.stringify({ semana: menuSemanalIds, top10: top10Ids }));
+        const raw = localStorage.getItem(MENU_SEMANA_KEY);
+        if (raw) {
+          const ids = JSON.parse(raw);
+          if (Array.isArray(ids) && ids.length >= 7) {
+            const resueltas = ids.slice(0, 7).map(id => catalogo.find(r => r.id === id)).filter(Boolean);
+            if (resueltas.length === 7) return resueltas;
+          }
+        }
       } catch (_) {}
+      const elegidas = seleccionarAleatorios(catalogo, 7);
+      try {
+        localStorage.setItem(MENU_SEMANA_KEY, JSON.stringify(elegidas.map(r => r.id)));
+      } catch (_) {}
+      return elegidas;
     }
 
-    function generarMenuSemanalAleatorio(mostrarAviso = false) {
+    function generarMenuSemanalAleatorio(notificar = true) {
       const catalogo = obtenerCatalogoComidas();
-      menuSemanalIds = seleccionarIdsAleatorios(catalogo, 7);
-      top10Ids = seleccionarIdsAleatorios(catalogo, 10);
+      const elegidas = seleccionarAleatorios(catalogo, 7);
       try {
-        localStorage.setItem(MENU_SEMANAL_KEY, JSON.stringify({ semana: menuSemanalIds, top10: top10Ids }));
+        localStorage.setItem(MENU_SEMANA_KEY, JSON.stringify(elegidas.map(r => r.id)));
       } catch (_) {}
       renderComidas();
-      if (mostrarAviso) mostrarToast('Nuevas sugerencias generadas');
+      if (notificar) mostrarToast('Nuevo menú semanal generado');
     }
 
     function setModoVistaComidas(modo) {
@@ -5149,52 +5194,107 @@
     function toggleFormularioNuevaReceta() {
       const box = document.getElementById('formNuevaRecetaBox');
       if (!box) return;
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) {
+      const abriendo = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !abriendo);
+      if (abriendo) {
         document.getElementById('recetaNombre').focus();
       }
     }
 
     function guardarRecetaPersonalizada() {
-      const nombreInput = document.getElementById('recetaNombre');
-      const catInput = document.getElementById('recetaCategoria');
-      const ingInput = document.getElementById('recetaIngredientes');
-      const prepInput = document.getElementById('recetaPreparacion');
+      const nombreEl = document.getElementById('recetaNombre');
+      const catEl = document.getElementById('recetaCategoria');
+      const ingEl = document.getElementById('recetaIngredientes');
+      const prepEl = document.getElementById('recetaPreparacion');
 
-      const nombre = capitalizarPalabras(nombreInput.value.trim());
-      const categoria = capitalizarPalabras(catInput.value.trim()) || 'Casero · 30 Min';
-      const ingredientes = ingInput.value.split(',').map(s => capitalizarPalabras(s.trim())).filter(Boolean);
-      const preparacion = prepInput.value.trim();
+      const nombre = capitalizarPalabras(nombreEl.value.trim());
+      const categoria = capitalizarPalabras(catEl.value.trim()) || 'Receta Casera · 25 Min';
+      const ingredientes = ingEl.value
+        .split(',')
+        .map(x => capitalizarPalabras(x.trim()))
+        .filter(Boolean);
+      const preparacion = prepEl.value.trim() || 'Preparar al gusto en casa.';
 
       if (!nombre) return mostrarToast('Escribe el nombre del platillo');
       if (!ingredientes.length) return mostrarToast('Agrega al menos un ingrediente');
 
-      const nueva = {
+      const nuevaReceta = {
         id: 'custom_' + Date.now(),
         nombre,
         categoria,
         ingredientes,
-        preparacion
+        preparacion,
+        personalizada: true
       };
 
-      const actuales = obtenerRecetasPersonalizadas();
-      actuales.unshift(nueva);
-      guardarRecetasPersonalizadas(actuales);
-
-      menuSemanalIds = [nueva.id, ...menuSemanalIds.slice(0, 6)];
-      top10Ids = [nueva.id, ...top10Ids.slice(0, 9)];
+      let actuales = [];
       try {
-        localStorage.setItem(MENU_SEMANAL_KEY, JSON.stringify({ semana: menuSemanalIds, top10: top10Ids }));
+        const raw = localStorage.getItem(RECETAS_CUSTOM_KEY);
+        actuales = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(actuales)) actuales = [];
+      } catch (_) { actuales = []; }
+
+      actuales.unshift(nuevaReceta);
+      try {
+        localStorage.setItem(RECETAS_CUSTOM_KEY, JSON.stringify(actuales));
       } catch (_) {}
 
-      nombreInput.value = '';
-      catInput.value = '';
-      ingInput.value = '';
-      prepInput.value = '';
+      estadoApp.recetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
+      estadoApp.recetas.unshift(nuevaReceta);
+      guardarCacheLocal();
+
+      nombreEl.value = '';
+      catEl.value = '';
+      ingEl.value = '';
+      prepEl.value = '';
       document.getElementById('formNuevaRecetaBox').classList.add('hidden');
 
       renderComidas();
-      mostrarToast('Receta agregada al menú');
+      mostrarToast('Receta guardada en tu recetario');
+
+      sincronizarFondo({
+        action: 'guardarReceta',
+        receta: nuevaReceta
+      });
+    }
+
+    function reconciliarDespensaConServidor(data, loteTempFilas = []) {
+      const tempSet = new Set(loteTempFilas.map(Number));
+      pendingItems = pendingItems.filter(p => !tempSet.has(Number(p.fila)));
+
+      if (data && Array.isArray(data.despensa)) {
+        estadoApp.despensa = normalizarListaDespensa(data.despensa).map(it => ({
+          ...it,
+          sincronizando: false
+        }));
+      } else {
+        const insertados = Array.isArray(data && data.items)
+          ? data.items
+          : (Array.isArray(data && data.insertados) ? data.insertados : []);
+        const mapaPorNombre = new Map();
+        insertados.forEach((srv, idx) => {
+          const nombreSrv = claveNormalizada(srv && (srv.producto ?? srv.nombre ?? srv.item ?? ''));
+          if (nombreSrv) {
+            mapaPorNombre.set(nombreSrv, {
+              fila: Number(srv.fila ?? srv.row ?? srv.id) || (idx + 1),
+              producto: capitalizarPalabras(String(srv.producto ?? srv.nombre ?? srv.item).trim()),
+              cantidad: String(srv.cantidad ?? '').trim(),
+              estado: 'Pendiente',
+              sincronizando: false
+            });
+          }
+        });
+
+        estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa).map(it => {
+          if (!tempSet.has(Number(it.fila))) return it;
+          const matchSrv = mapaPorNombre.get(claveNormalizada(it.producto));
+          if (matchSrv) return { ...it, ...matchSrv, sincronizando: false };
+          return { ...it, sincronizando: false };
+        });
+      }
+
+      guardarCacheLocal();
+      renderPantry();
     }
 
     function agregarIngredientesComidaADespensa(recetaId) {
@@ -5208,7 +5308,8 @@
           .map(i => claveNormalizada(i.producto))
       );
 
-      let agregados = 0;
+      const nuevosLote = [];
+      const loteTempFilas = [];
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
 
       receta.ingredientes.forEach(ing => {
@@ -5217,83 +5318,81 @@
         const clave = claveNormalizada(limp);
         if (existentes.has(clave)) return;
         existentes.add(clave);
-        estadoApp.despensa.push({
-          fila: tempIdCounter--,
+
+        const tempFila = tempIdCounter--;
+        loteTempFilas.push(tempFila);
+        const itemOptimista = {
+          fila: tempFila,
           producto: limp,
           cantidad: '',
-          estado: 'Pendiente'
-        });
-        agregados++;
-        sincronizarFondo({
-          action: 'agregarItemDespensa',
-          semana: estadoApp.semanaActual,
-          item: { producto: limp, cantidad: '' }
-        });
+          estado: 'Pendiente',
+          sincronizando: true
+        };
+        estadoApp.despensa.push(itemOptimista);
+        pendingItems.push(itemOptimista);
+        nuevosLote.push({ producto: limp, cantidad: '', estado: 'Pendiente' });
       });
 
-      guardarCacheLocal();
-      actualizarContadoresNavegacion();
-      renderDespensa();
-
-      if (agregados > 0) {
-        mostrarToast(`${agregados} ${agregados === 1 ? 'ingrediente agregado' : 'ingredientes agregados'} a Despensa`);
-      } else {
+      if (!nuevosLote.length) {
         mostrarToast('Esos ingredientes ya están en Despensa');
+        return;
       }
+
+      guardarCacheLocal();
+      renderPantry();
+      mostrarToast(`${nuevosLote.length} ${nuevosLote.length === 1 ? 'ingrediente agregado' : 'ingredientes agregados'} · Sincronizando...`);
+
+      sincronizarFondo(
+        {
+          action: 'agregarItemsDespensaLote',
+          semana: estadoApp.semanaActual,
+          items: nuevosLote
+        },
+        'Guardado localmente',
+        data => {
+          reconciliarDespensaConServidor(data, loteTempFilas);
+          mostrarToast('Despensa sincronizada');
+        }
+      );
     }
 
     function renderComidas() {
       const cont = document.getElementById('listaComidas');
       if (!cont) return;
-      asegurarMenusListos(false);
 
       const catalogo = obtenerCatalogoComidas();
-      const porId = new Map(catalogo.map(r => [r.id, r]));
-      const idsActivos = modoVistaComidas === 'top10' ? top10Ids : menuSemanalIds;
-      const platillos = idsActivos.map(id => porId.get(id)).filter(Boolean);
+      const lista = modoVistaComidas === 'top10'
+        ? seleccionarAleatorios(catalogo, 10).map((receta, idx) => ({ diaLabel: `Idea ${idx + 1}`, receta }))
+        : obtenerSeleccionMenuSemanal().map((receta, idx) => ({ diaLabel: DIAS_SEMANA_MENU[idx], receta }));
 
-      if (!platillos.length) {
-        cont.innerHTML = crearEstadoVacio(
-          'Sin Sugerencias Disponibles',
-          'Toca "Nueva Semana" para generar ideas de comidas.',
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path></svg>'
-        );
-        return;
-      }
-
-      cont.innerHTML = platillos.map((receta, idx) => {
-        const etiquetaDia = modoVistaComidas === 'semana'
-          ? (DIAS_SEMANA_COMIDAS[idx] || `Día ${idx + 1}`)
-          : `Idea #${idx + 1}`;
-        const consultaYoutube = encodeURIComponent(`receta facil ${receta.nombre}`);
-        const urlYoutube = `https://www.youtube.com/results?search_query=${consultaYoutube}`;
-        const prepHtml = receta.preparacion
-          ? `<div class="sub" style="margin-top:6px; color:var(--text-secondary);"><b>Preparación:</b> ${receta.preparacion}</div>`
-          : '';
+      cont.innerHTML = lista.map(({ diaLabel, receta }) => {
+        const consultaVideo = encodeURIComponent(`receta facil ${receta.nombre}`);
+        const urlYoutube = `https://www.youtube.com/results?search_query=${consultaVideo}`;
+        const urlTiktok = `https://www.tiktok.com/search?q=${consultaVideo}`;
+        const ingsHtml = receta.ingredientes.map(i => `<span class="badge b-info">${i}</span>`).join(' ');
+        const tagPersonalizada = receta.personalizada ? `<span class="badge b-ok">Mi Receta</span>` : '';
 
         return `
           <div class="card compacta">
-            <div class="row" style="align-items:flex-start; margin-bottom:6px;">
-              <div style="flex:1; min-width:0;">
-                <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:2px;">
-                  <span class="badge b-info">${etiquetaDia}</span>
-                  <span class="badge b-ok">${receta.categoria}</span>
-                </div>
-                <strong class="prod-texto" style="display:block; margin-top:4px;">${receta.nombre}</strong>
-              </div>
+            <div class="row" style="margin-bottom:4px; justify-content:flex-start;">
+              <span class="badge b-warn">${diaLabel}</span>
+              ${tagPersonalizada}
+              <span class="sub">${receta.categoria}</span>
             </div>
-
-            <div class="sub" style="color:var(--text-secondary); margin-bottom:4px;">
-              <b>Ingredientes:</b> ${receta.ingredientes.join(', ')}
+            <strong class="prod-texto" style="display:block; margin-bottom:6px;">${receta.nombre}</strong>
+            <div class="perfiles-bar" style="margin-bottom:8px;">
+              ${ingsHtml}
             </div>
-            ${prepHtml}
-
-            <div class="row" style="margin-top:10px; justify-content:flex-start; gap:8px;">
-              <button type="button" class="btn sm" onclick="agregarIngredientesComidaADespensa('${receta.id.replace(/'/g, "\\'")}')">
-                Enviar Ingredientes A Despensa
+            <div class="sub" style="margin-bottom:10px;">${receta.preparacion}</div>
+            <div class="row" style="justify-content:flex-start; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn sm" onclick="agregarIngredientesComidaADespensa('${receta.id}')">
+                Enviar A Despensa
               </button>
               <a class="btn secondary sm" href="${urlYoutube}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-                ▶ Ver Video
+                ▶ YouTube
+              </a>
+              <a class="btn secondary sm" href="${urlTiktok}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                ♪ TikTok
               </a>
             </div>
           </div>
@@ -5303,10 +5402,10 @@
 
     function limpiarCamposAgenda() {
       reglaEditandoFila = null;
-      fechaSeleccionadaIso = '';
       document.getElementById('reglaConcepto').value = '';
       document.getElementById('reglaFecha').value = '';
       document.getElementById('reglaHora').value = '';
+      fechaSeleccionadaIso = '';
       document.getElementById('tituloFormAgenda').textContent = 'Agenda';
       document.getElementById('btnGuardarRegla').textContent = 'Guardar Agenda';
       document.getElementById('btnCancelarEdicionAgenda').classList.add('hidden');
@@ -5314,25 +5413,30 @@
     }
 
     function iniciarEdicionRegla(fila) {
-      const r = (estadoApp.reglas || []).find(item => Number(item.fila) === Number(fila));
-      if (!r) return;
-      reglaEditandoFila = Number(fila);
-      document.getElementById('reglaConcepto').value = r.concepto || '';
-      document.getElementById('reglaFecha').value = r.fechaEvento ? capitalizarPalabras(formatearFechaTexto(r.fechaEvento)) : '';
-      document.getElementById('reglaHora').value = r.horaEvento ? capitalizarPalabras(r.horaEvento) : '';
-      const dtParse = parsearFechaAFechaObj(r.fechaEvento || '');
-      fechaSeleccionadaIso = dtParse ? fechaObjAIso(dtParse) : '';
-      document.getElementById('tituloFormAgenda').textContent = 'Editar Evento';
+      const regla = (estadoApp.reglas || []).find(r => r.fila === fila);
+      if (!regla) return;
+      reglaEditandoFila = fila;
+      document.getElementById('reglaConcepto').value = regla.concepto || '';
+      const fechaFmt = capitalizarPalabras(formatearFechaTexto(regla.fechaEvento || ''));
+      document.getElementById('reglaFecha').value = fechaFmt;
+      const dtParsed = parsearFechaAFechaObj(regla.fechaEvento || '') || parsearFechaAFechaObj(fechaFmt);
+      fechaSeleccionadaIso = dtParsed ? fechaObjAIso(dtParsed) : '';
+      document.getElementById('reglaHora').value = capitalizarPalabras(regla.horaEvento || '');
+      document.getElementById('tituloFormAgenda').textContent = 'Editar Evento De Agenda';
       document.getElementById('btnGuardarRegla').textContent = 'Guardar Cambios';
       document.getElementById('btnCancelarEdicionAgenda').classList.remove('hidden');
       document.getElementById('reglaConcepto').focus();
-      document.getElementById('reglaConcepto').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function normalizarFechaParaGuardar(valor) {
+      const dt = parsearFechaAFechaObj(valor);
+      if (dt) return fechaObjAIso(dt);
+      return String(valor || '').trim();
     }
 
     function renderReglas() {
       const reglas = estadoApp.reglas || [];
       const cont = document.getElementById('listaReglas');
-      if (!cont) return;
 
       if (cargandoInicialActivo && !reglas.length) {
         cont.innerHTML = renderEsqueletosCarga(2);
@@ -5342,24 +5446,28 @@
       if (!reglas.length) {
         cont.innerHTML = crearEstadoVacio(
           'Sin Eventos En Agenda',
-          'Agrega citas, pagos o recordatorios con fecha y hora para verlos en Avisos.',
+          'Agrega fechas importantes, pagos o citas para recibir avisos oportunos.',
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>'
         );
         return;
       }
 
       cont.innerHTML = reglas.map(r => {
-        const horaTexto = r.horaEvento ? ` · <span class="tabular">${capitalizarPalabras(r.horaEvento)}</span>` : '';
+        const horaStr = String(r.horaEvento || '').trim();
+        const lineaHora = horaStr ? `<div>Hora Del Evento: <b class="tabular">${capitalizarPalabras(horaStr)}</b></div>` : '';
         return `
           <div id="item-regla-${r.fila}" class="card compacta">
             <div class="row" style="align-items:center;">
               <div style="flex:1; min-width:0;">
                 <strong class="prod-texto">${r.concepto}</strong>
-                <div class="sub tabular" style="margin-top:3px;">Fecha: <b>${formatearFechaTexto(r.fechaEvento)}</b>${horaTexto}</div>
+                <div class="fechas-aviso-linea">
+                  <div>Fecha Del Evento: <b class="tabular">${formatearFechaTexto(r.fechaEvento)}</b></div>
+                  ${lineaHora}
+                </div>
               </div>
               <div class="item-acciones">
                 <button class="btn secondary sm" aria-label="Editar evento" onclick="iniciarEdicionRegla(${r.fila})">✎</button>
-                <button class="btn danger sm" aria-label="Eliminar evento" onclick="eliminarRegla(${r.fila}, this)">✕</button>
+                <button class="btn danger sm" aria-label="Eliminar evento" onclick="solicitarEliminarRegla(${r.fila}, this)">✕</button>
               </div>
             </div>
           </div>
@@ -5368,42 +5476,57 @@
     }
 
     function guardarRegla() {
-      const concepto = capitalizarPalabras(document.getElementById('reglaConcepto').value.trim());
-      const fechaRaw = document.getElementById('reglaFecha').value.trim();
-      const horaEvento = capitalizarPalabras(document.getElementById('reglaHora').value.trim());
+      const conceptoInput = document.getElementById('reglaConcepto');
+      const fechaInput = document.getElementById('reglaFecha');
+      const horaInput = document.getElementById('reglaHora');
+
+      const concepto = capitalizarPalabras(conceptoInput.value.trim());
+      const fechaRaw = fechaInput.value.trim();
+      const fechaEvento = normalizarFechaParaGuardar(fechaRaw);
+      const horaEvento = capitalizarPalabras(horaInput.value.trim());
 
       if (!concepto) return mostrarToast('Escribe el nombre del evento');
-      if (!fechaRaw) return mostrarToast('Escribe o elige la fecha del evento');
-
-      const dtParsed = parsearFechaAFechaObj(fechaRaw);
-      const fechaEvento = dtParsed ? fechaObjAIso(dtParsed) : fechaRaw;
-      const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
-      const filaEd = reglaEditandoFila;
+      if (!fechaEvento) return mostrarToast('Escribe o selecciona la fecha del evento');
 
       estadoApp.reglas = estadoApp.reglas || [];
       estadoApp.movimientos = estadoApp.movimientos || [];
+      const filaEd = reglaEditandoFila;
 
       if (filaEd !== null) {
-        const idxReg = estadoApp.reglas.findIndex(r => Number(r.fila) === Number(filaEd));
-        const conceptoAnterior = idxReg >= 0 ? estadoApp.reglas[idxReg].concepto : '';
-        if (idxReg >= 0) {
-          estadoApp.reglas[idxReg] = { ...estadoApp.reglas[idxReg], concepto, fechaEvento, horaEvento, fechaAviso };
+        const idx = estadoApp.reglas.findIndex(r => r.fila === filaEd);
+        if (idx >= 0) {
+          estadoApp.reglas[idx] = {
+            ...estadoApp.reglas[idx],
+            concepto,
+            fechaEvento,
+            horaEvento,
+            fechaAviso: calcularFechaAvisoAutomatica(fechaEvento)
+          };
         }
-        estadoApp.movimientos = estadoApp.movimientos.map(m => {
-          if (m.concepto === conceptoAnterior || m.concepto === concepto) {
-            return { ...m, concepto, fechaEvento, horaEvento, fechaAviso };
-          }
-          return m;
-        });
+        const movIdx = estadoApp.movimientos.findIndex(m => m.concepto === (estadoApp.reglas[idx] && estadoApp.reglas[idx].concepto) || m.fila === filaEd);
+        if (movIdx >= 0) {
+          estadoApp.movimientos[movIdx] = {
+            ...estadoApp.movimientos[movIdx],
+            concepto,
+            fechaEvento,
+            horaEvento
+          };
+        }
       } else {
-        const tempFila = tempIdCounter--;
-        estadoApp.reglas.push({ fila: tempFila, concepto, fechaEvento, horaEvento, fechaAviso });
+        const nuevaFila = tempIdCounter--;
+        estadoApp.reglas.push({
+          fila: nuevaFila,
+          concepto,
+          fechaEvento,
+          horaEvento,
+          fechaAviso: calcularFechaAvisoAutomatica(fechaEvento),
+          activa: true
+        });
         estadoApp.movimientos.unshift({
           fila: tempIdCounter--,
           concepto,
           fechaEvento,
           horaEvento,
-          fechaAviso,
           estado: 'Pendiente'
         });
       }
@@ -5418,20 +5541,29 @@
       sincronizarFondo({
         action: 'guardarRegla',
         regla: {
-          fila: filaEd && filaEd > 0 ? Number(filaEd) : null,
+          fila: filaEd && filaEd > 0 ? filaEd : null,
           concepto,
           fechaEvento,
           horaEvento,
-          fechaAviso
+          activa: true
         }
       });
     }
 
+    function solicitarEliminarRegla(fila, btnEl) {
+      const regla = (estadoApp.reglas || []).find(r => r.fila === fila);
+      abrirModalConfirmacion(
+        '¿Eliminar evento de agenda?',
+        `Se moverá ${regla ? `"${regla.concepto}"` : 'este evento'} a la papelera por 30 días.`,
+        () => eliminarRegla(fila, btnEl)
+      );
+    }
+
     async function eliminarRegla(fila, btnEl) {
       if (btnEl) btnEl.disabled = true;
-      if (Number(reglaEditandoFila) === Number(fila)) limpiarCamposAgenda();
-      const reglaObjetivo = (estadoApp.reglas || []).find(r => Number(r.fila) === Number(fila));
+      if (reglaEditandoFila === fila) limpiarCamposAgenda();
 
+      const reglaObjetivo = (estadoApp.reglas || []).find(r => r.fila === fila);
       const tarjeta = document.getElementById(`item-regla-${fila}`);
       if (tarjeta) {
         tarjeta.style.maxHeight = `${tarjeta.scrollHeight + 16}px`;
@@ -5448,10 +5580,13 @@
           diasRestantes: DIAS_RETENCION_PAPELERA,
           datos: { ...reglaObjetivo, eliminadoTimestamp: Date.now() }
         });
+      }
+
+      estadoApp.reglas = (estadoApp.reglas || []).filter(r => r.fila !== fila);
+      if (reglaObjetivo) {
         estadoApp.movimientos = (estadoApp.movimientos || []).filter(m => m.concepto !== reglaObjetivo.concepto);
       }
 
-      estadoApp.reglas = (estadoApp.reglas || []).filter(r => Number(r.fila) !== Number(fila));
       guardarCacheLocal();
       actualizarContadoresNavegacion();
       renderReglas();
@@ -5459,76 +5594,90 @@
       renderPapelera();
       mostrarToast('Movido a papelera');
 
-      if (Number(fila) > 0) {
-        sincronizarFondo({ action: 'eliminarRegla', fila: Number(fila), moverAPapelera: true });
+      if (fila > 0) {
+        sincronizarFondo({ action: 'eliminarRegla', fila, moverAPapelera: true });
       }
     }
 
     function setFiltroPapelera(cat) {
       filtroPapelera = cat || 'avisos';
-      document.querySelectorAll('#filtrosPapelera button[data-cat]').forEach(btn => {
-        btn.classList.toggle('perfil-activo', btn.dataset.cat === filtroPapelera);
+      document.querySelectorAll('#filtrosPapelera button').forEach(b => {
+        b.classList.toggle('perfil-activo', b.dataset.cat === filtroPapelera);
       });
       renderPapelera();
     }
 
-    function obtenerNombreCategoriaPapelera(cat) {
-      const nombres = {
-        avisos: 'Avisos',
-        despensa: 'Despensa',
-        pendientes: 'Pendientes',
-        notas: 'Notas',
-        wifi: 'Wi-Fi',
-        reglas: 'Agenda'
-      };
-      return nombres[cat] || 'Elemento';
+    function obtenerDiasRestantesPapelera(item) {
+      if (typeof item.diasRestantes === 'number') return Math.max(0, item.diasRestantes);
+      const ts = item.datos && item.datos.eliminadoTimestamp;
+      if (ts) {
+        const transcurridos = Math.floor((Date.now() - Number(ts)) / 86400000);
+        return Math.max(0, DIAS_RETENCION_PAPELERA - transcurridos);
+      }
+      if (item.fechaEliminado) {
+        const hoyIso = new Date().toISOString().slice(0, 10);
+        const transcurridos = calcularDiasEntreIso(item.fechaEliminado, hoyIso);
+        if (typeof transcurridos === 'number') return Math.max(0, DIAS_RETENCION_PAPELERA - transcurridos);
+      }
+      return DIAS_RETENCION_PAPELERA;
     }
 
-    function obtenerDescripcionPapelera(item) {
+    function describirElementoPapelera(item) {
       const d = item.datos || {};
-      if (item.categoria === 'despensa') {
-        return `${d.producto || 'Producto'}${d.cantidad ? ` · ${d.cantidad}` : ''}`;
+      if (item.categoria === 'avisos') {
+        const f = d.fechaEvento ? ` · ${formatearFechaTexto(d.fechaEvento)}` : '';
+        return { titulo: d.concepto || 'Aviso', sub: `Aviso${f}` };
       }
-      if (item.categoria === 'pendientes' || item.categoria === 'notas') {
-        return d.texto || 'Elemento';
+      if (item.categoria === 'despensa') {
+        const c = d.cantidad ? ` (${d.cantidad})` : '';
+        return { titulo: `${d.producto || 'Producto'}${c}`, sub: `Despensa · ${d.estado || 'Pendiente'}` };
+      }
+      if (item.categoria === 'pendientes') {
+        return { titulo: d.texto || 'Pendiente', sub: `Pendiente · ${d.estado || 'Pendiente'}` };
+      }
+      if (item.categoria === 'notas') {
+        return { titulo: d.texto || 'Nota', sub: `Nota${d.fecha ? ` · ${formatearFechaTexto(d.fecha)}` : ''}` };
       }
       if (item.categoria === 'wifi') {
-        return `${d.nombre || 'Red Wi-Fi'}${d.nota ? ` · ${d.nota}` : ''}`;
+        return { titulo: d.nombre || 'Red Wi-Fi', sub: `Wi-Fi${d.nota ? ` · ${d.nota}` : ''}` };
       }
-      if (item.categoria === 'reglas') {
-        return `${d.concepto || 'Evento'}${d.fechaEvento ? ` · ${formatearFechaTexto(d.fechaEvento)}` : ''}`;
-      }
-      return `${d.concepto || 'Aviso'}${d.fechaEvento ? ` · ${formatearFechaTexto(d.fechaEvento)}` : ''}`;
+      const fReg = d.fechaEvento ? ` · ${formatearFechaTexto(d.fechaEvento)}` : '';
+      return { titulo: d.concepto || 'Evento de agenda', sub: `Agenda${fReg}` };
     }
 
     function renderPapelera() {
+      const listaCompleta = Array.isArray(estadoApp.papelera) ? estadoApp.papelera : [];
+      const lista = listaCompleta.filter(it => (it.categoria || 'avisos') === filtroPapelera);
       const cont = document.getElementById('listaPapelera');
       if (!cont) return;
 
-      const todas = Array.isArray(estadoApp.papelera) ? estadoApp.papelera : [];
-      const filtradas = todas.filter(it => (it.categoria || 'avisos') === filtroPapelera);
+      if (cargandoInicialActivo && !listaCompleta.length) {
+        cont.innerHTML = renderEsqueletosCarga(2);
+        return;
+      }
 
-      if (!filtradas.length) {
+      if (!lista.length) {
         cont.innerHTML = crearEstadoVacio(
-          `Sin Elementos En ${obtenerNombreCategoriaPapelera(filtroPapelera)}`,
-          'Lo que elimines se guardará aquí por 30 días antes de borrarse.',
+          'Papelera Vacía En Esta Categoría',
+          'Los elementos eliminados permanecen aquí hasta por 30 días antes de borrarse.',
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>'
         );
         return;
       }
 
-      cont.innerHTML = filtradas.map(it => {
-        const dias = Number.isFinite(Number(it.diasRestantes)) ? Number(it.diasRestantes) : DIAS_RETENCION_PAPELERA;
+      cont.innerHTML = lista.map(it => {
+        const desc = describirElementoPapelera(it);
+        const dias = obtenerDiasRestantesPapelera(it);
         return `
-          <div class="card compacta">
+          <div id="item-pap-${it.fila}" class="card compacta">
             <div class="row" style="align-items:center;">
               <div style="flex:1; min-width:0;">
-                <strong class="prod-texto">${obtenerDescripcionPapelera(it)}</strong>
-                <div class="sub tabular" style="margin-top:3px;">Eliminado: ${formatearFechaTexto(it.fechaEliminado)} · Quedan ${dias} días</div>
+                <strong class="prod-texto">${desc.titulo}</strong>
+                <div class="sub tabular">${desc.sub} · Quedan ${dias} ${dias === 1 ? 'día' : 'días'}</div>
               </div>
               <div class="item-acciones">
-                <button class="btn sm" onclick="restaurarItemPapelera(${it.fila})">Restaurar</button>
-                <button class="btn danger sm" aria-label="Borrar definitivo" onclick="borrarDefinitivoPapelera(${it.fila})">✕</button>
+                <button class="btn sm" onclick="restaurarElementoPapelera(${it.fila}, this)">Restaurar</button>
+                <button class="btn danger sm" aria-label="Eliminar permanentemente" onclick="eliminarPermanentePapelera(${it.fila}, this)">✕</button>
               </div>
             </div>
           </div>
@@ -5536,290 +5685,234 @@
       }).join('');
     }
 
-    function restaurarItemPapelera(filaPapelera) {
-      const idx = (estadoApp.papelera || []).findIndex(it => Number(it.fila) === Number(filaPapelera));
-      if (idx < 0) return;
-      const item = estadoApp.papelera[idx];
-      const d = item.datos || {};
-      const cat = item.categoria || 'avisos';
+    function restaurarElementoPapelera(fila, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      estadoApp.papelera = estadoApp.papelera || [];
+      const idx = estadoApp.papelera.findIndex(it => it.fila === fila);
+      if (idx === -1) return;
 
-      if (cat === 'despensa') {
-        const prod = d.producto || 'Producto';
-        limpiarMarcaEliminado('despensa', d.fila, prod);
+      const item = estadoApp.papelera[idx];
+      const cat = item.categoria || 'avisos';
+      const d = { ...(item.datos || {}) };
+      delete d.eliminadoTimestamp;
+
+      if (cat === 'avisos') {
+        const nuevoFila = tempIdCounter--;
+        limpiarMarcaEliminado('movimientos', d.fila, d.concepto);
+        estadoApp.movimientos = estadoApp.movimientos || [];
+        estadoApp.movimientos.unshift({ ...d, fila: nuevoFila });
+      } else if (cat === 'despensa') {
+        const nuevoFila = tempIdCounter--;
+        limpiarMarcaEliminado('despensa', d.fila, d.producto);
         estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
-        estadoApp.despensa.push({ fila: tempIdCounter--, producto: prod, cantidad: d.cantidad || '', estado: d.estado || 'Pendiente' });
-        sincronizarFondo({ action: 'agregarItemDespensa', semana: estadoApp.semanaActual, item: { producto: prod, cantidad: d.cantidad || '' } });
+        estadoApp.despensa.push(normalizarItemDespensa({ ...d, fila: nuevoFila }));
       } else if (cat === 'pendientes') {
-        const texto = d.texto || 'Pendiente';
-        limpiarMarcaEliminado('pendientes', d.fila, texto);
+        const nuevoFila = tempIdCounter--;
+        limpiarMarcaEliminado('pendientes', d.fila, d.texto);
         estadoApp.pendientes = estadoApp.pendientes || [];
-        estadoApp.pendientes.push({ fila: tempIdCounter--, texto, estado: d.estado || 'Pendiente' });
-        sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } });
+        estadoApp.pendientes.push({ ...d, fila: nuevoFila, estado: d.estado || 'Pendiente' });
       } else if (cat === 'notas') {
-        const texto = d.texto || 'Nota';
-        limpiarMarcaEliminado('notas', d.fila, texto);
+        const nuevoFila = tempIdCounter--;
+        limpiarMarcaEliminado('notas', d.fila, d.texto);
         estadoApp.notas = estadoApp.notas || [];
-        estadoApp.notas.unshift({ fila: tempIdCounter--, texto, fecha: d.fecha || new Date().toISOString().slice(0, 10), fijada: Boolean(d.fijada) });
-        sincronizarFondo({ action: 'agregarNota', nota: { texto, fijada: Boolean(d.fijada) } });
+        estadoApp.notas.unshift({ ...d, fila: nuevoFila, fijada: Boolean(d.fijada) });
       } else if (cat === 'wifi') {
-        const nombre = d.nombre || 'Red Wi-Fi';
-        limpiarMarcaEliminado('wifi', d.fila, nombre);
+        const nuevoFila = tempIdCounter--;
+        limpiarMarcaEliminado('wifi', d.fila, d.nombre);
         estadoApp.wifi = estadoApp.wifi || [];
-        estadoApp.wifi.push({ fila: tempIdCounter--, nombre, contrasena: d.contrasena || '', nota: d.nota || '', fecha: new Date().toISOString().slice(0, 10) });
-        sincronizarFondo({ action: 'guardarWifi', wifi: { fila: null, nombre, contrasena: d.contrasena || '', nota: d.nota || '' } });
+        estadoApp.wifi.push({ ...d, fila: nuevoFila });
       } else if (cat === 'reglas') {
-        const concepto = d.concepto || 'Evento';
-        const fechaEvento = d.fechaEvento || new Date().toISOString().slice(0, 10);
-        const horaEvento = d.horaEvento || '';
-        const fechaAviso = d.fechaAviso || calcularFechaAvisoAutomatica(fechaEvento);
+        const nuevoFila = tempIdCounter--;
         estadoApp.reglas = estadoApp.reglas || [];
-        estadoApp.reglas.push({ fila: tempIdCounter--, concepto, fechaEvento, horaEvento, fechaAviso });
-        estadoApp.movimientos = estadoApp.movimientos || [];
-        estadoApp.movimientos.unshift({ fila: tempIdCounter--, concepto, fechaEvento, horaEvento, fechaAviso, estado: 'Pendiente' });
-        sincronizarFondo({ action: 'guardarRegla', regla: { fila: null, concepto, fechaEvento, horaEvento, fechaAviso } });
-      } else {
-        const concepto = d.concepto || 'Aviso';
-        limpiarMarcaEliminado('movimientos', d.fila, concepto);
-        estadoApp.movimientos = estadoApp.movimientos || [];
-        estadoApp.movimientos.unshift({
-          fila: tempIdCounter--,
-          concepto,
-          fechaEvento: d.fechaEvento || '',
-          horaEvento: d.horaEvento || '',
-          fechaAviso: d.fechaAviso || '',
-          estado: d.estado || 'Pendiente'
-        });
+        estadoApp.reglas.push({ ...d, fila: nuevoFila, activa: true });
       }
 
       estadoApp.papelera.splice(idx, 1);
       guardarCacheLocal();
-      actualizarContadoresNavegacion();
       renderTodo(true);
+      renderPantry();
       mostrarToast('Elemento restaurado');
 
-      if (Number(filaPapelera) > 0) {
-        sincronizarFondo({ action: 'restaurarPapelera', fila: Number(filaPapelera), categoria: cat });
-      }
+      sincronizarFondo({
+        action: 'restaurarPapelera',
+        filaPapelera: fila > 0 ? fila : null,
+        categoria: cat,
+        datos: d
+      });
     }
 
-    function borrarDefinitivoPapelera(filaPapelera) {
-      const idx = (estadoApp.papelera || []).findIndex(it => Number(it.fila) === Number(filaPapelera));
-      if (idx < 0) return;
-      const item = estadoApp.papelera[idx];
-      estadoApp.papelera.splice(idx, 1);
+    async function eliminarPermanentePapelera(fila, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      const tarjeta = document.getElementById(`item-pap-${fila}`);
+      if (tarjeta) {
+        tarjeta.style.maxHeight = `${tarjeta.scrollHeight + 16}px`;
+        requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
+        await new Promise(r => setTimeout(r, 200));
+      }
+
+      estadoApp.papelera = (estadoApp.papelera || []).filter(it => it.fila !== fila);
       guardarCacheLocal();
       renderPapelera();
-      mostrarToast('Eliminado de la papelera');
-      if (Number(filaPapelera) > 0) {
-        sincronizarFondo({ action: 'borrarDefinitivoPapelera', fila: Number(filaPapelera), categoria: item.categoria || '' });
+      mostrarToast('Eliminado permanentemente');
+
+      if (fila > 0) {
+        sincronizarFondo({ action: 'eliminarPermanentePapelera', filaPapelera: fila });
       }
     }
 
-    function registrarServiceWorker() {
-      if (!('serviceWorker' in navigator)) return;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (recargandoPorSw) return;
-        recargandoPorSw = true;
-        window.location.reload();
-      });
-
-      window.addEventListener('load', async () => {
-        try {
-          const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-          swRegistroActual = reg;
-          if (reg.waiting) {
-            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-          }
-          reg.addEventListener('updatefound', () => {
-            const nuevoSw = reg.installing;
-            if (!nuevoSw) return;
-            nuevoSw.addEventListener('statechange', () => {
-              if (nuevoSw.state === 'installed' && navigator.serviceWorker.controller) {
-                nuevoSw.postMessage({ type: 'SKIP_WAITING' });
-              }
-            });
-          });
-        } catch (_) {}
-      });
-    }
-
-    function mostrarTutorialInicial() {
-      const ov = document.getElementById('tutorialOverlay');
-      if (!ov) return;
-      ov.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => ov.classList.add('visible'));
-    }
-
-    function cerrarTutorialYEntrar() {
-      const ov = document.getElementById('tutorialOverlay');
-      if (ov) {
-        ov.classList.remove('visible');
-        ov.setAttribute('aria-hidden', 'true');
-      }
-      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
-      cambiarTab('avisos', true);
-    }
-
-    function entrarDesdeSeccionBienvenida() {
-      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
-      cambiarTab('avisos', true);
-    }
-
-    function mostrarModalBienvenida() {
-      const ov = document.getElementById('welcomeOverlay');
-      if (!ov) return;
-      ov.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => ov.classList.add('visible'));
-    }
-
-    function ocultarModalBienvenida() {
-      const ov = document.getElementById('welcomeOverlay');
-      if (!ov) return;
-      ov.classList.remove('visible');
-      ov.setAttribute('aria-hidden', 'true');
+    function yaVioBienvenida() {
+      try { return localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch (_) { return false; }
     }
 
     function marcarBienvenidaVista() {
       try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
     }
 
-    async function instalarDesdeBienvenida() {
+    function mostrarModalBienvenida() {
+      const overlay = document.getElementById('welcomeOverlay');
+      if (!overlay) return;
+      overlay.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => overlay.classList.add('visible'));
+    }
+
+    function ocultarModalBienvenida() {
+      const overlay = document.getElementById('welcomeOverlay');
+      if (!overlay) return;
+      overlay.classList.remove('visible');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function mostrarTutorialInicial() {
+      const overlay = document.getElementById('tutorialOverlay');
+      if (!overlay) return;
+      overlay.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => overlay.classList.add('visible'));
+    }
+
+    function cerrarTutorialYEntrar() {
+      const overlay = document.getElementById('tutorialOverlay');
+      if (overlay) {
+        overlay.classList.remove('visible');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
       marcarBienvenidaVista();
-      ocultarModalBienvenida();
-      await abrirSeccionInstalarApp();
-      await confirmarInstalacionPwa();
+      cambiarTab('avisos', true);
+    }
+
+    function entrarDesdeSeccionBienvenida() {
+      marcarBienvenidaVista();
+      cambiarTab('avisos', true);
     }
 
     function usarEnNavegadorDesdeBienvenida() {
-      marcarBienvenidaVista();
       ocultarModalBienvenida();
       mostrarTutorialInicial();
     }
 
-    async function verificarBienvenidaInicial() {
-      await verificarEstadoInstalacionSistema();
-      if (estaAppInstalada()) {
-        ocultarModalBienvenida();
-        return;
-      }
-      let yaVioBienvenida = false;
-      try {
-        yaVioBienvenida = localStorage.getItem(WELCOME_SEEN_KEY) === '1';
-      } catch (_) {}
-      if (!yaVioBienvenida) {
-        mostrarModalBienvenida();
-      }
+    async function instalarDesdeBienvenida() {
+      ocultarModalBienvenida();
+      marcarBienvenidaVista();
+      await abrirSeccionInstalarApp();
+      await confirmarInstalacionPwa();
     }
 
-    function ajustarEspacioTecladoMovil() {
-      const vv = window.visualViewport;
-      const activo = document.activeElement;
-      const esCampoTexto = Boolean(
-        activo &&
-        (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA') &&
-        !activo.readOnly
-      );
+    function configurarTecladoMovil() {
+      const inputs = document.querySelectorAll('input, textarea');
+      let blurTimer = null;
 
-      if (!vv) {
-        document.body.classList.remove('teclado-abierto');
-        return;
-      }
-
-      const alturaTeclado = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      const tecladoVisible = esCampoTexto && alturaTeclado > 110;
-      document.body.classList.toggle('teclado-abierto', tecladoVisible);
-
-      if (tecladoVisible && activo) {
-        requestAnimationFrame(() => {
-          activo.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        });
-      }
-    }
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', ajustarEspacioTecladoMovil);
-      window.visualViewport.addEventListener('scroll', ajustarEspacioTecladoMovil);
-    }
-
-    document.addEventListener('focusin', e => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
-        setTimeout(ajustarEspacioTecladoMovil, 120);
-      }
-    });
-
-    document.addEventListener('focusout', () => {
-      setTimeout(ajustarEspacioTecladoMovil, 150);
-    });
-
-    function inicializarInputsConEnter() {
-      const bindEnter = (id, fn) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('keydown', e => {
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            fn();
-          }
-        });
+      const activarModoTeclado = el => {
+        clearTimeout(blurTimer);
+        document.body.classList.add('teclado-abierto');
+        if (el && typeof el.scrollIntoView === 'function') {
+          setTimeout(() => {
+            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+          }, 220);
+        }
       };
 
-      const prodNombre = document.getElementById('prodNombre');
-      const prodCantidad = document.getElementById('prodCantidad');
-      if (prodNombre && prodCantidad) {
-        prodNombre.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            prodCantidad.focus();
+      const desactivarModoTeclado = () => {
+        clearTimeout(blurTimer);
+        blurTimer = setTimeout(() => {
+          const activo = document.activeElement;
+          const sigueEnCampo = activo && (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA');
+          if (!sigueEnCampo) {
+            document.body.classList.remove('teclado-abierto');
           }
-        });
-        prodCantidad.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            agregarItem();
-            prodNombre.focus();
-          }
+        }, 120);
+      };
+
+      inputs.forEach(el => {
+        el.addEventListener('focus', () => activarModoTeclado(el));
+        el.addEventListener('blur', desactivarModoTeclado);
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          const activo = document.activeElement;
+          const enCampo = activo && (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA');
+          const tecladoVisible = enCampo && (window.innerHeight - window.visualViewport.height > 120);
+          document.body.classList.toggle('teclado-abierto', tecladoVisible);
         });
       }
-
-      bindEnter('pendienteTexto', () => {
-        agregarPendiente();
-        document.getElementById('pendienteTexto')?.focus();
-      });
     }
-
-    limpiarParametroActualizacionUrl();
-    registrarServiceWorker();
-    inicializarInputsConEnter();
-    actualizarEstadoConexionUI();
-    renderTodo(true);
-    verificarBienvenidaInicial();
-    cambiarTab(obtenerUltimaSeccion(), false);
-    cargarEstado(false, false);
 
     window.addEventListener('online', () => {
       actualizarEstadoConexionUI();
-      mostrarToast('Conexión restablecida');
-      procesarColaOffline().then(() => cargarEstado(true, false, { silenciosa: true }));
+      mostrarToast('Conexión restaurada');
+      procesarColaOffline().then(() => cargarEstado(true, false, { silenciosa: true, cooldownMs: 4000 }));
     });
 
     window.addEventListener('offline', () => {
       actualizarEstadoConexionUI();
-      mostrarToast('Sin conexión — modo local activo');
+      mostrarToast('Sin conexión · Cambios en cola');
     });
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        actualizarEstadoConexionUI();
+        renderHorariosAutobuses(true);
+        cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
+      }
+    });
+
+    function registrarServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (recargandoPorSw) return;
+        recargandoPorSw = true;
+      });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          swRegistroActual = reg;
+          reg.update().catch(() => {});
+        }).catch(() => {});
+      });
+    }
+
+    registrarServiceWorker();
+    limpiarParametroActualizacionUrl();
+    configurarTecladoMovil();
+    actualizarEstadoConexionUI();
+    verificarEstadoInstalacionSistema();
+
+    const seccionInicial = obtenerUltimaSeccion();
+    cambiarTab(seccionInicial, false);
+
+    if (!yaVioBienvenida()) {
+      mostrarModalBienvenida();
+    }
+
+    cargarEstado(false, false);
+
     setInterval(() => {
-      actualizarEstadoConexionUI();
-      if (navigator.onLine) {
-        if (leerColaOffline().length > 0) procesarColaOffline();
-        else if (document.visibilityState === 'visible') {
-          cargarEstado(true, false, { silenciosa: true, cooldownMs: 45000 });
-        }
+      renderHorariosAutobuses(true);
+    }, 15000);
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        cargarEstado(false, false, { silenciosa: true, cooldownMs: 12000 });
       }
-      const vistaBuses = document.getElementById('vista-autobuses');
-      if (vistaBuses && !vistaBuses.classList.contains('hidden')) {
-        renderHorariosAutobuses(false);
-      }
-    }, 30000);
+    }, 20000);
   </script>
 </body>
 </html>
