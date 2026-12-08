@@ -42,7 +42,6 @@
       --border: #334155;
       --border-subtle: rgba(71, 85, 105, 0.55);
 
-      /* Escala tipográfica y espaciado */
       --fs-xs: 0.72rem;
       --fs-sm: 0.8125rem;
       --fs-md: 0.9rem;
@@ -114,7 +113,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Encabezado y estado de conexión */
     header {
       position: sticky;
       top: 0;
@@ -269,7 +267,6 @@
       font-weight: 600;
     }
 
-    /* Barra inferior fija + Hoja "Más" */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -448,7 +445,6 @@
       color: #4ade80;
     }
 
-    /* Botones y feedback inmediato */
     button, [role="button"], input, textarea {
       touch-action: manipulation;
     }
@@ -547,6 +543,42 @@
       background: rgba(34, 197, 94, 0.06);
     }
 
+    .install-card-box.cancelado {
+      border-color: rgba(248, 113, 113, 0.55);
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .install-actions {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      gap: var(--sp-2);
+      margin-top: 4px;
+    }
+
+    .install-actions .btn {
+      flex: 1;
+    }
+
+    .install-anim-cancel {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid rgba(248, 113, 113, 0.7);
+      color: #f87171;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      animation: popCheck 0.28s ease;
+    }
+
+    .install-card-box.cancelado .install-anim-ring,
+    .install-card-box.cancelado .install-anim-check { display: none; }
+    .install-card-box.cancelado .install-anim-cancel { display: flex; }
+
     .install-anim-ring {
       width: 52px;
       height: 52px;
@@ -583,6 +615,7 @@
     }
 
     .install-card-box.completado .install-estado-titulo { color: #4ade80; }
+    .install-card-box.cancelado .install-estado-titulo { color: #f87171; }
 
     .install-progreso-track {
       width: 100%;
@@ -604,6 +637,11 @@
     .install-card-box.completado .install-progreso-bar {
       width: 100%;
       background: var(--accent);
+    }
+
+    .install-card-box.cancelado .install-progreso-bar {
+      width: 100%;
+      background: var(--danger);
     }
 
     .perfiles-bar {
@@ -666,7 +704,6 @@
       transition: opacity 0.22s ease, max-height 0.25s ease, padding 0.25s ease, margin 0.25s ease, transform 0.22s ease;
     }
 
-    /* Layout principal y espaciado de secciones */
     main {
       padding: var(--sp-3) 14px var(--sp-4);
       max-width: 540px;
@@ -709,7 +746,8 @@
       max-height: calc(100dvh - 155px);
     }
 
-    #vista-reglas .lista-scroll {
+    #vista-reglas .lista-scroll,
+    #vista-wifi .lista-scroll {
       max-height: calc(100dvh - 375px);
     }
 
@@ -769,7 +807,28 @@
     .b-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .b-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
 
-    /* Estados vacíos y esqueletos de carga */
+    .wifi-pass-box {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      overflow-wrap: anywhere;
+      word-break: break-all;
+    }
+
+    .wifi-pass-valor {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #7dd3fc;
+      font-weight: 650;
+    }
+
     .empty-state {
       background: rgba(30, 41, 59, 0.55);
       border: 1px dashed rgba(100, 116, 139, 0.45);
@@ -842,7 +901,6 @@
       100% { background-position: -100% 0; }
     }
 
-    /* Formularios */
     .form-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1167,7 +1225,6 @@
 
     .item-acciones { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 
-    /* Autobuses */
     .buses-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1255,7 +1312,6 @@
       flex-shrink: 0;
     }
 
-    /* Overlays, modales y toast */
     .sync-overlay {
       position: fixed;
       inset: 0;
@@ -1688,6 +1744,11 @@
           <line x1="8" y1="13" x2="16" y2="13" stroke="#4ade80"></line>
           <line x1="8" y1="17" x2="13" y2="17" stroke="#f472b6"></line>
         </svg>
+        <svg id="brandSecWifiIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#38bdf8"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#4ade80"></path>
+          <circle cx="12" cy="19.5" r="1.2" fill="#fbbf24" stroke="#fbbf24"></circle>
+        </svg>
         <svg id="brandSecReglasIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#c084fc" fill="rgba(192,132,252,0.16)"></rect>
           <path d="M9 2h6v3H9z" stroke="#f472b6" fill="rgba(244,114,182,0.25)"></path>
@@ -1801,6 +1862,14 @@
       <button type="button" class="btn secondary sm" onclick="cerrarMenuHamburguesa()">Cerrar</button>
     </div>
     <div class="sheet-grid" role="menu">
+      <button id="menu-wifi" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('wifi')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#38bdf8"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#4ade80"></path>
+          <circle cx="12" cy="19.5" r="1.2" fill="#fbbf24" stroke="#fbbf24"></circle>
+        </svg>
+        <span>Wi-Fi</span>
+      </button>
       <button id="menu-reglas" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('reglas')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#c084fc" fill="rgba(192,132,252,0.16)"></rect>
@@ -1885,7 +1954,6 @@
     </div>
   </div>
 
-  <!-- Popover Calendario -->
   <div id="calendarPopover" class="picker-popover" role="dialog" aria-label="Seleccionar fecha" onclick="event.stopPropagation()">
     <div class="cal-header">
       <button type="button" class="cal-nav-btn" aria-label="Mes anterior" onclick="cambiarMesCalendario(-1)">‹</button>
@@ -1908,7 +1976,6 @@
     </div>
   </div>
 
-  <!-- Popover Reloj Profesional -->
   <div id="clockPopover" class="picker-popover" role="dialog" aria-label="Seleccionar Hora" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">
     <div class="clock-header">
       <strong class="card-title">Seleccionar Hora</strong>
@@ -1987,6 +2054,17 @@
             <strong>Notas</strong>
           </div>
           Aquí guardas notas rápidas, fijas arriba las más importantes, las editas o las eliminas.
+        </div>
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#38bdf8"></path>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#4ade80"></path>
+              <circle cx="12" cy="19.5" r="1.2" fill="#fbbf24" stroke="#fbbf24"></circle>
+            </svg>
+            <strong>Wi-Fi</strong>
+          </div>
+          Aquí guardas los nombres de tus redes Wi-Fi, contraseñas y notas para copiarlos o consultarlos fácilmente.
         </div>
         <div class="tutorial-item">
           <div class="tutorial-item-head">
@@ -2160,6 +2238,32 @@
         <div id="listaNotas" class="lista-scroll"></div>
       </section>
 
+      <section id="vista-wifi" class="hidden">
+        <div class="card compacta">
+          <div class="row">
+            <strong id="tituloFormWifi" class="card-title">Guardar Red Wi-Fi</strong>
+            <button id="btnCancelarEdicionWifi" type="button" class="btn secondary sm hidden" onclick="cancelarEdicionWifi()">Cancelar</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="wifiNombre">Nombre De La Red (SSID)</label>
+              <input id="wifiNombre" type="text" enterkeyhint="next" placeholder="Ej. Hogar_5G" />
+            </div>
+            <div class="field">
+              <label for="wifiContrasena">Contraseña</label>
+              <input id="wifiContrasena" type="text" enterkeyhint="next" placeholder="Contraseña Wi-Fi" />
+            </div>
+            <div class="field full">
+              <label for="wifiNota">Ubicación O Nota (Opcional)</label>
+              <input id="wifiNota" type="text" enterkeyhint="done" placeholder="Ej. Sala, Modem principal" oninput="this.value = capitalizarPalabras(this.value)" />
+            </div>
+            <button id="btnGuardarWifi" class="btn full" onclick="guardarWifiItem()">Guardar Wi-Fi</button>
+          </div>
+        </div>
+
+        <div id="listaWifi" class="lista-scroll"></div>
+      </section>
+
       <section id="vista-reglas" class="hidden">
         <div class="card compacta">
           <div class="row">
@@ -2279,6 +2383,7 @@
             <button class="btn secondary sm" data-cat="despensa" onclick="setFiltroPapelera('despensa')">Despensa</button>
             <button class="btn secondary sm" data-cat="pendientes" onclick="setFiltroPapelera('pendientes')">Pendientes</button>
             <button class="btn secondary sm" data-cat="notas" onclick="setFiltroPapelera('notas')">Notas</button>
+            <button class="btn secondary sm" data-cat="wifi" onclick="setFiltroPapelera('wifi')">Wi-Fi</button>
             <button class="btn secondary sm" data-cat="reglas" onclick="setFiltroPapelera('reglas')">Agenda</button>
           </div>
         </div>
@@ -2337,6 +2442,17 @@
               <strong>Notas</strong>
             </div>
             Aquí guardas notas rápidas, fijas arriba las más importantes, las editas o las eliminas.
+          </div>
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#38bdf8"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#4ade80"></path>
+                <circle cx="12" cy="19.5" r="1.2" fill="#fbbf24" stroke="#fbbf24"></circle>
+              </svg>
+              <strong>Wi-Fi</strong>
+            </div>
+            Aquí guardas los nombres de tus redes Wi-Fi, contraseñas y notas para copiarlos o consultarlos fácilmente.
           </div>
           <div class="tutorial-item">
             <div class="tutorial-item-head">
@@ -2405,19 +2521,49 @@
             <span>Actualizar App</span>
           </button>
         </div>
+
+        <div class="card compacta" style="margin-top:10px;">
+          <div class="row" style="margin-bottom:6px;">
+            <strong class="card-title">¿Qué Hace Este Apartado?</strong>
+            <span class="badge b-info">Mantenimiento</span>
+          </div>
+          <p class="sub" style="margin:0 0 8px;">
+            Al actualizar se realiza lo siguiente para dejar la aplicación al día:
+          </p>
+          <div class="tutorial-list" style="gap:6px;">
+            <div class="tutorial-item" style="padding:8px 10px;">
+              <strong>Sincroniza Cambios:</strong> Envía pendientes guardados sin conexión antes de recargar.
+            </div>
+            <div class="tutorial-item" style="padding:8px 10px;">
+              <strong>Limpia Caché Antigua:</strong> Borra versiones guardadas del caché y Service Worker para evitar pantallas viejas.
+            </div>
+            <div class="tutorial-item" style="padding:8px 10px;">
+              <strong>Recarga El Estado:</strong> Consulta los datos más recientes y abre la versión actualizada.
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="vista-instalar" class="hidden">
         <div id="cajaEstadoInstalacion" class="install-card-box">
           <div class="install-anim-ring" aria-hidden="true"></div>
           <div class="install-anim-check" aria-hidden="true">✓</div>
-          <div id="textoEstadoInstalacion" class="install-estado-titulo">Instalando...</div>
+          <div class="install-anim-cancel" aria-hidden="true">✕</div>
+          <div id="textoEstadoInstalacion" class="install-estado-titulo">Instalar HogarApp</div>
           <div class="install-progreso-track" aria-hidden="true">
             <div id="barraProgresoInstalacion" class="install-progreso-bar"></div>
           </div>
           <p id="detalleEstadoInstalacion" class="sub" style="margin:0; text-align:center;">
-            Preparando HogarApp en tu dispositivo...
+            Agrega HogarApp a tu pantalla de inicio para abrirla como aplicación.
           </p>
+          <div id="controlesInstalarPwa" class="install-actions">
+            <button id="btnConfirmarInstalarPwa" type="button" class="btn" onclick="confirmarInstalacionPwa()">
+              Instalar
+            </button>
+            <button id="btnCancelarInstalarPwa" type="button" class="btn secondary" onclick="cancelarInstalacionPwa()">
+              Cancelar
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -2436,7 +2582,7 @@
     const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
 
     const ICONO_GITHUB_URL = 'https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg';
-    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
+    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -2448,7 +2594,6 @@
     let recargandoPorSw = false;
     let cargandoInicialActivo = true;
 
-    /* Estado del Calendario y Reloj */
     let calAnioActual = new Date().getFullYear();
     let calMesActual = new Date().getMonth();
     let fechaSeleccionadaIso = '';
@@ -2864,6 +3009,41 @@
       }
     }
 
+    function prepararVistaInstalarOpciones() {
+      clearTimeout(timerProgresoInstalacion);
+      clearTimeout(timerCompletarInstalacion);
+
+      const caja = document.getElementById('cajaEstadoInstalacion');
+      const titulo = document.getElementById('textoEstadoInstalacion');
+      const barra = document.getElementById('barraProgresoInstalacion');
+      const detalle = document.getElementById('detalleEstadoInstalacion');
+      const controles = document.getElementById('controlesInstalarPwa');
+      const btnInst = document.getElementById('btnConfirmarInstalarPwa');
+      const btnCanc = document.getElementById('btnCancelarInstalarPwa');
+
+      if (caja) caja.classList.remove('completado', 'cancelado');
+      if (barra) barra.style.width = '25%';
+
+      if (estaAppInstalada()) {
+        if (titulo) titulo.textContent = 'Aplicación Instalada';
+        if (detalle) detalle.textContent = 'HogarApp ya está instalada en este dispositivo.';
+        if (barra) barra.style.width = '100%';
+        if (caja) caja.classList.add('completado');
+        if (controles) controles.classList.add('hidden');
+        return;
+      }
+
+      if (titulo) titulo.textContent = 'Instalar HogarApp';
+      if (detalle) {
+        detalle.textContent = deferredInstallPrompt
+          ? 'Presiona Instalar para abrir el cuadro de instalación de la app o Cancelar para salir.'
+          : 'Presiona Instalar para iniciar la instalación de la PWA o Cancelar si no deseas instalarla.';
+      }
+      if (controles) controles.classList.remove('hidden');
+      if (btnInst) btnInst.disabled = false;
+      if (btnCanc) btnCanc.disabled = false;
+    }
+
     function marcarInstalacionCompletaUI(mensajeDetalle = 'HogarApp ya está lista en tu dispositivo.') {
       clearTimeout(timerProgresoInstalacion);
       clearTimeout(timerCompletarInstalacion);
@@ -2871,18 +3051,48 @@
       const titulo = document.getElementById('textoEstadoInstalacion');
       const barra = document.getElementById('barraProgresoInstalacion');
       const detalle = document.getElementById('detalleEstadoInstalacion');
+      const controles = document.getElementById('controlesInstalarPwa');
 
       if (barra) barra.style.width = '100%';
-      if (caja) caja.classList.add('completado');
+      if (caja) {
+        caja.classList.remove('cancelado');
+        caja.classList.add('completado');
+      }
       if (titulo) titulo.textContent = 'Instalación Completa';
       if (detalle) detalle.textContent = mensajeDetalle;
+      if (controles) controles.classList.add('hidden');
       actualizarVisibilidadOpcionInstalar();
     }
 
-    async function abrirSeccionInstalarApp() {
-      cerrarMenuHamburguesa();
-      cambiarTab('instalar', false);
+    function marcarInstalacionCanceladaUI(mensajeDetalle = 'No se pudo instalar la aplicación.') {
+      clearTimeout(timerProgresoInstalacion);
+      clearTimeout(timerCompletarInstalacion);
+      const caja = document.getElementById('cajaEstadoInstalacion');
+      const titulo = document.getElementById('textoEstadoInstalacion');
+      const barra = document.getElementById('barraProgresoInstalacion');
+      const detalle = document.getElementById('detalleEstadoInstalacion');
+      const controles = document.getElementById('controlesInstalarPwa');
+      const btnInst = document.getElementById('btnConfirmarInstalarPwa');
+      const btnCanc = document.getElementById('btnCancelarInstalarPwa');
 
+      if (barra) barra.style.width = '100%';
+      if (caja) {
+        caja.classList.remove('completado');
+        caja.classList.add('cancelado');
+      }
+      if (titulo) titulo.textContent = 'No se pudo instalar la aplicación';
+      if (detalle) detalle.textContent = mensajeDetalle;
+      if (controles) controles.classList.remove('hidden');
+      if (btnInst) btnInst.disabled = false;
+      if (btnCanc) btnCanc.disabled = false;
+      actualizarVisibilidadOpcionInstalar();
+    }
+
+    function cancelarInstalacionPwa() {
+      marcarInstalacionCanceladaUI('Cancelaste la instalación de la aplicación.');
+    }
+
+    async function confirmarInstalacionPwa() {
       clearTimeout(timerProgresoInstalacion);
       clearTimeout(timerCompletarInstalacion);
 
@@ -2890,21 +3100,23 @@
       const titulo = document.getElementById('textoEstadoInstalacion');
       const barra = document.getElementById('barraProgresoInstalacion');
       const detalle = document.getElementById('detalleEstadoInstalacion');
+      const btnInst = document.getElementById('btnConfirmarInstalarPwa');
+      const btnCanc = document.getElementById('btnCancelarInstalarPwa');
 
-      if (caja) caja.classList.remove('completado');
+      if (caja) caja.classList.remove('completado', 'cancelado');
       if (titulo) titulo.textContent = 'Instalando...';
       if (barra) {
-        barra.style.width = '15%';
+        barra.style.width = '20%';
         requestAnimationFrame(() => {
           barra.style.width = '65%';
         });
       }
-      if (detalle) detalle.textContent = 'Configurando acceso directo y caché de la app...';
+      if (detalle) detalle.textContent = 'Esperando confirmación de instalación...';
+      if (btnInst) btnInst.disabled = true;
+      if (btnCanc) btnCanc.disabled = true;
 
       if (estaAppInstalada()) {
-        timerCompletarInstalacion = setTimeout(() => {
-          marcarInstalacionCompletaUI('HogarApp ya se encuentra abierta en modo app instalada.');
-        }, 650);
+        marcarInstalacionCompletaUI('HogarApp ya se encuentra instalada en este dispositivo.');
         return;
       }
 
@@ -2918,29 +3130,43 @@
           if (choice && choice.outcome === 'accepted') {
             if (barra) barra.style.width = '90%';
             timerCompletarInstalacion = setTimeout(() => {
-              marcarInstalacionCompletaUI('La app se agregó a tu dispositivo.');
-            }, 600);
+              marcarInstalacionCompletaUI('La app se instaló correctamente en tu dispositivo.');
+            }, 400);
           } else {
-            timerCompletarInstalacion = setTimeout(() => {
-              marcarInstalacionCompletaUI('Puedes completar la instalación desde el menú del navegador.');
-            }, 650);
+            marcarInstalacionCanceladaUI('Cancelaste el cuadro de instalación de la aplicación.');
           }
         } catch (_) {
-          timerCompletarInstalacion = setTimeout(() => {
-            marcarInstalacionCompletaUI('Puedes instalar HogarApp desde el menú de tu navegador.');
-          }, 650);
+          if (btnInst) btnInst.disabled = false;
+          if (btnCanc) btnCanc.disabled = false;
+          if (caja) caja.classList.remove('completado', 'cancelado');
+          if (titulo) titulo.textContent = 'Instalar HogarApp';
+          if (detalle) detalle.textContent = 'No se pudo abrir el cuadro de instalación. Puedes reintentar o cancelar.';
         }
         return;
       }
 
       const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       timerCompletarInstalacion = setTimeout(() => {
-        if (esIos) {
-          marcarInstalacionCompletaUI('Toca Compartir y luego "Agregar a inicio" para reinstalar.');
-        } else {
-          marcarInstalacionCompletaUI('Si el navegador no mostró el aviso automático, usa "Instalar aplicación" en su menú.');
+        if (estaAppInstalada()) {
+          marcarInstalacionCompletaUI('La app se instaló correctamente en tu dispositivo.');
+          return;
         }
-      }, 950);
+        if (btnInst) btnInst.disabled = false;
+        if (btnCanc) btnCanc.disabled = false;
+        if (caja) caja.classList.remove('completado', 'cancelado');
+        if (titulo) titulo.textContent = 'Instalar HogarApp';
+        if (detalle) {
+          detalle.textContent = esIos
+            ? 'En iOS toca Compartir y luego "Agregar a inicio", o presiona Cancelar.'
+            : 'El navegador aún no habilitó el aviso automático. Puedes reintentar o presionar Cancelar.';
+        }
+      }, 650);
+    }
+
+    async function abrirSeccionInstalarApp() {
+      cerrarMenuHamburguesa();
+      cambiarTab('instalar', false);
+      prepararVistaInstalarOpciones();
     }
 
     window.addEventListener('beforeinstallprompt', e => {
@@ -2951,6 +3177,10 @@
       }
       deferredInstallPrompt = e;
       actualizarVisibilidadOpcionInstalar();
+      const vistaInstalar = document.getElementById('vista-instalar');
+      if (vistaInstalar && !vistaInstalar.classList.contains('hidden')) {
+        prepararVistaInstalarOpciones();
+      }
     });
 
     window.addEventListener('appinstalled', () => {
@@ -2986,12 +3216,13 @@
       ]
     };
 
-    let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], papelera: [], semanaActual: '' };
+    let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], wifi: [], papelera: [], semanaActual: '' };
     let filtroBuses = 'todos';
     let filtroPapelera = 'avisos';
     let reglaEditandoFila = null;
     let pendienteEditandoFila = null;
     let notaEditandoFila = null;
+    let wifiEditandoFila = null;
     let tempIdCounter = -1;
     let procesandoCola = false;
     let actualizandoEnCurso = false;
@@ -3005,13 +3236,15 @@
       movimientos: new Set(),
       despensa: new Set(),
       pendientes: new Set(),
-      notas: new Set()
+      notas: new Set(),
+      wifi: new Set()
     };
 
     const borradosPendientesPorTexto = {
       despensa: new Set(),
       pendientes: new Set(),
-      notas: new Set()
+      notas: new Set(),
+      wifi: new Set()
     };
 
     function normalizarItemDespensa(it, idx = 0) {
@@ -3059,6 +3292,7 @@
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa).filter(i => !estaEliminado('despensa', i, 'producto'));
       estadoApp.pendientes = (estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p, 'texto'));
       estadoApp.notas = (estadoApp.notas || []).filter(n => !estaEliminado('notas', n, 'texto'));
+      estadoApp.wifi = (estadoApp.wifi || []).filter(w => !estaEliminado('wifi', w, 'nombre'));
       estadoApp.papelera = Array.isArray(estadoApp.papelera) ? estadoApp.papelera : [];
     }
 
@@ -3069,6 +3303,7 @@
       if (Array.isArray(data.despensa)) estadoApp.despensa = normalizarListaDespensa(data.despensa);
       if (Array.isArray(data.pendientes)) estadoApp.pendientes = data.pendientes;
       if (Array.isArray(data.notas)) estadoApp.notas = data.notas;
+      if (Array.isArray(data.wifi)) estadoApp.wifi = data.wifi;
       if (Array.isArray(data.papelera)) estadoApp.papelera = data.papelera;
       if (data.semanaActual) estadoApp.semanaActual = data.semanaActual;
       if (data.hoy) estadoApp.hoy = data.hoy;
@@ -3103,6 +3338,7 @@
           despensa: normalizarListaDespensa(estadoApp.despensa),
           pendientes: Array.isArray(estadoApp.pendientes) ? estadoApp.pendientes : [],
           notas: Array.isArray(estadoApp.notas) ? estadoApp.notas : [],
+          wifi: Array.isArray(estadoApp.wifi) ? estadoApp.wifi : [],
           papelera: Array.isArray(estadoApp.papelera) ? estadoApp.papelera : []
         }));
       } catch (_) {}
@@ -3357,6 +3593,7 @@
         despensa: { titulo: 'Despensa', icono: document.getElementById('brandSecDespensaIcon') },
         pendientes: { titulo: 'Pendientes', icono: document.getElementById('brandSecPendientesIcon') },
         notas: { titulo: 'Notas', icono: document.getElementById('brandSecNotasIcon') },
+        wifi: { titulo: 'Wi-Fi', icono: document.getElementById('brandSecWifiIcon') },
         reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
         papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
         tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
@@ -3410,6 +3647,7 @@
       actualizarVisibilidadOpcionInstalar();
       if (destino === 'autobuses') renderHorariosAutobuses(true);
       if (destino === 'papelera') renderPapelera();
+      if (destino === 'instalar') prepararVistaInstalarOpciones();
       if (persistir) guardarUltimaSeccion(destino);
       cerrarMenuHamburguesa();
     }
@@ -3676,6 +3914,7 @@
             despensa: normalizarListaDespensa(parsed.despensa),
             pendientes: Array.isArray(parsed.pendientes) ? parsed.pendientes : [],
             notas: Array.isArray(parsed.notas) ? parsed.notas : [],
+            wifi: Array.isArray(parsed.wifi) ? parsed.wifi : [],
             papelera: Array.isArray(parsed.papelera) ? parsed.papelera : []
           };
           cargandoInicialActivo = false;
@@ -3716,9 +3955,11 @@
           eliminadosRecientes.despensa.clear();
           eliminadosRecientes.pendientes.clear();
           eliminadosRecientes.notas.clear();
+          eliminadosRecientes.wifi.clear();
           borradosPendientesPorTexto.despensa.clear();
           borradosPendientesPorTexto.pendientes.clear();
           borradosPendientesPorTexto.notas.clear();
+          borradosPendientesPorTexto.wifi.clear();
         }
 
         _ultimaSyncSilenciosaMs = Date.now();
@@ -3750,6 +3991,7 @@
       reglas: '',
       pendientes: '',
       notas: '',
+      wifi: '',
       papelera: ''
     };
 
@@ -3786,6 +4028,12 @@
       if (forzar || fNotas !== _firmasRender.notas) {
         _firmasRender.notas = fNotas;
         renderNotas();
+      }
+
+      const fWifi = JSON.stringify({ w: estadoApp.wifi || [], c: cargandoInicialActivo });
+      if (forzar || fWifi !== _firmasRender.wifi) {
+        _firmasRender.wifi = fWifi;
+        renderWifi();
       }
 
       const fPap = JSON.stringify({ p: estadoApp.papelera || [], cat: filtroPapelera, c: cargandoInicialActivo });
@@ -3937,129 +4185,96 @@
       if (!items.length) {
         cont.innerHTML = crearEstadoVacio(
           'Tu Despensa Está Vacía',
-          'Agrega arriba los productos de la semana para llevar el control al comprar.',
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.7"></circle><circle cx="18" cy="20" r="1.7"></circle><path d="M2 3h3l2.4 11.5a2 2 0 0 0 2 1.5h8.8a2 2 0 0 0 1.95-1.55L22 7H6.2"></path></svg>'
+          'Agrega productos y cantidades arriba para armar tu lista semanal.',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>'
         );
         return;
       }
 
-      cont.innerHTML = items.map(it => {
-        const prodCapitalizado = capitalizarPalabras(it.producto);
-        const cantTexto = it.cantidad ? ` <span class="sub tabular">(${it.cantidad})</span>` : '';
-        const completado = it.estado === 'Comprado';
+      const ordenados = items.map((it, idx) => ({ it, idx })).sort((a, b) => {
+        const compA = a.it.estado === 'Comprado' ? 1 : 0;
+        const compB = b.it.estado === 'Comprado' ? 1 : 0;
+        return compA !== compB ? compA - compB : a.idx - b.idx;
+      });
+
+      cont.innerHTML = ordenados.map(({ it }) => {
+        const comprado = it.estado === 'Comprado';
+        const cantTexto = it.cantidad ? `<span class="badge b-info tabular">${it.cantidad}</span>` : '';
         return `
-          <div id="item-desp-${it.fila}" class="card compacta row no-wrap ${completado ? 'item-completado' : ''}">
-            <label class="item-check">
-              <input type="checkbox" ${completado ? 'checked' : ''} onchange="toggleCheckDespensa(${it.fila}, this.checked)" />
-              <span class="prod-texto"><b>${prodCapitalizado}</b>${cantTexto}</span>
-            </label>
-            <button class="btn danger sm" style="flex-shrink:0;" aria-label="Eliminar producto" onclick="solicitarBorrarItem(${it.fila}, this)">✕</button>
+          <div id="item-desp-${it.fila}" class="card compacta ${comprado ? 'item-completado' : ''}">
+            <div class="row no-wrap">
+              <label class="item-check">
+                <input type="checkbox" ${comprado ? 'checked' : ''} onchange="toggleComprado(${it.fila}, this.checked, this)">
+                <span class="prod-texto">${it.producto}</span>
+                ${cantTexto}
+              </label>
+              <button class="btn danger sm" aria-label="Eliminar producto" onclick="eliminarItemDespensa(${it.fila}, this)">✕</button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    function toggleCheckDespensa(fila, checked) {
-      estadoApp.despensa = (estadoApp.despensa || []).map(i =>
-        i.fila === fila ? { ...i, estado: checked ? 'Comprado' : 'Pendiente' } : i
-      );
-      _firmasRender.despensa = JSON.stringify({ d: estadoApp.despensa || [], c: cargandoInicialActivo });
-      guardarCacheLocal();
-      actualizarContadoresNavegacion();
-      const cardEl = document.getElementById(`item-desp-${fila}`);
-      if (cardEl) {
-        cardEl.classList.toggle('item-completado', checked);
-      } else {
-        renderDespensa();
-      }
-      if (fila > 0) {
-        sincronizarFondo({ action: 'toggleItemDespensa', fila, comprado: checked }, 'Guardado en cola offline', aplicarRespuestaUnificada);
-      }
-    }
-
-    function limpiarTodaDespensa() {
-      const items = estadoApp.despensa || [];
-      if (!items.length) return;
-      const filas = [];
-      estadoApp.papelera = estadoApp.papelera || [];
-      items.forEach(i => {
-        marcarEliminado('despensa', i.fila, i.producto);
-        estadoApp.papelera.unshift({
-          fila: tempIdCounter--,
-          categoria: 'despensa',
-          fechaEliminado: new Date().toISOString().slice(0, 10),
-          diasRestantes: DIAS_RETENCION_PAPELERA,
-          datos: { ...i, eliminadoTimestamp: Date.now() }
-        });
-        if (i.fila > 0) filas.push(i.fila);
-      });
-      estadoApp.despensa = [];
-      guardarCacheLocal();
-      renderDespensa();
-      renderPapelera();
-      actualizarContadoresNavegacion();
-      mostrarToast('Despensa enviada a papelera');
-
-      filas.forEach(fila => {
-        sincronizarFondo({ action: 'eliminarItemDespensa', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
-          limpiarMarcaEliminado('despensa', fila, '');
-          aplicarRespuestaUnificada(data);
-        });
-      });
-    }
-
     async function agregarItem() {
-      const producto = capitalizarPalabras(document.getElementById('prodNombre').value.trim());
-      if (!producto) return mostrarToast('Escribe un producto');
-      const cantidad = document.getElementById('prodCantidad').value.trim();
-      const semana = estadoApp.semanaActual || '';
       const btn = document.getElementById('btnAgregarDespensa');
+      const prodInput = document.getElementById('prodNombre');
+      const cantInput = document.getElementById('prodCantidad');
+      const prod = capitalizarPalabras(prodInput.value.trim());
+      const cant = cantInput.value.trim();
+      if (!prod) return mostrarToast('Escribe un producto');
 
-      limpiarMarcaEliminado('despensa', null, producto);
-      estadoApp.despensa = estadoApp.despensa || [];
-      estadoApp.despensa.unshift({
-        fila: tempIdCounter--,
-        semana,
-        producto,
-        categoria: 'General',
-        cantidad,
-        estado: 'Pendiente',
-        frecuente: 'NO'
-      });
+      const tempFila = tempIdCounter--;
+      estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
+      estadoApp.despensa.push({ fila: tempFila, producto: prod, cantidad: cant, estado: 'Pendiente' });
+      prodInput.value = '';
+      cantInput.value = '';
       guardarCacheLocal();
-
-      document.getElementById('prodNombre').value = '';
-      document.getElementById('prodCantidad').value = '';
       renderDespensa();
       actualizarContadoresNavegacion();
+      mostrarToast('Producto agregado');
 
-      btn.className = 'btn completado full';
-      btn.innerHTML = `<span class="check-pop">✓</span> Agregado`;
-      setTimeout(() => {
-        btn.className = 'btn full';
-        btn.innerHTML = 'Agregar';
-      }, 360);
-      mostrarToast(`Agregado: ${producto}`);
-
+      btn.disabled = true;
       sincronizarFondo({
         action: 'agregarItemDespensa',
-        semana,
-        item: { producto, categoria: 'General', cantidad }
-      }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+        semana: estadoApp.semanaActual,
+        item: { producto: prod, cantidad: cant }
+      }, 'Guardado en cola offline');
+      btn.disabled = false;
     }
 
-    function solicitarBorrarItem(fila, btnEl) {
-      const item = (estadoApp.despensa || []).find(i => i.fila === fila);
-      abrirModalConfirmacion(
-        '¿Eliminar producto?',
-        `Se moverá ${item ? `"${capitalizarPalabras(item.producto)}"` : 'este producto'} a la papelera por 30 días.`,
-        () => borrarItem(fila, btnEl)
-      );
+    async function toggleComprado(fila, comprado, checkboxEl) {
+      if (checkboxEl) checkboxEl.disabled = true;
+      estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
+      const item = estadoApp.despensa.find(i => Number(i.fila) === Number(fila));
+      if (item) {
+        item.estado = comprado ? 'Comprado' : 'Pendiente';
+        const tarjeta = document.getElementById(`item-desp-${fila}`);
+        if (tarjeta) {
+          tarjeta.classList.toggle('item-completado', comprado);
+          if (comprado) {
+            const txt = tarjeta.querySelector('.prod-texto');
+            if (txt) {
+              txt.classList.remove('check-pop');
+              void txt.offsetWidth;
+              txt.classList.add('check-pop');
+            }
+          }
+        }
+        guardarCacheLocal();
+        actualizarContadoresNavegacion();
+        setTimeout(() => { renderDespensa(); }, 220);
+      }
+
+      if (Number(fila) > 0) {
+        sincronizarFondo({ action: 'toggleItemDespensa', fila: Number(fila), comprado }, 'Guardado en cola offline');
+      }
+      if (checkboxEl) checkboxEl.disabled = false;
     }
 
-    async function borrarItem(fila, btnEl) {
+    async function eliminarItemDespensa(fila, btnEl) {
       if (btnEl) btnEl.disabled = true;
-      const itemObjetivo = (estadoApp.despensa || []).find(i => i.fila === fila);
+      estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
+      const itemObjetivo = estadoApp.despensa.find(i => Number(i.fila) === Number(fila));
       const prodObjetivo = itemObjetivo ? itemObjetivo.producto : '';
       marcarEliminado('despensa', fila, prodObjetivo);
 
@@ -4077,196 +4292,193 @@
           categoria: 'despensa',
           fechaEliminado: new Date().toISOString().slice(0, 10),
           diasRestantes: DIAS_RETENCION_PAPELERA,
-          datos: { ...itemObjetivo, eliminadoTimestamp: Date.now() }
+          datos: { ...itemObjetivo, semana: estadoApp.semanaActual, eliminadoTimestamp: Date.now() }
         });
       }
 
-      estadoApp.despensa = (estadoApp.despensa || []).filter(i => !estaEliminado('despensa', i, 'producto'));
+      estadoApp.despensa = estadoApp.despensa.filter(i => !estaEliminado('despensa', i, 'producto'));
       guardarCacheLocal();
       renderDespensa();
       renderPapelera();
       actualizarContadoresNavegacion();
       mostrarToast('Movido a papelera');
 
-      if (fila > 0) {
-        sincronizarFondo({ action: 'eliminarItemDespensa', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
+      if (Number(fila) > 0) {
+        sincronizarFondo({ action: 'eliminarItemDespensa', fila: Number(fila), moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('despensa', fila, prodObjetivo);
           aplicarRespuestaUnificada(data);
         });
       }
     }
 
-    function actualizarModoEdicionPendienteUI() {
-      const editando = pendienteEditandoFila !== null;
-      const titulo = document.getElementById('tituloFormPendiente');
-      const btnCancel = document.getElementById('btnCancelarEdicionPendiente');
-      const btnGuardar = document.getElementById('btnGuardarPendiente');
-      if (titulo) titulo.textContent = editando ? 'Editando Pendiente' : 'Nuevo Pendiente';
-      if (btnCancel) btnCancel.classList.toggle('hidden', !editando);
-      if (btnGuardar && !btnGuardar.classList.contains('completado')) {
-        btnGuardar.textContent = editando ? 'Actualizar Pendiente' : 'Guardar Pendiente';
+    async function limpiarTodaDespensa() {
+      estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
+      const actuales = estadoApp.despensa.filter(i => !estaEliminado('despensa', i, 'producto'));
+      if (!actuales.length) return mostrarToast('La despensa ya está vacía');
+
+      actuales.forEach(i => marcarEliminado('despensa', i.fila, i.producto));
+      estadoApp.papelera = estadoApp.papelera || [];
+      const hoyStr = new Date().toISOString().slice(0, 10);
+      actuales.forEach(i => {
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'despensa',
+          fechaEliminado: hoyStr,
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...i, semana: estadoApp.semanaActual, eliminadoTimestamp: Date.now() }
+        });
+      });
+
+      estadoApp.despensa = [];
+      guardarCacheLocal();
+      renderDespensa();
+      renderPapelera();
+      actualizarContadoresNavegacion();
+      mostrarToast('Despensa movida a papelera');
+
+      for (const it of actuales) {
+        if (Number(it.fila) > 0) {
+          sincronizarFondo({ action: 'eliminarItemDespensa', fila: Number(it.fila), moverAPapelera: true }, 'Guardado en cola offline', data => {
+            limpiarMarcaEliminado('despensa', it.fila, it.producto);
+            aplicarRespuestaUnificada(data);
+          });
+        }
       }
     }
 
     function cancelarEdicionPendiente() {
       pendienteEditandoFila = null;
-      const input = document.getElementById('pendienteTexto');
-      if (input) input.value = '';
-      actualizarModoEdicionPendienteUI();
-      mostrarToast('Edición cancelada');
+      document.getElementById('pendienteTexto').value = '';
+      document.getElementById('tituloFormPendiente').textContent = 'Nuevo Pendiente';
+      document.getElementById('btnGuardarPendiente').textContent = 'Guardar Pendiente';
+      document.getElementById('btnCancelarEdicionPendiente').classList.add('hidden');
     }
 
-    function prepararEdicionPendiente(fila) {
-      const item = (estadoApp.pendientes || []).find(p => p.fila === fila);
+    function iniciarEdicionPendiente(fila) {
+      const item = (estadoApp.pendientes || []).find(p => Number(p.fila) === Number(fila));
       if (!item) return;
-      pendienteEditandoFila = fila;
+      pendienteEditandoFila = Number(fila);
       const input = document.getElementById('pendienteTexto');
-      input.value = capitalizarPalabras(item.texto);
+      input.value = item.texto;
+      document.getElementById('tituloFormPendiente').textContent = 'Editar Pendiente';
+      document.getElementById('btnGuardarPendiente').textContent = 'Guardar Cambios';
+      document.getElementById('btnCancelarEdicionPendiente').classList.remove('hidden');
       input.focus();
-      actualizarModoEdicionPendienteUI();
-      mostrarToast('Editando pendiente');
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function renderPendientes() {
-      const items = (estadoApp.pendientes || [])
-        .filter(p => !estaEliminado('pendientes', p, 'texto'))
-        .map(p => ({ ...p, _completado: p.estado === 'Completado' }))
-        .sort((a, b) => (a._completado === b._completado ? 0 : (a._completado ? 1 : -1)));
-
+      const lista = (estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p, 'texto'));
       const cont = document.getElementById('listaPendientes');
 
-      if (cargandoInicialActivo && !items.length) {
+      if (cargandoInicialActivo && !lista.length) {
         cont.innerHTML = renderEsqueletosCarga(3);
         return;
       }
 
-      if (!items.length) {
+      if (!lista.length) {
         cont.innerHTML = crearEstadoVacio(
           'Sin Pendientes Por Ahora',
-          'Anota aquí tareas del hogar o recordatorios rápidos para mantener todo en orden.',
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M8 12l2.2 2.2L16 9"></path></svg>'
+          'Anota aquí tus tareas del día o del hogar para llevar control.',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>'
         );
         return;
       }
 
-      cont.innerHTML = items.map(p => `
-        <div id="item-pend-${p.fila}" class="card compacta row no-wrap ${p._completado ? 'item-completado' : ''}">
-          <label class="item-check">
-            <input type="checkbox" ${p._completado ? 'checked' : ''} onchange="toggleCheckPendiente(${p.fila}, this.checked)" />
-            <div style="min-width:0; flex:1;">
-              <div class="prod-texto"><b>${capitalizarPalabras(p.texto)}</b></div>
+      cont.innerHTML = lista.map(p => {
+        const completado = p.estado === 'Completado';
+        return `
+          <div id="item-pend-${p.fila}" class="card compacta ${completado ? 'item-completado' : ''}">
+            <div class="row no-wrap">
+              <label class="item-check">
+                <input type="checkbox" ${completado ? 'checked' : ''} onchange="togglePendiente(${p.fila}, this.checked, this)">
+                <span class="prod-texto">${p.texto}</span>
+              </label>
+              <div class="item-acciones">
+                <button class="btn secondary sm" aria-label="Editar pendiente" onclick="iniciarEdicionPendiente(${p.fila})">✎</button>
+                <button class="btn danger sm" aria-label="Eliminar pendiente" onclick="eliminarPendiente(${p.fila}, this)">✕</button>
+              </div>
             </div>
-          </label>
-          <div class="item-acciones">
-            <button class="btn secondary sm" aria-label="Editar pendiente" onclick="prepararEdicionPendiente(${p.fila})">✎</button>
-            <button class="btn danger sm" aria-label="Eliminar pendiente" onclick="solicitarBorrarPendiente(${p.fila}, this)">✕</button>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function agregarPendiente() {
-      const texto = capitalizarPalabras(document.getElementById('pendienteTexto').value.trim());
-      if (!texto) return mostrarToast('Escribe un pendiente');
       const btn = document.getElementById('btnGuardarPendiente');
-      const filaEditar = pendienteEditandoFila;
+      const input = document.getElementById('pendienteTexto');
+      const texto = capitalizarPalabras(input.value.trim());
+      if (!texto) return mostrarToast('Escribe un pendiente');
 
-      limpiarMarcaEliminado('pendientes', null, texto);
+      btn.disabled = true;
       estadoApp.pendientes = estadoApp.pendientes || [];
 
-      if (filaEditar !== null) {
-        estadoApp.pendientes = estadoApp.pendientes.map(p => p.fila === filaEditar ? { ...p, texto } : p);
-        pendienteEditandoFila = null;
+      if (pendienteEditandoFila !== null) {
+        const filaEd = pendienteEditandoFila;
+        const itemExistente = estadoApp.pendientes.find(p => Number(p.fila) === filaEd);
+        const textoAnterior = itemExistente ? itemExistente.texto : '';
+        if (itemExistente) itemExistente.texto = texto;
+        cancelarEdicionPendiente();
         guardarCacheLocal();
-        document.getElementById('pendienteTexto').value = '';
-        actualizarModoEdicionPendienteUI();
         renderPendientes();
         actualizarContadoresNavegacion();
-
-        btn.className = 'btn completado full';
-        btn.innerHTML = `<span class="check-pop">✓</span> Actualizado`;
-        setTimeout(() => {
-          btn.className = 'btn full';
-          btn.innerHTML = 'Guardar Pendiente';
-        }, 360);
         mostrarToast('Pendiente actualizado');
 
-        if (filaEditar > 0) sincronizarFondo({ action: 'eliminarPendiente', fila: filaEditar, moverAPapelera: false });
-        sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+        if (filaEd > 0) {
+          sincronizarFondo({ action: 'eliminarPendiente', fila: filaEd, moverAPapelera: false }, 'Guardado en cola offline', () => {
+            sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline');
+          });
+        } else {
+          limpiarMarcaEliminado('pendientes', filaEd, textoAnterior);
+          sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline');
+        }
+        btn.disabled = false;
         return;
       }
 
-      estadoApp.pendientes.unshift({ fila: tempIdCounter--, texto, estado: 'Pendiente' });
+      const tempFila = tempIdCounter--;
+      estadoApp.pendientes.push({ fila: tempFila, texto, estado: 'Pendiente' });
+      input.value = '';
       guardarCacheLocal();
-      document.getElementById('pendienteTexto').value = '';
       renderPendientes();
       actualizarContadoresNavegacion();
-
-      btn.className = 'btn completado full';
-      btn.innerHTML = `<span class="check-pop">✓</span> Guardado`;
-      setTimeout(() => {
-        btn.className = 'btn full';
-        btn.innerHTML = 'Guardar Pendiente';
-      }, 360);
       mostrarToast('Pendiente guardado');
 
-      sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto } }, 'Guardado en cola offline');
+      btn.disabled = false;
     }
 
-    function toggleCheckPendiente(fila, checked) {
-      estadoApp.pendientes = (estadoApp.pendientes || []).map(p =>
-        p.fila === fila ? { ...p, estado: checked ? 'Completado' : 'Pendiente' } : p
-      );
-      guardarCacheLocal();
-      renderPendientes();
-      actualizarContadoresNavegacion();
-      if (fila > 0) sincronizarFondo({ action: 'togglePendiente', fila, completado: checked }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+    async function togglePendiente(fila, completado, checkboxEl) {
+      if (checkboxEl) checkboxEl.disabled = true;
+      const item = (estadoApp.pendientes || []).find(p => Number(p.fila) === Number(fila));
+      if (item) {
+        item.estado = completado ? 'Completado' : 'Pendiente';
+        const tarjeta = document.getElementById(`item-pend-${fila}`);
+        if (tarjeta) {
+          tarjeta.classList.toggle('item-completado', completado);
+          if (completado) {
+            const txt = tarjeta.querySelector('.prod-texto');
+            if (txt) {
+              txt.classList.remove('check-pop');
+              void txt.offsetWidth;
+              txt.classList.add('check-pop');
+            }
+          }
+        }
+        guardarCacheLocal();
+        actualizarContadoresNavegacion();
+        setTimeout(() => { renderPendientes(); }, 220);
+      }
+      if (Number(fila) > 0) {
+        sincronizarFondo({ action: 'togglePendiente', fila: Number(fila), completado }, 'Guardado en cola offline');
+      }
+      if (checkboxEl) checkboxEl.disabled = false;
     }
 
-    function limpiarTodosPendientes() {
-      const items = estadoApp.pendientes || [];
-      if (!items.length) return;
-      const filas = [];
-      estadoApp.papelera = estadoApp.papelera || [];
-      items.forEach(p => {
-        marcarEliminado('pendientes', p.fila, p.texto);
-        estadoApp.papelera.unshift({
-          fila: tempIdCounter--,
-          categoria: 'pendientes',
-          fechaEliminado: new Date().toISOString().slice(0, 10),
-          diasRestantes: DIAS_RETENCION_PAPELERA,
-          datos: { ...p, eliminadoTimestamp: Date.now() }
-        });
-        if (p.fila > 0) filas.push(p.fila);
-      });
-      filas.sort((a, b) => b - a);
-      estadoApp.pendientes = [];
-      guardarCacheLocal();
-      renderPendientes();
-      renderPapelera();
-      actualizarContadoresNavegacion();
-      mostrarToast('Pendientes enviados a papelera');
-
-      filas.forEach(fila => {
-        sincronizarFondo({ action: 'eliminarPendiente', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
-          limpiarMarcaEliminado('pendientes', fila, '');
-          aplicarRespuestaUnificada(data);
-        });
-      });
-    }
-
-    function solicitarBorrarPendiente(fila, btnEl) {
-      const item = (estadoApp.pendientes || []).find(p => p.fila === fila);
-      abrirModalConfirmacion(
-        '¿Eliminar pendiente?',
-        `Se moverá ${item ? `"${capitalizarPalabras(item.texto)}"` : 'este pendiente'} a la papelera por 30 días.`,
-        () => borrarPendiente(fila, btnEl)
-      );
-    }
-
-    async function borrarPendiente(fila, btnEl) {
+    async function eliminarPendiente(fila, btnEl) {
       if (btnEl) btnEl.disabled = true;
-      const itemObjetivo = (estadoApp.pendientes || []).find(p => p.fila === fila);
+      if (Number(pendienteEditandoFila) === Number(fila)) cancelarEdicionPendiente();
+      const itemObjetivo = (estadoApp.pendientes || []).find(p => Number(p.fila) === Number(fila));
       const textoObjetivo = itemObjetivo ? itemObjetivo.texto : '';
       marcarEliminado('pendientes', fila, textoObjetivo);
 
@@ -4295,98 +4507,108 @@
       actualizarContadoresNavegacion();
       mostrarToast('Movido a papelera');
 
-      if (fila > 0) {
-        sincronizarFondo({ action: 'eliminarPendiente', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
+      if (Number(fila) > 0) {
+        sincronizarFondo({ action: 'eliminarPendiente', fila: Number(fila), moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('pendientes', fila, textoObjetivo);
           aplicarRespuestaUnificada(data);
         });
       }
     }
 
-    function actualizarModoEdicionNotaUI() {
-      const editando = notaEditandoFila !== null;
-      const titulo = document.getElementById('tituloFormNota');
-      const btnCancel = document.getElementById('btnCancelarEdicionNota');
-      const btnGuardar = document.getElementById('btnGuardarNota');
-      if (titulo) titulo.textContent = editando ? 'Editando Nota' : 'Nueva Nota';
-      if (btnCancel) btnCancel.classList.toggle('hidden', !editando);
-      if (btnGuardar && !btnGuardar.classList.contains('completado')) {
-        btnGuardar.textContent = editando ? 'Actualizar Nota' : 'Guardar Nota';
+    async function limpiarTodosPendientes() {
+      if (pendienteEditandoFila !== null) cancelarEdicionPendiente();
+      const actuales = (estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p, 'texto'));
+      if (!actuales.length) return mostrarToast('No hay pendientes');
+
+      actuales.forEach(p => marcarEliminado('pendientes', p.fila, p.texto));
+      estadoApp.papelera = estadoApp.papelera || [];
+      const hoyStr = new Date().toISOString().slice(0, 10);
+      actuales.forEach(p => {
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'pendientes',
+          fechaEliminado: hoyStr,
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...p, eliminadoTimestamp: Date.now() }
+        });
+      });
+
+      estadoApp.pendientes = [];
+      guardarCacheLocal();
+      renderPendientes();
+      renderPapelera();
+      actualizarContadoresNavegacion();
+      mostrarToast('Pendientes movidos a papelera');
+
+      for (const p of actuales) {
+        if (Number(p.fila) > 0) {
+          sincronizarFondo({ action: 'eliminarPendiente', fila: Number(p.fila), moverAPapelera: true }, 'Guardado en cola offline', data => {
+            limpiarMarcaEliminado('pendientes', p.fila, p.texto);
+            aplicarRespuestaUnificada(data);
+          });
+        }
       }
     }
 
     function cancelarEdicionNota() {
       notaEditandoFila = null;
-      const input = document.getElementById('notaTexto');
-      if (input) input.value = '';
-      actualizarModoEdicionNotaUI();
-      mostrarToast('Edición cancelada');
+      document.getElementById('notaTexto').value = '';
+      document.getElementById('tituloFormNota').textContent = 'Nueva Nota';
+      document.getElementById('btnGuardarNota').textContent = 'Guardar Nota';
+      document.getElementById('btnCancelarEdicionNota').classList.add('hidden');
     }
 
-    function prepararEdicionNota(fila) {
-      const item = (estadoApp.notas || []).find(n => n.fila === fila);
+    function iniciarEdicionNota(fila) {
+      const item = (estadoApp.notas || []).find(n => Number(n.fila) === Number(fila));
       if (!item) return;
-      notaEditandoFila = fila;
+      notaEditandoFila = Number(fila);
       const input = document.getElementById('notaTexto');
-      input.value = capitalizarPalabras(item.texto);
+      input.value = item.texto;
+      document.getElementById('tituloFormNota').textContent = 'Editar Nota';
+      document.getElementById('btnGuardarNota').textContent = 'Guardar Cambios';
+      document.getElementById('btnCancelarEdicionNota').classList.remove('hidden');
       input.focus();
-      actualizarModoEdicionNotaUI();
-      mostrarToast('Editando nota');
-    }
-
-    function toggleFijarNota(fila) {
-      const actual = (estadoApp.notas || []).find(n => n.fila === fila);
-      if (!actual) return;
-      const nuevoEstadoFijada = !Boolean(actual.fijada);
-      estadoApp.notas = (estadoApp.notas || []).map(n =>
-        n.fila === fila ? { ...n, fijada: nuevoEstadoFijada } : n
-      );
-      estadoApp.notas.sort((a, b) => (a.fijada === b.fijada ? 0 : (a.fijada ? -1 : 1)));
-      guardarCacheLocal();
-      renderNotas();
-      actualizarContadoresNavegacion();
-      mostrarToast(nuevoEstadoFijada ? 'Nota fijada arriba' : 'Nota desfijada');
-
-      if (fila > 0) {
-        sincronizarFondo({ action: 'toggleFijarNota', fila, fijada: nuevoEstadoFijada }, 'Guardado en cola offline', aplicarRespuestaUnificada);
-      }
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function renderNotas() {
-      const items = (estadoApp.notas || [])
-        .filter(n => !estaEliminado('notas', n, 'texto'))
-        .sort((a, b) => (Boolean(a.fijada) === Boolean(b.fijada) ? 0 : (a.fijada ? -1 : 1)));
+      const lista = (estadoApp.notas || []).filter(n => !estaEliminado('notas', n, 'texto'));
       const cont = document.getElementById('listaNotas');
 
-      if (cargandoInicialActivo && !items.length) {
-        cont.innerHTML = renderEsqueletosCarga(2);
+      if (cargandoInicialActivo && !lista.length) {
+        cont.innerHTML = renderEsqueletosCarga(3);
         return;
       }
 
-      if (!items.length) {
+      if (!lista.length) {
         cont.innerHTML = crearEstadoVacio(
           'Sin Notas Guardadas',
-          'Escribe aquí claves del hogar, recordatorios largos o apuntes importantes.',
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path></svg>'
+          'Escribe aquí recordatorios rápidos, claves o datos importantes del hogar.',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
         );
         return;
       }
 
-      cont.innerHTML = items.map(n => {
+      const ordenadas = lista.map((n, idx) => ({ n, idx })).sort((a, b) => {
+        const fa = a.n.fijada ? 1 : 0;
+        const fb = b.n.fijada ? 1 : 0;
+        return fa !== fb ? fb - fa : a.idx - b.idx;
+      });
+
+      cont.innerHTML = ordenadas.map(({ n }) => {
         const fijada = Boolean(n.fijada);
-        const badgeFijada = fijada ? `<span class="badge b-warn" style="margin-right:6px;">Fijada</span>` : '';
         return `
-          <div id="item-nota-${n.fila}" class="card compacta row no-wrap ${fijada ? 'nota-fijada' : ''}" style="align-items:flex-start;">
-            <div class="nota-texto">${badgeFijada}${capitalizarPalabras(n.texto)}</div>
-            <div class="item-acciones">
-              <button
-                class="btn secondary sm ${fijada ? 'fijada-activa' : ''}"
-                aria-label="${fijada ? 'Desfijar nota' : 'Fijar nota'}"
-                title="${fijada ? 'Desfijar nota' : 'Fijar nota arriba'}"
-                onclick="toggleFijarNota(${n.fila})"
-              >📌</button>
-              <button class="btn secondary sm" aria-label="Editar nota" onclick="prepararEdicionNota(${n.fila})">✎</button>
-              <button class="btn danger sm" aria-label="Eliminar nota" onclick="solicitarBorrarNota(${n.fila}, this)">✕</button>
+          <div id="item-nota-${n.fila}" class="card compacta ${fijada ? 'nota-fijada' : ''}">
+            <div class="row no-wrap" style="align-items:flex-start;">
+              <div style="flex:1; min-width:0;">
+                <div class="nota-texto">${n.texto}</div>
+                <div class="sub tabular" style="margin-top:4px;">${formatearFechaTexto(n.fecha)}</div>
+              </div>
+              <div class="item-acciones">
+                <button class="btn secondary sm ${fijada ? 'fijada-activa' : ''}" aria-label="${fijada ? 'Desfijar nota' : 'Fijar nota'}" title="${fijada ? 'Desfijar nota' : 'Fijar nota'}" onclick="toggleFijarNota(${n.fila}, ${!fijada}, this)">📌</button>
+                <button class="btn secondary sm" aria-label="Editar nota" onclick="iniciarEdicionNota(${n.fila})">✎</button>
+                <button class="btn danger sm" aria-label="Eliminar nota" onclick="eliminarNota(${n.fila}, this)">✕</button>
+              </div>
             </div>
           </div>
         `;
@@ -4394,95 +4616,70 @@
     }
 
     async function agregarNota() {
-      const texto = capitalizarPalabras(document.getElementById('notaTexto').value.trim());
-      if (!texto) return mostrarToast('Escribe una nota');
       const btn = document.getElementById('btnGuardarNota');
-      const filaEditar = notaEditandoFila;
+      const input = document.getElementById('notaTexto');
+      const texto = capitalizarPalabras(input.value.trim());
+      if (!texto) return mostrarToast('Escribe una nota');
 
-      limpiarMarcaEliminado('notas', null, texto);
+      btn.disabled = true;
       estadoApp.notas = estadoApp.notas || [];
 
-      if (filaEditar !== null) {
-        const prev = estadoApp.notas.find(n => n.fila === filaEditar);
-        const fijadaPrev = prev ? Boolean(prev.fijada) : false;
-        estadoApp.notas = estadoApp.notas.map(n => n.fila === filaEditar ? { ...n, texto, fijada: fijadaPrev } : n);
-        notaEditandoFila = null;
+      if (notaEditandoFila !== null) {
+        const filaEd = notaEditandoFila;
+        const itemExistente = estadoApp.notas.find(n => Number(n.fila) === filaEd);
+        const textoAnterior = itemExistente ? itemExistente.texto : '';
+        const fijadaActual = itemExistente ? Boolean(itemExistente.fijada) : false;
+        if (itemExistente) itemExistente.texto = texto;
+        cancelarEdicionNota();
         guardarCacheLocal();
-        document.getElementById('notaTexto').value = '';
-        actualizarModoEdicionNotaUI();
         renderNotas();
         actualizarContadoresNavegacion();
-
-        btn.className = 'btn completado full';
-        btn.innerHTML = `<span class="check-pop">✓</span> Actualizada`;
-        setTimeout(() => {
-          btn.className = 'btn full';
-          btn.innerHTML = 'Guardar Nota';
-        }, 360);
         mostrarToast('Nota actualizada');
 
-        if (filaEditar > 0) sincronizarFondo({ action: 'eliminarNota', fila: filaEditar, moverAPapelera: false });
-        sincronizarFondo({ action: 'agregarNota', nota: { texto, fijada: fijadaPrev } }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+        if (filaEd > 0) {
+          sincronizarFondo({ action: 'eliminarNota', fila: filaEd, moverAPapelera: false }, 'Guardado en cola offline', () => {
+            sincronizarFondo({ action: 'agregarNota', nota: { texto, fijada: fijadaActual } }, 'Guardado en cola offline');
+          });
+        } else {
+          limpiarMarcaEliminado('notas', filaEd, textoAnterior);
+          sincronizarFondo({ action: 'agregarNota', nota: { texto, fijada: fijadaActual } }, 'Guardado en cola offline');
+        }
+        btn.disabled = false;
         return;
       }
 
-      estadoApp.notas.push({ fila: tempIdCounter--, texto, fijada: false });
-      estadoApp.notas.sort((a, b) => (Boolean(a.fijada) === Boolean(b.fijada) ? 0 : (a.fijada ? -1 : 1)));
+      const tempFila = tempIdCounter--;
+      estadoApp.notas.unshift({ fila: tempFila, texto, fecha: new Date().toISOString().slice(0, 10), fijada: false });
+      input.value = '';
       guardarCacheLocal();
-      document.getElementById('notaTexto').value = '';
       renderNotas();
       actualizarContadoresNavegacion();
-
-      btn.className = 'btn completado full';
-      btn.innerHTML = `<span class="check-pop">✓</span> Guardada`;
-      setTimeout(() => {
-        btn.className = 'btn full';
-        btn.innerHTML = 'Guardar Nota';
-      }, 360);
       mostrarToast('Nota guardada');
 
-      sincronizarFondo({ action: 'agregarNota', nota: { texto, fijada: false } }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      sincronizarFondo({ action: 'agregarNota', nota: { texto, fijada: false } }, 'Guardado en cola offline');
+      btn.disabled = false;
     }
 
-    function limpiarTodasNotas() {
-      const items = estadoApp.notas || [];
-      if (!items.length) return;
-      const filas = [];
-      estadoApp.papelera = estadoApp.papelera || [];
-      items.forEach(n => {
-        marcarEliminado('notas', n.fila, n.texto);
-        estadoApp.papelera.unshift({
-          fila: tempIdCounter--,
-          categoria: 'notas',
-          fechaEliminado: new Date().toISOString().slice(0, 10),
-          diasRestantes: DIAS_RETENCION_PAPELERA,
-          datos: { ...n, eliminadoTimestamp: Date.now() }
-        });
-        if (n.fila > 0) filas.push(n.fila);
-      });
-      filas.sort((a, b) => b - a);
-      estadoApp.notas = [];
-      guardarCacheLocal();
-      renderNotas();
-      renderPapelera();
-      actualizarContadoresNavegacion();
-      mostrarToast('Notas enviadas a papelera');
-
-      filas.forEach(fila => {
-        sincronizarFondo({ action: 'eliminarNota', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
-          limpiarMarcaEliminado('notas', fila, '');
-          aplicarRespuestaUnificada(data);
-        });
-      });
-    }
-
-    function solicitarBorrarNota(fila, btnEl) {
-      abrirModalConfirmacion('¿Eliminar nota?', 'Esta nota se moverá a la papelera por 30 días.', () => borrarNota(fila, btnEl));
-    }
-
-    async function borrarNota(fila, btnEl) {
+    async function toggleFijarNota(fila, fijada, btnEl) {
       if (btnEl) btnEl.disabled = true;
-      const itemObjetivo = (estadoApp.notas || []).find(n => n.fila === fila);
+      const item = (estadoApp.notas || []).find(n => Number(n.fila) === Number(fila));
+      if (item) {
+        item.fijada = Boolean(fijada);
+        guardarCacheLocal();
+        renderNotas();
+        actualizarContadoresNavegacion();
+        mostrarToast(fijada ? 'Nota fijada arriba' : 'Nota desfijada');
+      }
+      if (Number(fila) > 0) {
+        sincronizarFondo({ action: 'toggleFijarNota', fila: Number(fila), fijada: Boolean(fijada) }, 'Guardado en cola offline');
+      }
+      if (btnEl) btnEl.disabled = false;
+    }
+
+    async function eliminarNota(fila, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      if (Number(notaEditandoFila) === Number(fila)) cancelarEdicionNota();
+      const itemObjetivo = (estadoApp.notas || []).find(n => Number(n.fila) === Number(fila));
       const textoObjetivo = itemObjetivo ? itemObjetivo.texto : '';
       marcarEliminado('notas', fila, textoObjetivo);
 
@@ -4509,24 +4706,236 @@
       renderNotas();
       renderPapelera();
       actualizarContadoresNavegacion();
-      mostrarToast('Movida a papelera');
+      mostrarToast('Movido a papelera');
 
-      if (fila > 0) {
-        sincronizarFondo({ action: 'eliminarNota', fila, moverAPapelera: true }, 'Guardado en cola offline', data => {
+      if (Number(fila) > 0) {
+        sincronizarFondo({ action: 'eliminarNota', fila: Number(fila), moverAPapelera: true }, 'Guardado en cola offline', data => {
           limpiarMarcaEliminado('notas', fila, textoObjetivo);
           aplicarRespuestaUnificada(data);
         });
       }
     }
 
-    function actualizarModoEdicionAgendaUI() {
-      const editando = reglaEditandoFila !== null;
-      const titulo = document.getElementById('tituloFormAgenda');
-      const btnCancel = document.getElementById('btnCancelarEdicionAgenda');
-      const btnGuardar = document.getElementById('btnGuardarRegla');
-      if (titulo) titulo.textContent = editando ? 'Editando Evento' : 'Agenda';
-      if (btnCancel) btnCancel.classList.toggle('hidden', !editando);
-      if (btnGuardar) btnGuardar.textContent = editando ? 'Actualizar Evento' : 'Guardar Agenda';
+    async function limpiarTodasNotas() {
+      if (notaEditandoFila !== null) cancelarEdicionNota();
+      const actuales = (estadoApp.notas || []).filter(n => !estaEliminado('notas', n, 'texto'));
+      if (!actuales.length) return mostrarToast('No hay notas');
+
+      actuales.forEach(n => marcarEliminado('notas', n.fila, n.texto));
+      estadoApp.papelera = estadoApp.papelera || [];
+      const hoyStr = new Date().toISOString().slice(0, 10);
+      actuales.forEach(n => {
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'notas',
+          fechaEliminado: hoyStr,
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...n, eliminadoTimestamp: Date.now() }
+        });
+      });
+
+      estadoApp.notas = [];
+      guardarCacheLocal();
+      renderNotas();
+      renderPapelera();
+      actualizarContadoresNavegacion();
+      mostrarToast('Notas movidas a papelera');
+
+      for (const n of actuales) {
+        if (Number(n.fila) > 0) {
+          sincronizarFondo({ action: 'eliminarNota', fila: Number(n.fila), moverAPapelera: true }, 'Guardado en cola offline', data => {
+            limpiarMarcaEliminado('notas', n.fila, n.texto);
+            aplicarRespuestaUnificada(data);
+          });
+        }
+      }
+    }
+
+    /* ================= WI-FI ================= */
+    function cancelarEdicionWifi() {
+      wifiEditandoFila = null;
+      document.getElementById('wifiNombre').value = '';
+      document.getElementById('wifiContrasena').value = '';
+      document.getElementById('wifiNota').value = '';
+      document.getElementById('tituloFormWifi').textContent = 'Guardar Red Wi-Fi';
+      document.getElementById('btnGuardarWifi').textContent = 'Guardar Wi-Fi';
+      document.getElementById('btnCancelarEdicionWifi').classList.add('hidden');
+    }
+
+    function iniciarEdicionWifi(fila) {
+      const item = (estadoApp.wifi || []).find(w => Number(w.fila) === Number(fila));
+      if (!item) return;
+      wifiEditandoFila = Number(fila);
+      document.getElementById('wifiNombre').value = item.nombre || '';
+      document.getElementById('wifiContrasena').value = item.contrasena || '';
+      document.getElementById('wifiNota').value = item.nota || '';
+      document.getElementById('tituloFormWifi').textContent = 'Editar Red Wi-Fi';
+      document.getElementById('btnGuardarWifi').textContent = 'Guardar Cambios';
+      document.getElementById('btnCancelarEdicionWifi').classList.remove('hidden');
+      document.getElementById('wifiNombre').focus();
+      document.getElementById('wifiNombre').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function copiarTextoPortapapeles(texto, mensaje = 'Copiado') {
+      if (!texto) return mostrarToast('Nada para copiar');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(texto);
+          mostrarToast(mensaje);
+          return;
+        }
+      } catch (_) {}
+      const aux = document.createElement('textarea');
+      aux.value = texto;
+      aux.style.position = 'fixed';
+      aux.style.opacity = '0';
+      document.body.appendChild(aux);
+      aux.select();
+      try {
+        document.execCommand('copy');
+        mostrarToast(mensaje);
+      } catch (_) {
+        mostrarToast('No se pudo copiar');
+      }
+      document.body.removeChild(aux);
+    }
+
+    function renderWifi() {
+      const lista = (estadoApp.wifi || []).filter(w => !estaEliminado('wifi', w, 'nombre'));
+      const cont = document.getElementById('listaWifi');
+
+      if (cargandoInicialActivo && !lista.length) {
+        cont.innerHTML = renderEsqueletosCarga(2);
+        return;
+      }
+
+      if (!lista.length) {
+        cont.innerHTML = crearEstadoVacio(
+          'Sin Redes Wi-Fi Guardadas',
+          'Guarda aquí los nombres y contraseñas de tus redes Wi-Fi para tenerlos siempre a mano.',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="19.5" r="1.2"></circle></svg>'
+        );
+        return;
+      }
+
+      cont.innerHTML = lista.map(w => {
+        const passTexto = String(w.contrasena || '');
+        const passEsc = passTexto.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const notaHtml = w.nota ? `<div class="sub" style="margin-top:4px;">${w.nota}</div>` : '';
+        return `
+          <div id="item-wifi-${w.fila}" class="card compacta">
+            <div class="row" style="align-items:flex-start;">
+              <div style="flex:1; min-width:0;">
+                <strong class="prod-texto">${w.nombre}</strong>
+                ${notaHtml}
+                <div class="wifi-pass-box">
+                  <span style="flex:1; min-width:0;">Contraseña: <span class="wifi-pass-valor">${passTexto || '(Sin contraseña)'}</span></span>
+                  <button type="button" class="btn secondary sm" onclick="copiarTextoPortapapeles('${passEsc}', 'Contraseña copiada')">Copiar</button>
+                </div>
+              </div>
+              <div class="item-acciones">
+                <button type="button" class="btn secondary sm" aria-label="Editar Wi-Fi" onclick="iniciarEdicionWifi(${w.fila})">✎</button>
+                <button type="button" class="btn danger sm" aria-label="Eliminar Wi-Fi" onclick="eliminarWifiItem(${w.fila}, this)">✕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function guardarWifiItem() {
+      const btn = document.getElementById('btnGuardarWifi');
+      const nombreInput = document.getElementById('wifiNombre');
+      const passInput = document.getElementById('wifiContrasena');
+      const notaInput = document.getElementById('wifiNota');
+
+      const nombre = nombreInput.value.trim();
+      const contrasena = passInput.value;
+      const nota = capitalizarPalabras(notaInput.value.trim());
+
+      if (!nombre) return mostrarToast('Escribe el nombre de la red Wi-Fi');
+
+      btn.disabled = true;
+      estadoApp.wifi = estadoApp.wifi || [];
+      const hoyStr = new Date().toISOString().slice(0, 10);
+      const filaEd = wifiEditandoFila;
+
+      if (filaEd !== null) {
+        const idx = estadoApp.wifi.findIndex(w => Number(w.fila) === Number(filaEd));
+        if (idx >= 0) {
+          estadoApp.wifi[idx] = { ...estadoApp.wifi[idx], nombre, contrasena, nota, fecha: hoyStr };
+        }
+      } else {
+        estadoApp.wifi.push({ fila: tempIdCounter--, nombre, contrasena, nota, fecha: hoyStr });
+      }
+
+      cancelarEdicionWifi();
+      guardarCacheLocal();
+      renderWifi();
+      mostrarToast('Wi-Fi guardado');
+
+      sincronizarFondo({
+        action: 'guardarWifi',
+        wifi: {
+          fila: filaEd && filaEd > 0 ? Number(filaEd) : null,
+          nombre,
+          contrasena,
+          nota
+        }
+      }, 'Guardado en cola offline');
+
+      btn.disabled = false;
+    }
+
+    async function eliminarWifiItem(fila, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      if (Number(wifiEditandoFila) === Number(fila)) cancelarEdicionWifi();
+      const itemObjetivo = (estadoApp.wifi || []).find(w => Number(w.fila) === Number(fila));
+      const nombreObjetivo = itemObjetivo ? itemObjetivo.nombre : '';
+      marcarEliminado('wifi', fila, nombreObjetivo);
+
+      const tarjeta = document.getElementById(`item-wifi-${fila}`);
+      if (tarjeta) {
+        tarjeta.style.maxHeight = `${tarjeta.scrollHeight + 16}px`;
+        requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
+        await new Promise(r => setTimeout(r, 240));
+      }
+
+      if (itemObjetivo) {
+        estadoApp.papelera = estadoApp.papelera || [];
+        estadoApp.papelera.unshift({
+          fila: tempIdCounter--,
+          categoria: 'wifi',
+          fechaEliminado: new Date().toISOString().slice(0, 10),
+          diasRestantes: DIAS_RETENCION_PAPELERA,
+          datos: { ...itemObjetivo, eliminadoTimestamp: Date.now() }
+        });
+      }
+
+      estadoApp.wifi = (estadoApp.wifi || []).filter(w => !estaEliminado('wifi', w, 'nombre'));
+      guardarCacheLocal();
+      renderWifi();
+      renderPapelera();
+      mostrarToast('Movido a papelera');
+
+      if (Number(fila) > 0) {
+        sincronizarFondo({ action: 'eliminarWifi', fila: Number(fila), moverAPapelera: true }, 'Guardado en cola offline', data => {
+          limpiarMarcaEliminado('wifi', fila, nombreObjetivo);
+          aplicarRespuestaUnificada(data);
+        });
+      }
+    }
+
+    function limpiarCamposAgenda() {
+      reglaEditandoFila = null;
+      fechaSeleccionadaIso = '';
+      document.getElementById('reglaConcepto').value = '';
+      document.getElementById('reglaFecha').value = '';
+      document.getElementById('reglaHora').value = '';
+      document.getElementById('tituloFormAgenda').textContent = 'Agenda';
+      document.getElementById('btnGuardarRegla').textContent = 'Guardar Agenda';
+      document.getElementById('btnCancelarEdicionAgenda').classList.add('hidden');
+      cerrarPickers();
     }
 
     function renderReglas() {
@@ -4540,423 +4949,335 @@
 
       if (!reglas.length) {
         cont.innerHTML = crearEstadoVacio(
-          'Sin Eventos Programados',
-          'Crea un evento con fecha y hora para recibir recordatorios automáticos en Avisos.',
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>'
+          'Sin Eventos En Agenda',
+          'Agrega un evento con nombre, fecha y hora para enviarlo a Avisos.',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>'
         );
         return;
       }
 
       cont.innerHTML = reglas.map(r => {
-        const fechaMostrar = formatearFechaTexto(r.fechaEvento || r.reglaDia || '');
-        const horaStr = String(r.horaEvento || '').trim();
-        const horaMostrar = horaStr ? `<div class="sub tabular">Hora Del Evento: <b>${capitalizarPalabras(horaStr)}</b></div>` : '';
+        const fechaTexto = formatearFechaTexto(r.fechaEvento || r.reglaDia || '');
+        const horaTexto = String(r.horaEvento || '').trim();
         return `
-          <div class="card compacta row">
-            <div style="flex:1; min-width:0;">
-              <strong class="prod-texto">${r.concepto}</strong>
-              <div class="sub tabular">Fecha Del Evento: <b>${fechaMostrar}</b></div>
-              ${horaMostrar}
-            </div>
-            <div class="item-acciones">
-              <button class="btn secondary sm" onclick='prepararEdicionRegla(${JSON.stringify(r)})'>Editar</button>
+          <div id="item-regla-${r.fila}" class="card compacta">
+            <div class="row" style="align-items:center;">
+              <div style="flex:1; min-width:0;">
+                <strong class="prod-texto">${r.concepto}</strong>
+                <div class="fechas-aviso-linea">
+                  <div>Fecha Del Evento: <b class="tabular">${fechaTexto}</b></div>
+                  ${horaTexto ? `<div>Hora Del Evento: <b class="tabular">${capitalizarPalabras(horaTexto)}</b></div>` : ''}
+                </div>
+              </div>
+              <div class="item-acciones">
+                <button class="btn secondary sm" aria-label="Editar agenda" onclick="editarRegla(${r.fila})">✎</button>
+                <button class="btn sm" onclick="enviarReglaAAvisos(${r.fila}, this)">Enviar</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function limpiarCamposAgenda() {
-      reglaEditandoFila = null;
-      fechaSeleccionadaIso = '';
-      document.getElementById('reglaConcepto').value = '';
-      document.getElementById('reglaFecha').value = '';
-      document.getElementById('reglaHora').value = '';
-      actualizarModoEdicionAgendaUI();
-      cerrarPickers();
-    }
-
-    function prepararEdicionRegla(r) {
-      reglaEditandoFila = r.fila;
-      document.getElementById('reglaConcepto').value = capitalizarPalabras(r.concepto);
-      const rawFecha = String(r.fechaEvento || r.reglaDia || '').trim();
-      const dtParsed = parsearFechaAFechaObj(rawFecha);
-      if (dtParsed) {
-        fechaSeleccionadaIso = fechaObjAIso(dtParsed);
-        document.getElementById('reglaFecha').value = capitalizarPalabras(formatearFechaTexto(fechaSeleccionadaIso));
-      } else {
-        fechaSeleccionadaIso = '';
-        document.getElementById('reglaFecha').value = capitalizarPalabras(rawFecha);
-      }
-      document.getElementById('reglaHora').value = capitalizarPalabras(String(r.horaEvento || '').trim());
-      actualizarModoEdicionAgendaUI();
-      mostrarToast('Editando: ' + r.concepto);
+    function editarRegla(fila) {
+      const r = (estadoApp.reglas || []).find(item => Number(item.fila) === Number(fila));
+      if (!r) return;
+      reglaEditandoFila = Number(fila);
+      const fechaIso = r.fechaEvento || r.reglaDia || '';
+      fechaSeleccionadaIso = /^\d{4}-\d{2}-\d{2}$/.test(fechaIso) ? fechaIso : '';
+      document.getElementById('reglaConcepto').value = r.concepto || '';
+      document.getElementById('reglaFecha').value = fechaIso ? capitalizarPalabras(formatearFechaTexto(fechaIso)) : '';
+      document.getElementById('reglaHora').value = r.horaEvento ? capitalizarPalabras(r.horaEvento) : '';
+      document.getElementById('tituloFormAgenda').textContent = 'Editar Agenda';
+      document.getElementById('btnGuardarRegla').textContent = 'Guardar Cambios';
+      document.getElementById('btnCancelarEdicionAgenda').classList.remove('hidden');
+      document.getElementById('reglaConcepto').focus();
+      document.getElementById('reglaConcepto').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function guardarRegla() {
+      const btn = document.getElementById('btnGuardarRegla');
       const concepto = capitalizarPalabras(document.getElementById('reglaConcepto').value.trim());
-      if (!concepto) return mostrarToast('Falta el nombre del evento');
+      const fechaRaw = document.getElementById('reglaFecha').value.trim();
+      const horaEvento = capitalizarPalabras(document.getElementById('reglaHora').value.trim());
 
-      const fechaInputRaw = document.getElementById('reglaFecha').value.trim();
-      const dtFecha = parsearFechaAFechaObj(fechaInputRaw) || parsearFechaAFechaObj(fechaSeleccionadaIso);
-      const fechaEvento = dtFecha ? fechaObjAIso(dtFecha) : '';
-      if (!fechaEvento || !/^\d{4}-\d{2}-\d{2}$/.test(fechaEvento)) {
-        return mostrarToast('Escribe o selecciona una fecha válida');
+      if (!concepto) return mostrarToast('Escribe el nombre del evento');
+      if (!fechaRaw) return mostrarToast('Escribe la fecha del evento');
+
+      const dtFecha = parsearFechaAFechaObj(fechaRaw);
+      const fechaEvento = dtFecha ? fechaObjAIso(dtFecha) : fechaRaw;
+
+      btn.disabled = true;
+      const filaEd = reglaEditandoFila;
+      estadoApp.reglas = estadoApp.reglas || [];
+      const reglaObj = {
+        fila: filaEd && filaEd > 0 ? Number(filaEd) : tempIdCounter--,
+        concepto,
+        fechaEvento,
+        reglaDia: fechaEvento,
+        diasAviso: 3,
+        montoEstimado: 0,
+        activo: 'SI',
+        horaEvento
+      };
+
+      if (filaEd !== null) {
+        const idx = estadoApp.reglas.findIndex(r => Number(r.fila) === Number(filaEd));
+        if (idx >= 0) estadoApp.reglas[idx] = reglaObj;
+        else estadoApp.reglas.push(reglaObj);
+      } else {
+        estadoApp.reglas.push(reglaObj);
       }
 
-      const horaEvento = capitalizarPalabras(document.getElementById('reglaHora').value.trim());
-      const filaAnterior = reglaEditandoFila;
-      const mes = fechaEvento.slice(0, 7);
-      const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
-
-      limpiarMarcaEliminado('movimientos', null, concepto);
-      iniciarAnimacionEstado('Guardando...');
-
-      estadoApp.reglas = (estadoApp.reglas || []).filter(r =>
-        r.fila !== filaAnterior && String(r.concepto).toLowerCase() !== concepto.toLowerCase()
-      );
-      estadoApp.movimientos = (estadoApp.movimientos || []).filter(m =>
-        !(m.mes === mes && String(m.concepto).toLowerCase() === concepto.toLowerCase())
-      );
-      estadoApp.movimientos.unshift({
-        fila: tempIdCounter--,
-        mes,
-        concepto,
-        tipo: 'General',
-        fechaEvento,
-        horaEvento,
-        fechaAviso,
-        monto: 0,
-        estado: 'Pendiente',
-        fechaConfirmacion: '',
-        tocaAviso: false
-      });
-      guardarCacheLocal();
-
       limpiarCamposAgenda();
+      guardarCacheLocal();
       renderReglas();
-      renderMovimientos();
-      actualizarContadoresNavegacion();
-
-      await new Promise(r => setTimeout(r, 350));
-      finalizarAnimacionEstado('Evento Guardado');
-      cambiarTab('avisos', true);
+      mostrarToast('Agenda guardada');
 
       sincronizarFondo({
         action: 'guardarRegla',
-        mes,
+        mes: /^\d{4}-\d{2}-\d{2}$/.test(fechaEvento) ? fechaEvento.slice(0, 7) : undefined,
         regla: {
-          fila: filaAnterior > 0 ? filaAnterior : null,
+          fila: filaEd && filaEd > 0 ? Number(filaEd) : null,
           concepto,
-          tipo: 'General',
           fechaEvento,
-          horaEvento,
           reglaDia: fechaEvento,
           diasAviso: 3,
-          activo: 'SI'
+          montoEstimado: 0,
+          activo: 'SI',
+          horaEvento
         }
-      }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      }, 'Guardado en cola offline');
+
+      btn.disabled = false;
+    }
+
+    async function enviarReglaAAvisos(fila, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      const r = (estadoApp.reglas || []).find(item => Number(item.fila) === Number(fila));
+      if (!r) {
+        if (btnEl) btnEl.disabled = false;
+        return;
+      }
+
+      if (Number(reglaEditandoFila) === Number(fila)) limpiarCamposAgenda();
+
+      const fechaEvento = r.fechaEvento || r.reglaDia || '';
+      const mes = /^\d{4}-\d{2}-\d{2}$/.test(fechaEvento) ? fechaEvento.slice(0, 7) : undefined;
+      const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
+
+      estadoApp.reglas = (estadoApp.reglas || []).filter(item => Number(item.fila) !== Number(fila));
+      estadoApp.movimientos = estadoApp.movimientos || [];
+      estadoApp.movimientos.push({
+        fila: tempIdCounter--,
+        mes: mes || '',
+        concepto: r.concepto,
+        fechaEvento,
+        fechaAviso,
+        monto: Number(r.montoEstimado || 0),
+        estado: 'Pendiente',
+        horaEvento: r.horaEvento || ''
+      });
+
+      guardarCacheLocal();
+      renderReglas();
+      renderMovimientos();
+      actualizarContadoresNavegacion();
+      mostrarToast('Enviado a Avisos');
+
+      sincronizarFondo({
+        action: 'enviarReglaAAvisos',
+        mes,
+        fila: Number(fila) > 0 ? Number(fila) : null,
+        regla: {
+          concepto: r.concepto,
+          fechaEvento,
+          reglaDia: fechaEvento,
+          diasAviso: r.diasAviso || 3,
+          montoEstimado: r.montoEstimado || 0,
+          activo: r.activo || 'SI',
+          horaEvento: r.horaEvento || ''
+        }
+      }, 'Guardado en cola offline');
+
+      if (btnEl) btnEl.disabled = false;
     }
 
     function setFiltroPapelera(cat) {
-      filtroPapelera = cat;
-      document.querySelectorAll('#filtrosPapelera button[data-cat]').forEach(btn => {
-        btn.classList.toggle('perfil-activo', btn.getAttribute('data-cat') === cat);
+      filtroPapelera = cat || 'avisos';
+      document.querySelectorAll('#filtrosPapelera button').forEach(btn => {
+        btn.classList.toggle('perfil-activo', btn.dataset.cat === filtroPapelera);
       });
       renderPapelera();
     }
 
-    function describirElementoPapelera(item) {
-      const d = (item && item.datos) || {};
+    function obtenerEtiquetaPapelera(item) {
+      const d = item.datos || {};
       if (item.categoria === 'despensa') {
         const cant = d.cantidad ? ` (${d.cantidad})` : '';
-        return `${capitalizarPalabras(d.producto || 'Producto')}${cant}`;
+        return { titulo: `${d.producto || 'Producto'}${cant}`, detalle: 'Despensa' };
       }
-      if (item.categoria === 'pendientes' || item.categoria === 'notas') {
-        return capitalizarPalabras(d.texto || 'Elemento');
+      if (item.categoria === 'pendientes') {
+        return { titulo: d.texto || 'Pendiente', detalle: 'Pendientes' };
       }
-      if (item.categoria === 'avisos' || item.categoria === 'reglas') {
-        const f = d.fechaEvento ? ` · ${formatearFechaTexto(d.fechaEvento)}` : '';
-        return `${capitalizarPalabras(d.concepto || 'Evento')}${f}`;
+      if (item.categoria === 'notas') {
+        return { titulo: d.texto || 'Nota', detalle: 'Notas' };
       }
-      return 'Elemento';
+      if (item.categoria === 'wifi') {
+        return { titulo: d.nombre || 'Red Wi-Fi', detalle: d.contrasena ? `Clave: ${d.contrasena}` : 'Wi-Fi' };
+      }
+      if (item.categoria === 'reglas') {
+        const f = d.fechaEvento || d.reglaDia || '';
+        return { titulo: d.concepto || 'Evento', detalle: f ? `Agenda · ${formatearFechaTexto(f)}` : 'Agenda' };
+      }
+      const fAv = d.fechaEvento ? formatearFechaTexto(d.fechaEvento) : '';
+      return { titulo: d.concepto || 'Aviso', detalle: fAv ? `Avisos · ${fAv}` : 'Avisos' };
     }
 
     function renderPapelera() {
       const cont = document.getElementById('listaPapelera');
       if (!cont) return;
-      const items = (estadoApp.papelera || []).filter(it => String(it.categoria || '').toLowerCase() === filtroPapelera);
+      const lista = (estadoApp.papelera || []).filter(p => p.categoria === filtroPapelera && Number(p.diasRestantes ?? DIAS_RETENCION_PAPELERA) > 0);
 
-      if (!items.length) {
+      if (cargandoInicialActivo && !lista.length) {
+        cont.innerHTML = renderEsqueletosCarga(2);
+        return;
+      }
+
+      if (!lista.length) {
         cont.innerHTML = crearEstadoVacio(
-          `Papelera De ${capitalizarPalabras(filtroPapelera)} Vacía`,
-          'Los elementos eliminados permanecen aquí hasta por 30 días antes de borrarse.',
+          'Papelera Vacía',
+          'Los elementos eliminados aparecen aquí por 30 días antes de borrarse.',
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>'
         );
         return;
       }
 
-      cont.innerHTML = items.map(it => {
-        const dias = Number.isFinite(Number(it.diasRestantes)) ? Number(it.diasRestantes) : DIAS_RETENCION_PAPELERA;
+      cont.innerHTML = lista.map(item => {
+        const info = obtenerEtiquetaPapelera(item);
+        const dias = Number(item.diasRestantes ?? DIAS_RETENCION_PAPELERA);
         return `
-          <div id="item-pap-${it.fila}" class="card compacta row no-wrap">
-            <div style="flex:1; min-width:0;">
-              <div class="prod-texto"><b>${describirElementoPapelera(it)}</b></div>
-              <div class="sub tabular">Eliminado: ${formatearFechaTexto(it.fechaEliminado)} · Restan ${dias} Días</div>
-            </div>
-            <div class="item-acciones">
-              <button class="btn sm" onclick="recuperarElementoPapelera(${it.fila})">Recuperar</button>
+          <div id="item-pap-${item.fila}" class="card compacta">
+            <div class="row" style="align-items:center;">
+              <div style="flex:1; min-width:0;">
+                <strong class="prod-texto">${info.titulo}</strong>
+                <div class="sub tabular">${info.detalle} · Quedan ${dias} ${dias === 1 ? 'día' : 'días'}</div>
+              </div>
+              <div class="item-acciones">
+                <button class="btn sm" onclick="restaurarDePapelera(${item.fila}, this)">Restaurar</button>
+                <button class="btn danger sm" aria-label="Eliminar permanentemente" onclick="solicitarEliminarPermanente(${item.fila}, this)">✕</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function recuperarElementoPapelera(fila) {
-      const lista = estadoApp.papelera || [];
-      const item = lista.find(x => Number(x.fila) === Number(fila));
-      if (!item) return;
-
-      const cat = String(item.categoria || '').toLowerCase();
+    async function restaurarDePapelera(filaPapelera, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      const idx = (estadoApp.papelera || []).findIndex(p => Number(p.fila) === Number(filaPapelera));
+      if (idx === -1) return;
+      const item = estadoApp.papelera[idx];
       const d = item.datos || {};
 
-      estadoApp.papelera = lista.filter(x => Number(x.fila) !== Number(fila));
+      estadoApp.papelera.splice(idx, 1);
 
-      if (cat === 'despensa') {
-        limpiarMarcaEliminado('despensa', null, d.producto);
-        estadoApp.despensa = estadoApp.despensa || [];
-        estadoApp.despensa.unshift({
-          fila: tempIdCounter--,
-          semana: d.semana || estadoApp.semanaActual || '',
-          producto: d.producto || '',
-          categoria: d.categoria || 'General',
-          cantidad: d.cantidad || '',
-          estado: d.estado || 'Pendiente',
-          frecuente: 'NO'
-        });
-      } else if (cat === 'pendientes') {
-        limpiarMarcaEliminado('pendientes', null, d.texto);
+      if (item.categoria === 'despensa') {
+        limpiarMarcaEliminado('despensa', 0, d.producto);
+        estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
+        estadoApp.despensa.push({ fila: tempIdCounter--, producto: d.producto || 'Producto', cantidad: d.cantidad || '', estado: d.estado || 'Pendiente' });
+      } else if (item.categoria === 'pendientes') {
+        limpiarMarcaEliminado('pendientes', 0, d.texto);
         estadoApp.pendientes = estadoApp.pendientes || [];
-        estadoApp.pendientes.unshift({
-          fila: tempIdCounter--,
-          texto: d.texto || '',
-          estado: d.estado || 'Pendiente'
-        });
-      } else if (cat === 'notas') {
-        limpiarMarcaEliminado('notas', null, d.texto);
+        estadoApp.pendientes.push({ fila: tempIdCounter--, texto: d.texto || 'Pendiente', estado: d.estado || 'Pendiente' });
+      } else if (item.categoria === 'notas') {
+        limpiarMarcaEliminado('notas', 0, d.texto);
         estadoApp.notas = estadoApp.notas || [];
-        estadoApp.notas.unshift({
-          fila: tempIdCounter--,
-          texto: d.texto || '',
-          fecha: d.fecha || '',
-          fijada: Boolean(d.fijada)
-        });
-        estadoApp.notas.sort((a, b) => (Boolean(a.fijada) === Boolean(b.fijada) ? 0 : (a.fijada ? -1 : 1)));
-      } else if (cat === 'reglas') {
+        estadoApp.notas.unshift({ fila: tempIdCounter--, texto: d.texto || 'Nota', fecha: d.fecha || new Date().toISOString().slice(0, 10), fijada: Boolean(d.fijada) });
+      } else if (item.categoria === 'wifi') {
+        limpiarMarcaEliminado('wifi', 0, d.nombre);
+        estadoApp.wifi = estadoApp.wifi || [];
+        estadoApp.wifi.push({ fila: tempIdCounter--, nombre: d.nombre || 'Red Wi-Fi', contrasena: d.contrasena || '', nota: d.nota || '', fecha: d.fecha || new Date().toISOString().slice(0, 10) });
+      } else if (item.categoria === 'reglas') {
         estadoApp.reglas = estadoApp.reglas || [];
-        estadoApp.reglas.unshift({
+        estadoApp.reglas.push({
           fila: tempIdCounter--,
-          concepto: d.concepto || '',
-          tipo: d.tipo || 'General',
-          fechaEvento: d.fechaEvento || '',
-          reglaDia: d.fechaEvento || '',
+          concepto: d.concepto || 'Evento',
+          fechaEvento: d.fechaEvento || d.reglaDia || '',
+          reglaDia: d.reglaDia || d.fechaEvento || '',
           diasAviso: d.diasAviso || 3,
           montoEstimado: d.montoEstimado || 0,
           activo: 'SI',
           horaEvento: d.horaEvento || ''
         });
-      } else if (cat === 'avisos') {
-        limpiarMarcaEliminado('movimientos', null, d.concepto);
+      } else {
+        limpiarMarcaEliminado('movimientos', 0, d.concepto);
         estadoApp.movimientos = estadoApp.movimientos || [];
-        estadoApp.movimientos.unshift({
+        estadoApp.movimientos.push({
           fila: tempIdCounter--,
           mes: d.mes || '',
-          concepto: d.concepto || '',
-          tipo: d.tipo || 'General',
+          concepto: d.concepto || 'Aviso',
           fechaEvento: d.fechaEvento || '',
-          horaEvento: d.horaEvento || '',
           fechaAviso: d.fechaAviso || '',
           monto: d.monto || 0,
           estado: d.estado || 'Pendiente',
-          fechaConfirmacion: d.fechaConfirmacion || '',
-          tocaAviso: false
+          horaEvento: d.horaEvento || ''
         });
       }
 
       guardarCacheLocal();
       renderTodo(true);
-      mostrarToast('Elemento recuperado');
+      mostrarToast('Restaurado');
 
-      if (fila > 0) {
-        sincronizarFondo({ action: 'recuperarDePapelera', fila, semana: estadoApp.semanaActual || '' }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      if (Number(filaPapelera) > 0) {
+        sincronizarFondo({ action: 'restaurarPapelera', filaPapelera: Number(filaPapelera) }, 'Guardado en cola offline');
       } else {
-        sincronizarFondo({
-          action: 'agregarItemDespensa',
-          semana: estadoApp.semanaActual || '',
-          item: d
-        }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+        if (item.categoria === 'despensa') {
+          sincronizarFondo({ action: 'agregarItemDespensa', semana: d.semana || estadoApp.semanaActual, item: { producto: d.producto, cantidad: d.cantidad } }, 'Guardado en cola offline');
+        } else if (item.categoria === 'pendientes') {
+          sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto: d.texto } }, 'Guardado en cola offline');
+        } else if (item.categoria === 'notas') {
+          sincronizarFondo({ action: 'agregarNota', nota: { texto: d.texto, fijada: Boolean(d.fijada) } }, 'Guardado en cola offline');
+        } else if (item.categoria === 'wifi') {
+          sincronizarFondo({ action: 'guardarWifi', wifi: { nombre: d.nombre, contrasena: d.contrasena, nota: d.nota || '' } }, 'Guardado en cola offline');
+        } else if (item.categoria === 'reglas') {
+          sincronizarFondo({ action: 'guardarRegla', regla: { concepto: d.concepto, fechaEvento: d.fechaEvento || d.reglaDia || '', reglaDia: d.reglaDia || d.fechaEvento || '', diasAviso: d.diasAviso || 3, montoEstimado: d.montoEstimado || 0, activo: 'SI', horaEvento: d.horaEvento || '' } }, 'Guardado en cola offline');
+        }
       }
     }
 
-    (function initPwa() {
-      actualizarVisibilidadOpcionInstalar();
+    function solicitarEliminarPermanente(filaPapelera, btnEl) {
+      abrirModalConfirmacion(
+        '¿Eliminar definitivamente?',
+        'Esta acción borrará el elemento de forma permanente.',
+        () => eliminarPermanentePapelera(filaPapelera, btnEl)
+      );
+    }
 
-      if (location.protocol === 'https:') {
-        const manifest = {
-          name: 'HogarApp',
-          short_name: 'HogarApp',
-          start_url: './',
-          scope: './',
-          display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#0f172a',
-          icons: [
-            {
-              src: ICONO_GITHUB_URL,
-              sizes: '192x192',
-              type: 'image/jpeg',
-              purpose: 'any'
-            },
-            {
-              src: ICONO_GITHUB_URL,
-              sizes: '512x512',
-              type: 'image/jpeg',
-              purpose: 'any'
-            }
-          ]
-        };
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
-        document.head.appendChild(link);
+    async function eliminarPermanentePapelera(filaPapelera, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      const tarjeta = document.getElementById(`item-pap-${filaPapelera}`);
+      if (tarjeta) {
+        tarjeta.style.maxHeight = `${tarjeta.scrollHeight + 16}px`;
+        requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
+        await new Promise(r => setTimeout(r, 240));
       }
+      estadoApp.papelera = (estadoApp.papelera || []).filter(p => Number(p.fila) !== Number(filaPapelera));
+      guardarCacheLocal();
+      renderPapelera();
+      mostrarToast('Eliminado definitivamente');
 
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        const swCode = `
-          const CACHE_NAME = 'hogarapp-offline-v35';
-          const URLS_BASE = ['./', './index.html', '${ICONO_GITHUB_URL}'];
-
-          self.addEventListener('install', event => {
-            self.skipWaiting();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then(cache => Promise.allSettled(URLS_BASE.map(u => cache.add(u))))
-            );
-          });
-
-          self.addEventListener('message', event => {
-            if (event.data && event.data.type === 'SKIP_WAITING') {
-              self.skipWaiting();
-            }
-          });
-
-          self.addEventListener('activate', event => {
-            event.waitUntil(
-              caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
-                .then(() => self.clients.claim())
-            );
-          });
-
-          self.addEventListener('fetch', event => {
-            const req = event.request;
-            if (req.method !== 'GET' || req.url.includes('script.google.com')) return;
-            const esNavegacion = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
-            if (esNavegacion) {
-              event.respondWith(
-                fetch(new Request(req.url, { cache: 'no-store' }))
-                  .then(res => {
-                    if (res && res.status === 200) {
-                      const copia = res.clone();
-                      caches.open(CACHE_NAME).then(c => c.put(req, copia));
-                    }
-                    return res;
-                  })
-                  .catch(() => caches.match(req).then(cached => cached || caches.match('./')))
-              );
-              return;
-            }
-            event.respondWith(
-              fetch(req)
-                .then(res => {
-                  if (res && res.status === 200) {
-                    const copia = res.clone();
-                    caches.open(CACHE_NAME).then(c => c.put(req, copia));
-                  }
-                  return res;
-                })
-                .catch(() => caches.match(req).then(cached => cached || caches.match('./')))
-            );
-          });
-        `;
-        try {
-          navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' })))
-            .then(reg => {
-              swRegistroActual = reg;
-              reg.update();
-            })
-            .catch(() => {});
-
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (recargandoPorSw) return;
-            recargandoPorSw = true;
-            window.location.reload();
-          });
-        } catch (_) {}
-      }
-    })();
-
-    window.addEventListener('online', () => {
-      actualizarEstadoConexionUI();
-      mostrarToast('Conexión recuperada');
-      procesarColaOffline().then(() => cargarEstado(true, false));
-    });
-
-    window.addEventListener('offline', () => {
-      actualizarEstadoConexionUI();
-      mostrarToast('Sin conexión · Modo offline');
-    });
-
-    let _ultimoMinutoBus = null;
-    function refrescarSeguimientoBuses(forzarScroll = false) {
-      const ahora = new Date();
-      const clave = `${ahora.getFullYear()}-${ahora.getMonth()}-${ahora.getDate()}-${ahora.getHours()}-${ahora.getMinutes()}`;
-      const vistaBuses = document.getElementById('vista-autobuses');
-      const enBuses = Boolean(vistaBuses && !vistaBuses.classList.contains('hidden'));
-      if (forzarScroll || clave !== _ultimoMinutoBus) {
-        _ultimoMinutoBus = clave;
-        renderHorariosAutobuses(enBuses || forzarScroll);
+      if (Number(filaPapelera) > 0) {
+        sincronizarFondo({ action: 'eliminarPermanentePapelera', filaPapelera: Number(filaPapelera) }, 'Guardado en cola offline');
       }
     }
 
-    function sincronizarAlRegresar() {
-      if (document.hidden) return;
-      verificarEstadoInstalacionSistema();
-      refrescarSeguimientoBuses(true);
-      if (navigator.onLine) {
-        cargarEstado(false, false, { silenciosa: true, cooldownMs: 25000 });
-      }
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) sincronizarAlRegresar();
-    });
-
-    window.addEventListener('focus', () => {
-      sincronizarAlRegresar();
-    });
-
-    document.addEventListener('gesturestart', e => {
-      e.preventDefault();
-    }, { passive: false });
-
-    setInterval(() => refrescarSeguimientoBuses(false), 1000);
-
-    function marcarBienvenidaVista() {
+    function mostrarModalBienvenidaSiCorresponde() {
+      if (estaAppInstalada() || esModoVentanaInstalada()) return;
       try {
-        localStorage.setItem(WELCOME_SEEN_KEY, '1');
+        if (localStorage.getItem(WELCOME_SEEN_KEY) === '1') return;
       } catch (_) {}
-    }
 
-    function mostrarModalBienvenida() {
       const overlay = document.getElementById('welcomeOverlay');
       if (!overlay) return;
       overlay.setAttribute('aria-hidden', 'false');
@@ -4968,43 +5289,25 @@
       if (!overlay) return;
       overlay.classList.remove('visible');
       overlay.setAttribute('aria-hidden', 'true');
-    }
-
-    function usarEnNavegadorDesdeBienvenida() {
-      marcarBienvenidaVista();
-      ocultarModalBienvenida();
-      actualizarVisibilidadOpcionInstalar();
-      mostrarToast('Usando en navegador · Puedes instalar desde el menú');
+      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
     }
 
     async function instalarDesdeBienvenida() {
-      marcarBienvenidaVista();
       ocultarModalBienvenida();
       await abrirSeccionInstalarApp();
     }
 
-    const TUTORIAL_SEEN_KEY = `pwa_hogar_tutorial_visto_${CONFIG_APP.scopeId}`;
-
-    function fueTutorialVisto() {
-      try {
-        if (localStorage.getItem(TUTORIAL_SEEN_KEY) === '1') return true;
-        const cookieMatch = document.cookie.split('; ').find(row => row.startsWith('hogarapp_tutorial_visto='));
-        return Boolean(cookieMatch && cookieMatch.split('=')[1] === '1');
-      } catch (_) {
-        return false;
-      }
+    function usarEnNavegadorDesdeBienvenida() {
+      ocultarModalBienvenida();
+      cambiarTab('bienvenida', false);
     }
 
-    function marcarTutorialVisto() {
-      try {
-        localStorage.setItem(TUTORIAL_SEEN_KEY, '1');
-      } catch (_) {}
-      try {
-        document.cookie = 'hogarapp_tutorial_visto=1; max-age=31536000; path=/; SameSite=Lax';
-      } catch (_) {}
+    function entrarDesdeSeccionBienvenida() {
+      cambiarTab(obtenerUltimaSeccion(), false);
     }
 
-    function mostrarMiniTutorial() {
+    function abrirTutorialDesdeMenu() {
+      cerrarMenuHamburguesa();
       const overlay = document.getElementById('tutorialOverlay');
       if (!overlay) return;
       overlay.setAttribute('aria-hidden', 'false');
@@ -5012,105 +5315,110 @@
     }
 
     function cerrarTutorialYEntrar() {
-      marcarTutorialVisto();
       const overlay = document.getElementById('tutorialOverlay');
       if (overlay) {
         overlay.classList.remove('visible');
         overlay.setAttribute('aria-hidden', 'true');
       }
-      cambiarTab(obtenerUltimaSeccion(), true);
+      cambiarTab(obtenerUltimaSeccion(), false);
     }
 
-    function entrarDesdeSeccionBienvenida() {
-      if (!fueTutorialVisto()) {
-        mostrarMiniTutorial();
-        return;
-      }
-      cambiarTab(obtenerUltimaSeccion(), true);
-    }
-
-    function evaluarPantallaBienvenidaInicial() {
-      if (esModoVentanaInstalada()) {
-        ocultarModalBienvenida();
-        return;
-      }
-      mostrarModalBienvenida();
-    }
-
-    (function init() {
-      limpiarParametroActualizacionUrl();
-      instaladaConfirmadaEnSistema = esModoVentanaInstalada();
-      try {
-        if (instaladaConfirmadaEnSistema) localStorage.setItem(INSTALLED_KEY, '1');
-        else localStorage.removeItem(INSTALLED_KEY);
-      } catch (_) {}
-      actualizarVisibilidadOpcionInstalar();
-      actualizarEstadoConexionUI();
-      cambiarTab('bienvenida', false);
-      renderHorariosAutobuses(true);
-      cargarEstado(false, false);
-      configurarTecladoRapidoYViewport();
-      evaluarPantallaBienvenidaInicial();
-      verificarEstadoInstalacionSistema();
-    })();
-
-    function configurarTecladoRapidoYViewport() {
-      // 1. Ajuste inteligente con teclado virtual (visualViewport)
-      if (window.visualViewport) {
-        const actualizarEstadoTeclado = () => {
-          const diferenciaAltura = window.innerHeight - window.visualViewport.height;
-          const tecladoActivo = diferenciaAltura > 140;
-          document.body.classList.toggle('teclado-abierto', tecladoActivo);
-
-          if (tecladoActivo) {
-            const activo = document.activeElement;
-            if (activo && (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA')) {
-              requestAnimationFrame(() => {
-                activo.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              });
-            }
-          }
-        };
-        window.visualViewport.addEventListener('resize', actualizarEstadoTeclado);
-      }
-
-      // 2. Flujo rápido con Enter: saltar al siguiente campo y ejecutar guardar al finalizar
-      const vincularEnter = (idCampo, siguienteId, accionFinal) => {
-        const el = document.getElementById(idCampo);
-        if (!el) return;
-        el.addEventListener('keydown', e => {
-          if (e.key !== 'Enter') return;
-          if (el.tagName === 'TEXTAREA' && e.shiftKey) return;
-          e.preventDefault();
-          if (siguienteId) {
-            const sig = document.getElementById(siguienteId);
-            if (sig) {
-              sig.focus();
-              return;
-            }
-          }
-          if (typeof accionFinal === 'function') {
-            el.blur();
-            accionFinal();
-          }
-        });
+    function configurarTecladoMovil() {
+      const actualizarEstadoTeclado = () => {
+        const activo = document.activeElement;
+        const esCampoTexto = Boolean(
+          activo && (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA')
+        );
+        const vv = window.visualViewport;
+        const viewportReducido = vv ? (window.innerHeight - vv.height) > 130 : false;
+        document.body.classList.toggle('teclado-abierto', esCampoTexto && viewportReducido);
       };
 
-      // Despensa: Producto -> Cantidad -> Agregar
-      vincularEnter('prodNombre', 'prodCantidad', null);
-      vincularEnter('prodCantidad', null, agregarItem);
+      document.addEventListener('focusin', e => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+          setTimeout(() => {
+            actualizarEstadoTeclado();
+            e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 180);
+        }
+      });
 
-      // Pendientes: Pendiente -> Guardar Pendiente
-      vincularEnter('pendienteTexto', null, agregarPendiente);
+      document.addEventListener('focusout', () => {
+        setTimeout(actualizarEstadoTeclado, 140);
+      });
 
-      // Notas: Nota -> Guardar Nota (Shift+Enter permite salto de línea)
-      vincularEnter('notaTexto', null, agregarNota);
-
-      // Agenda: Nombre -> Fecha -> Hora -> Guardar Agenda
-      vincularEnter('reglaConcepto', 'reglaFecha', null);
-      vincularEnter('reglaFecha', 'reglaHora', null);
-      vincularEnter('reglaHora', null, guardarRegla);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', actualizarEstadoTeclado);
+      }
     }
+
+    function registrarServiceWorkerConActualizacion() {
+      if (!('serviceWorker' in navigator)) return;
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (recargandoPorSw) return;
+        recargandoPorSw = true;
+        window.location.reload();
+      });
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          swRegistroActual = reg;
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+          reg.addEventListener('updatefound', () => {
+            const nuevoSw = reg.installing;
+            if (!nuevoSw) return;
+            nuevoSw.addEventListener('statechange', () => {
+              if (nuevoSw.state === 'installed' && navigator.serviceWorker.controller) {
+                nuevoSw.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+        }).catch(() => {});
+      });
+    }
+
+    (async function init() {
+      limpiarParametroActualizacionUrl();
+      configurarTecladoMovil();
+      actualizarEstadoConexionUI();
+      await verificarEstadoInstalacionSistema();
+      cambiarTab('bienvenida', false);
+      renderTodo(true);
+      cargarEstado(false, false);
+      mostrarModalBienvenidaSiCorresponde();
+    })();
+
+    setInterval(() => {
+      renderHorariosAutobuses(true);
+      if (navigator.onLine && leerColaOffline().length > 0) {
+        procesarColaOffline();
+      } else {
+        actualizarEstadoConexionUI();
+      }
+    }, 30000);
+
+    window.addEventListener('online', () => {
+      actualizarEstadoConexionUI();
+      mostrarToast('Conexión restablecida · Sincronizando');
+      cargarEstado(false, false, { silenciosa: true });
+    });
+
+    window.addEventListener('offline', () => {
+      actualizarEstadoConexionUI();
+      mostrarToast('Sin conexión · Cambios guardados localmente');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && navigator.onLine) {
+        verificarEstadoInstalacionSistema();
+        cargarEstado(false, false, { silenciosa: true, cooldownMs: 15000 });
+      }
+    });
+
+    registrarServiceWorkerConActualizacion();
   </script>
 </body>
 </html>
