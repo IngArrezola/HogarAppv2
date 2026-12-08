@@ -743,6 +743,16 @@
       scrollbar-color: #475569 transparent;
     }
 
+    #vista-pendientes .lista-scroll {
+      max-height: calc(100dvh - 305px);
+      padding-bottom: 48px;
+      scroll-padding-bottom: 48px;
+    }
+
+    #vista-pendientes .lista-scroll > :last-child {
+      margin-bottom: 12px;
+    }
+
     #vista-avisos .lista-scroll {
       max-height: calc(100dvh - 155px);
     }
@@ -5062,27 +5072,19 @@
 
       const dtFecha = parsearFechaAFechaObj(fechaRaw);
       const fechaEvento = dtFecha ? fechaObjAIso(dtFecha) : fechaRaw;
+      const fechaAviso = /^\d{4}-\d{2}-\d{2}$/.test(fechaEvento) ? calcularFechaAvisoAutomatica(fechaEvento) : '';
 
       btn.disabled = true;
-      const filaEd = reglaEditandoFila;
       estadoApp.reglas = estadoApp.reglas || [];
-      const reglaObj = {
-        fila: filaEd && filaEd > 0 ? Number(filaEd) : tempIdCounter--,
-        concepto,
-        fechaEvento,
-        reglaDia: fechaEvento,
-        diasAviso: 3,
-        montoEstimado: 0,
-        activo: 'SI',
-        horaEvento
-      };
+      const filaEd = reglaEditandoFila;
 
       if (filaEd !== null) {
-        const idx = estadoApp.reglas.findIndex(r => Number(r.fila) === Number(filaEd));
-        if (idx >= 0) estadoApp.reglas[idx] = reglaObj;
-        else estadoApp.reglas.push(reglaObj);
+        const idx = estadoApp.reglas.findIndex(item => Number(item.fila) === Number(filaEd));
+        if (idx >= 0) {
+          estadoApp.reglas[idx] = { ...estadoApp.reglas[idx], concepto, fechaEvento, horaEvento, fechaAviso };
+        }
       } else {
-        estadoApp.reglas.push(reglaObj);
+        estadoApp.reglas.push({ fila: tempIdCounter--, concepto, fechaEvento, horaEvento, fechaAviso });
       }
 
       limpiarCamposAgenda();
@@ -5092,16 +5094,12 @@
 
       sincronizarFondo({
         action: 'guardarRegla',
-        mes: /^\d{4}-\d{2}-\d{2}$/.test(fechaEvento) ? fechaEvento.slice(0, 7) : undefined,
         regla: {
           fila: filaEd && filaEd > 0 ? Number(filaEd) : null,
           concepto,
           fechaEvento,
-          reglaDia: fechaEvento,
-          diasAviso: 3,
-          montoEstimado: 0,
-          activo: 'SI',
-          horaEvento
+          horaEvento,
+          fechaAviso
         }
       }, 'Guardado en cola offline');
 
@@ -5109,701 +5107,161 @@
     }
 
     async function enviarReglaAAvisos(fila, btnEl) {
-      if (btnEl) btnEl.disabled = true;
       const r = (estadoApp.reglas || []).find(item => Number(item.fila) === Number(fila));
-      if (!r) {
-        if (btnEl) btnEl.disabled = false;
-        return;
-      }
-
-      if (Number(reglaEditandoFila) === Number(fila)) limpiarCamposAgenda();
+      if (!r) return;
+      if (btnEl) btnEl.disabled = true;
 
       const fechaEvento = r.fechaEvento || r.reglaDia || '';
-      const mes = /^\d{4}-\d{2}-\d{2}$/.test(fechaEvento) ? fechaEvento.slice(0, 7) : undefined;
-      const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
+      const fechaAviso = r.fechaAviso || (/^\d{4}-\d{2}-\d{2}$/.test(fechaEvento) ? calcularFechaAvisoAutomatica(fechaEvento) : '');
+      const horaEvento = r.horaEvento || '';
 
-      estadoApp.reglas = (estadoApp.reglas || []).filter(item => Number(item.fila) !== Number(fila));
       estadoApp.movimientos = estadoApp.movimientos || [];
-      estadoApp.movimientos.push({
+      estadoApp.movimientos.unshift({
         fila: tempIdCounter--,
-        mes: mes || '',
         concepto: r.concepto,
         fechaEvento,
+        horaEvento,
         fechaAviso,
-        monto: Number(r.montoEstimado || 0),
-        estado: 'Pendiente',
-        horaEvento: r.horaEvento || ''
+        estado: 'Pendiente'
       });
 
       guardarCacheLocal();
-      renderReglas();
       renderMovimientos();
       actualizarContadoresNavegacion();
+      cambiarTab('avisos');
       mostrarToast('Enviado a Avisos');
 
-      sincronizarFondo({
-        action: 'enviarReglaAAvisos',
-        mes,
-        fila: Number(fila) > 0 ? Number(fila) : null,
-        regla: {
-          concepto: r.concepto,
-          fechaEvento,
-          reglaDia: fechaEvento,
-          diasAviso: r.diasAviso || 3,
-          montoEstimado: r.montoEstimado || 0,
-          activo: r.activo || 'SI',
-          horaEvento: r.horaEvento || ''
-        }
-      }, 'Guardado en cola offline');
-
+      if (Number(fila) > 0) {
+        sincronizarFondo({
+          action: 'enviarReglaAAvisos',
+          fila: Number(fila),
+          regla: { ...r, fechaEvento, horaEvento, fechaAviso }
+        }, 'Guardado en cola offline');
+      }
       if (btnEl) btnEl.disabled = false;
     }
 
-    function setFiltroPapelera(cat) {
-      filtroPapelera = cat || 'avisos';
-      document.querySelectorAll('#filtrosPapelera button').forEach(btn => {
-        btn.classList.toggle('perfil-activo', btn.dataset.cat === filtroPapelera);
-      });
-      renderPapelera();
-    }
-
-    function obtenerEtiquetaPapelera(item) {
-      const d = item.datos || {};
-      if (item.categoria === 'despensa') {
-        const cant = d.cantidad ? ` (${d.cantidad})` : '';
-        return { titulo: `${d.producto || 'Producto'}${cant}`, detalle: 'Despensa' };
-      }
-      if (item.categoria === 'pendientes') {
-        return { titulo: d.texto || 'Pendiente', detalle: 'Pendientes' };
-      }
-      if (item.categoria === 'notas') {
-        return { titulo: d.texto || 'Nota', detalle: 'Notas' };
-      }
-      if (item.categoria === 'wifi') {
-        return { titulo: d.nombre || 'Red Wi-Fi', detalle: d.contrasena ? `Clave: ${d.contrasena}` : 'Wi-Fi' };
-      }
-      if (item.categoria === 'reglas') {
-        const f = d.fechaEvento || d.reglaDia || '';
-        return { titulo: d.concepto || 'Evento', detalle: f ? `Agenda · ${formatearFechaTexto(f)}` : 'Agenda' };
-      }
-      const fAv = d.fechaEvento ? formatearFechaTexto(d.fechaEvento) : '';
-      return { titulo: d.concepto || 'Aviso', detalle: fAv ? `Avisos · ${fAv}` : 'Avisos' };
-    }
-
-    function renderPapelera() {
-      const cont = document.getElementById('listaPapelera');
-      if (!cont) return;
-      const lista = (estadoApp.papelera || []).filter(p => p.categoria === filtroPapelera && Number(p.diasRestantes ?? DIAS_RETENCION_PAPELERA) > 0);
-
-      if (cargandoInicialActivo && !lista.length) {
-        cont.innerHTML = renderEsqueletosCarga(2);
-        return;
-      }
-
-      if (!lista.length) {
-        cont.innerHTML = crearEstadoVacio(
-          'Papelera Vacía',
-          'Los elementos eliminados aparecen aquí por 30 días antes de borrarse.',
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>'
-        );
-        return;
-      }
-
-      cont.innerHTML = lista.map(item => {
-        const info = obtenerEtiquetaPapelera(item);
-        const dias = Number(item.diasRestantes ?? DIAS_RETENCION_PAPELERA);
-        return `
-          <div id="item-pap-${item.fila}" class="card compacta">
-            <div class="row" style="align-items:center;">
-              <div style="flex:1; min-width:0;">
-                <strong class="prod-texto">${info.titulo}</strong>
-                <div class="sub tabular">${info.detalle} · Quedan ${dias} ${dias === 1 ? 'día' : 'días'}</div>
-              </div>
-              <div class="item-acciones">
-                <button class="btn sm" onclick="restaurarDePapelera(${item.fila}, this)">Restaurar</button>
-                <button class="btn danger sm" aria-label="Eliminar permanentemente" onclick="solicitarEliminarPermanente(${item.fila}, this)">✕</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function restaurarDePapelera(filaPapelera, btnEl) {
-      if (btnEl) btnEl.disabled = true;
-      const idx = (estadoApp.papelera || []).findIndex(p => Number(p.fila) === Number(filaPapelera));
-      if (idx === -1) return;
-      const item = estadoApp.papelera[idx];
-      const d = item.datos || {};
-
-      estadoApp.papelera.splice(idx, 1);
-
-      if (item.categoria === 'despensa') {
-        limpiarMarcaEliminado('despensa', 0, d.producto);
-        estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
-        estadoApp.despensa.push({ fila: tempIdCounter--, producto: d.producto || 'Producto', cantidad: d.cantidad || '', estado: d.estado || 'Pendiente' });
-      } else if (item.categoria === 'pendientes') {
-        limpiarMarcaEliminado('pendientes', 0, d.texto);
-        estadoApp.pendientes = estadoApp.pendientes || [];
-        estadoApp.pendientes.push({ fila: tempIdCounter--, texto: d.texto || 'Pendiente', estado: d.estado || 'Pendiente' });
-      } else if (item.categoria === 'notas') {
-        limpiarMarcaEliminado('notas', 0, d.texto);
-        estadoApp.notas = estadoApp.notas || [];
-        estadoApp.notas.unshift({ fila: tempIdCounter--, texto: d.texto || 'Nota', fecha: d.fecha || new Date().toISOString().slice(0, 10), fijada: Boolean(d.fijada) });
-      } else if (item.categoria === 'wifi') {
-        limpiarMarcaEliminado('wifi', 0, d.nombre);
-        estadoApp.wifi = estadoApp.wifi || [];
-        estadoApp.wifi.push({ fila: tempIdCounter--, nombre: d.nombre || 'Red Wi-Fi', contrasena: d.contrasena || '', nota: d.nota || '', fecha: d.fecha || new Date().toISOString().slice(0, 10) });
-      } else if (item.categoria === 'reglas') {
-        estadoApp.reglas = estadoApp.reglas || [];
-        estadoApp.reglas.push({
-          fila: tempIdCounter--,
-          concepto: d.concepto || 'Evento',
-          fechaEvento: d.fechaEvento || d.reglaDia || '',
-          reglaDia: d.reglaDia || d.fechaEvento || '',
-          diasAviso: d.diasAviso || 3,
-          montoEstimado: d.montoEstimado || 0,
-          activo: 'SI',
-          horaEvento: d.horaEvento || ''
-        });
-      } else {
-        limpiarMarcaEliminado('movimientos', 0, d.concepto);
-        estadoApp.movimientos = estadoApp.movimientos || [];
-        estadoApp.movimientos.push({
-          fila: tempIdCounter--,
-          mes: d.mes || '',
-          concepto: d.concepto || 'Aviso',
-          fechaEvento: d.fechaEvento || '',
-          fechaAviso: d.fechaAviso || '',
-          monto: d.monto || 0,
-          estado: d.estado || 'Pendiente',
-          horaEvento: d.horaEvento || ''
-        });
-      }
-
-      guardarCacheLocal();
-      renderTodo(true);
-      mostrarToast('Restaurado');
-
-      if (Number(filaPapelera) > 0) {
-        sincronizarFondo({ action: 'restaurarPapelera', filaPapelera: Number(filaPapelera) }, 'Guardado en cola offline');
-      } else {
-        if (item.categoria === 'despensa') {
-          sincronizarFondo({ action: 'agregarItemDespensa', semana: d.semana || estadoApp.semanaActual, item: { producto: d.producto, cantidad: d.cantidad } }, 'Guardado en cola offline');
-        } else if (item.categoria === 'pendientes') {
-          sincronizarFondo({ action: 'agregarPendiente', pendiente: { texto: d.texto } }, 'Guardado en cola offline');
-        } else if (item.categoria === 'notas') {
-          sincronizarFondo({ action: 'agregarNota', nota: { texto: d.texto, fijada: Boolean(d.fijada) } }, 'Guardado en cola offline');
-        } else if (item.categoria === 'wifi') {
-          sincronizarFondo({ action: 'guardarWifi', wifi: { nombre: d.nombre, contrasena: d.contrasena, nota: d.nota || '' } }, 'Guardado en cola offline');
-        } else if (item.categoria === 'reglas') {
-          sincronizarFondo({ action: 'guardarRegla', regla: { concepto: d.concepto, fechaEvento: d.fechaEvento || d.reglaDia || '', reglaDia: d.reglaDia || d.fechaEvento || '', diasAviso: d.diasAviso || 3, montoEstimado: d.montoEstimado || 0, activo: 'SI', horaEvento: d.horaEvento || '' } }, 'Guardado en cola offline');
-        }
-      }
-    }
-
-    function solicitarEliminarPermanente(filaPapelera, btnEl) {
-      abrirModalConfirmacion(
-        '¿Eliminar definitivamente?',
-        'Esta acción borrará el elemento de forma permanente.',
-        () => eliminarPermanentePapelera(filaPapelera, btnEl)
-      );
-    }
-
-    async function eliminarPermanentePapelera(filaPapelera, btnEl) {
-      if (btnEl) btnEl.disabled = true;
-      const tarjeta = document.getElementById(`item-pap-${filaPapelera}`);
-      if (tarjeta) {
-        tarjeta.style.maxHeight = `${tarjeta.scrollHeight + 16}px`;
-        requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
-        await new Promise(r => setTimeout(r, 240));
-      }
-      estadoApp.papelera = (estadoApp.papelera || []).filter(p => Number(p.fila) !== Number(filaPapelera));
-      guardarCacheLocal();
-      renderPapelera();
-      mostrarToast('Eliminado definitivamente');
-
-      if (Number(filaPapelera) > 0) {
-        sincronizarFondo({ action: 'eliminarPermanentePapelera', filaPapelera: Number(filaPapelera) }, 'Guardado en cola offline');
-      }
-    }
-
-    function mostrarModalBienvenidaSiCorresponde() {
-      if (estaAppInstalada() || esModoVentanaInstalada()) return;
-      try {
-        if (localStorage.getItem(WELCOME_SEEN_KEY) === '1') return;
-      } catch (_) {}
-
-      const overlay = document.getElementById('welcomeOverlay');
-      if (!overlay) return;
-      overlay.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => overlay.classList.add('visible'));
-    }
-
-    function ocultarModalBienvenida() {
-      const overlay = document.getElementById('welcomeOverlay');
-      if (!overlay) return;
-      overlay.classList.remove('visible');
-      overlay.setAttribute('aria-hidden', 'true');
-      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
-    }
-
-    async function instalarDesdeBienvenida() {
-      ocultarModalBienvenida();
-      await abrirSeccionInstalarApp();
-    }
-
-    function usarEnNavegadorDesdeBienvenida() {
-      ocultarModalBienvenida();
-      cambiarTab('bienvenida', false);
-    }
-
-    function entrarDesdeSeccionBienvenida() {
-      cambiarTab(obtenerUltimaSeccion(), false);
-    }
-
-    function abrirTutorialDesdeMenu() {
-      cerrarMenuHamburguesa();
-      const overlay = document.getElementById('tutorialOverlay');
-      if (!overlay) return;
-      overlay.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => overlay.classList.add('visible'));
-    }
-
-    function cerrarTutorialYEntrar() {
-      const overlay = document.getElementById('tutorialOverlay');
-      if (overlay) {
-        overlay.classList.remove('visible');
-        overlay.setAttribute('aria-hidden', 'true');
-      }
-      cambiarTab(obtenerUltimaSeccion(), false);
-    }
-
-    function configurarNavegacionConEnter() {
-      const formulariosSeccion = [
-        { campos: ['prodNombre', 'prodCantidad'], boton: 'btnAgregarDespensa' },
-        { campos: ['pendienteTexto'], boton: 'btnGuardarPendiente' },
-        { campos: ['notaTexto'], boton: 'btnGuardarNota' },
-        { campos: ['wifiNombre', 'wifiContrasena', 'wifiNota'], boton: 'btnGuardarWifi' },
-        { campos: ['recetaNombre', 'recetaCategoria', 'recetaIngredientes', 'recetaPreparacion'], boton: 'btnGuardarReceta' },
-        { campos: ['reglaConcepto', 'reglaFecha', 'reglaHora'], boton: 'btnGuardarRegla' }
-      ];
-
-      formulariosSeccion.forEach(({ campos, boton }) => {
-        campos.forEach((campoId, idx) => {
-          const el = document.getElementById(campoId);
-          if (!el) return;
-
-          el.addEventListener('keydown', e => {
-            if (e.key !== 'Enter' || e.isComposing) return;
-
-            if (el.tagName === 'TEXTAREA' && e.shiftKey) {
-              return;
-            }
-
-            e.preventDefault();
-            cerrarPickers();
-
-            const siguienteId = campos[idx + 1];
-            if (siguienteId) {
-              const siguienteEl = document.getElementById(siguienteId);
-              if (siguienteEl) {
-                siguienteEl.focus();
-                if (typeof siguienteEl.select === 'function' && siguienteEl.type !== 'hidden') {
-                  try { siguienteEl.select(); } catch (_) {}
-                }
-                siguienteEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-              }
-            }
-
-            const btnGuardar = document.getElementById(boton);
-            if (btnGuardar && !btnGuardar.disabled) {
-              btnGuardar.click();
-            }
-          });
-        });
-      });
-    }
-
-    function configurarTecladoMovil() {
-      const actualizarEstadoTeclado = () => {
-        const activo = document.activeElement;
-        const esCampoTexto = Boolean(
-          activo && (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA')
-        );
-        const vv = window.visualViewport;
-        const viewportReducido = vv ? (window.innerHeight - vv.height) > 130 : false;
-        document.body.classList.toggle('teclado-abierto', esCampoTexto && viewportReducido);
-      };
-
-      document.addEventListener('focusin', e => {
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
-          setTimeout(() => {
-            actualizarEstadoTeclado();
-            e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 180);
-        }
-      });
-
-      document.addEventListener('focusout', () => {
-        setTimeout(actualizarEstadoTeclado, 140);
-      });
-
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', actualizarEstadoTeclado);
-      }
-    }
-
-    function registrarServiceWorkerConActualizacion() {
-      if (!('serviceWorker' in navigator)) return;
-
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (recargandoPorSw) return;
-        recargandoPorSw = true;
-        window.location.reload();
-      });
-
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => {
-          swRegistroActual = reg;
-          if (reg.waiting) {
-            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-          }
-          reg.addEventListener('updatefound', () => {
-            const nuevoSw = reg.installing;
-            if (!nuevoSw) return;
-            nuevoSw.addEventListener('statechange', () => {
-              if (nuevoSw.state === 'installed' && navigator.serviceWorker.controller) {
-                nuevoSw.postMessage({ type: 'SKIP_WAITING' });
-              }
-            });
-          });
-        }).catch(() => {});
-      });
-    }
-
-    (async function init() {
-      limpiarParametroActualizacionUrl();
-      configurarTecladoMovil();
-      configurarNavegacionConEnter();
-      actualizarEstadoConexionUI();
-      await verificarEstadoInstalacionSistema();
-      cambiarTab('bienvenida', false);
-      renderTodo(true);
-      cargarEstado(false, false);
-      mostrarModalBienvenidaSiCorresponde();
-    })();
-
-    setInterval(() => {
-      renderHorariosAutobuses(true);
-      if (navigator.onLine && leerColaOffline().length > 0) {
-        procesarColaOffline();
-      } else {
-        actualizarEstadoConexionUI();
-      }
-    }, 30000);
-
-    window.addEventListener('online', () => {
-      actualizarEstadoConexionUI();
-      mostrarToast('Conexión restablecida · Sincronizando');
-      cargarEstado(false, false, { silenciosa: true });
-    });
-
-    window.addEventListener('offline', () => {
-      actualizarEstadoConexionUI();
-      mostrarToast('Sin conexión · Cambios guardados localmente');
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && navigator.onLine) {
-        verificarEstadoInstalacionSistema();
-        cargarEstado(false, false, { silenciosa: true, cooldownMs: 15000 });
-      }
-    });
-
-    registrarServiceWorkerConActualizacion();
-    const MENU_SEMANAL_KEY = `pwa_hogar_menu_semanal_${CONFIG_APP.scopeId}`;
-    let modoVistaComidas = 'semana';
-    let menuSemanalActual = [];
-
-    const CATALOGO_100_RECETAS = [
-      { nombre: 'Pechuga A La Plancha Con Ensalada', categoria: 'Pollo', tiempo: '25 Min', ingredientes: ['2 pechugas de pollo', 'Lechuga romana', '2 jitomates', '1/2 pepino', '1 aguacate', 'Limón y sal'], preparacion: 'Salpimentar las pechugas, asar 6 min por lado y acompañar con ensalada fresca.' },
-      { nombre: 'Enchiladas Verdes De Pollo', categoria: 'Pollo', tiempo: '40 Min', ingredientes: ['500g pechuga deshebrada', '500g tomate verde', '2 chiles serranos', '12 tortillas de maíz', 'Crema y queso fresco', 'Cebolla y cilantro'], preparacion: 'Hervir tomates con chile, licuar con cilantro, bañar tortillas rellenas y gratinar.' },
-      { nombre: 'Tinga De Pollo Casera', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['500g pechuga deshebrada', '4 jitomates', '2 cebollas fileteadas', '2 chiles chipotles en adobo', '1 diente de ajo', 'Tostadas y crema'], preparacion: 'Acitronar cebolla, agregar salsa de jitomate con chipotle y mezclar con el pollo.' },
-      { nombre: 'Caldo Tlapeño', categoria: 'Pollo', tiempo: '45 Min', ingredientes: ['500g pollo en piezas', '1 taza garbanzos cocidos', '2 zanahorias', '2 calabacitas', '1 chile chipotle', 'Aguacate y queso panela'], preparacion: 'Cocer el pollo con verduras, añadir garbanzos y chipotle al final; servir con aguacate.' },
-      { nombre: 'Pollo En Mole Rojo Con Arroz', categoria: 'Pollo', tiempo: '50 Min', ingredientes: ['4 piezas de pollo', '250g pasta de mole', '2 tazas caldo de pollo', '1 taza arroz blanco', 'Ajonjolí tostado'], preparacion: 'Cocer el pollo, disolver el mole en el caldo caliente y servir con arroz rojo o blanco.' },
-      { nombre: 'Fajitas De Pollo Con Pimientos', categoria: 'Pollo', tiempo: '30 Min', ingredientes: ['500g pechuga en tiras', '2 pimientos morrones', '1 cebolla morada', '2 cdas salsa de soya', 'Ajo en polvo y pimienta'], preparacion: 'Saltear el pollo a fuego alto, incorporar pimientos y cebolla en julianas hasta dorar.' },
-      { nombre: 'Milanesas De Pollo Empanizadas', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['4 milanesas de pollo', '2 huevos', '1 taza pan molido', '1/2 taza leche', 'Ajo, sal y aceite'], preparacion: 'Pasar las milanesas por huevo con leche, cubrir con pan molido y freír hasta dorar.' },
-      { nombre: 'Pollo A La Crema Con Champiñones', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['500g pechuga en cubos', '250g champiñones rebanados', '200ml media crema', '1/2 cebolla picada', '1 cda mantequilla'], preparacion: 'Dorar pollo y champiñones en mantequilla, agregar crema y dejar espesar 8 minutos.' },
-      { nombre: 'Chilaquiles Rojos Con Pollo Y Huevo', categoria: 'Pollo', tiempo: '25 Min', ingredientes: ['1 bolsa totopos', '4 jitomates', '2 chiles guajillos', '1 taza pollo deshebrado', 'Crema, queso y cebolla'], preparacion: 'Hervir jitomate y guajillo, licuar, freír salsa y bañar totopos justo antes de servir.' },
-      { nombre: 'Pollo En Salsa Verde Con Calabacitas', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['4 piezas de pollo', '400g tomate verde', '3 calabacitas picadas', '2 chiles serranos', 'Cilantro y ajo'], preparacion: 'Sellar el pollo, agregar salsa verde licuada y cocer con calabacitas por 15 minutos.' },
-      { nombre: 'Alitas BBQ Caseras Al Sartén', categoria: 'Pollo', tiempo: '40 Min', ingredientes: ['800g alitas de pollo', '1/2 taza salsa BBQ', '1 cda miel', 'Ajo en polvo', 'Pimienta y sal'], preparacion: 'Dorar las alitas tapadas hasta cocer, bañar con salsa BBQ y caramelizar 5 minutos.' },
-      { nombre: 'Pollo Adobado Al Horno O Sartén', categoria: 'Pollo', tiempo: '45 Min', ingredientes: ['4 muslos con pierna', '3 chiles guajillos', '1 chile ancho', '2 dientes de ajo', '1/4 taza jugo de naranja', 'Comino y orégano'], preparacion: 'Marinar el pollo en el adobo licuado por 20 min y cocinar tapado a fuego medio.' },
-      { nombre: 'Flautas Doradas De Pollo', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['400g pollo deshebrado', '12 tortillas de maíz', 'Lechuga picada', 'Crema y queso rallado', 'Salsa verde'], preparacion: 'Enrollar tortillas con pollo, freír en aceite caliente y servir con lechuga, crema y queso.' },
-      { nombre: 'Arroz Con Pollo A La Jardinera', categoria: 'Pollo', tiempo: '40 Min', ingredientes: ['400g pollo en trozos', '1.5 tazas arroz', '1 taza verduras mixtas', '2 jitomates', '3 tazas caldo de pollo'], preparacion: 'Dorar pollo y arroz, añadir recaudo de jitomate, caldo y verduras; tapar 20 minutos.' },
-      { nombre: 'Pollo En Pipián Verde', categoria: 'Pollo', tiempo: '45 Min', ingredientes: ['4 piezas de pollo', '150g pepita de calabaza', '300g tomate verde', '1 chile poblano', 'Lechuga y cilantro'], preparacion: 'Tostar pepitas, licuar con tomate verde, poblano y cilantro; hervir con el pollo cocido.' },
-      { nombre: 'Sopes De Tinga De Pollo', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['8 sopes de maíz', '350g tinga de pollo', 'Frijoles refritos', 'Lechuga, crema y queso'], preparacion: 'Calentar los sopes, untar frijoles, colocar tinga encima y decorar con verdura y crema.' },
-      { nombre: 'Pollo En Escabeche Casero', categoria: 'Pollo', tiempo: '40 Min', ingredientes: ['4 piezas de pollo', '2 zanahorias en rodajas', '1 cebolla fileteada', '2 chiles jalapeños', '1/3 taza vinagre blanco', 'Laurel y pimienta'], preparacion: 'Dorar pollo y verduras, agregar vinagre, agua y especias; cocinar 20 minutos.' },
-      { nombre: 'Tacos Dorados De Pollo Con Papa', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['300g pollo deshebrado', '2 papas cocidas machacadas', '12 tortillas', 'Crema, queso y salsa'], preparacion: 'Mezclar papa con pollo, rellenar tortillas, dorar en sartén y acompañar con salsa.' },
-      { nombre: 'Pechuga Rellena De Jamón Y Queso', categoria: 'Pollo', tiempo: '35 Min', ingredientes: ['2 pechugas abiertas', '4 rebanadas jamón', '4 rebanadas queso manchego', 'Palillos y pimienta'], preparacion: 'Rellenar pechugas con jamón y queso, cerrar con palillos y dorar tapadas a fuego bajo.' },
-      { nombre: 'Salpicón De Pollo Fresco', categoria: 'Pollo', tiempo: '25 Min', ingredientes: ['400g pechuga deshebrada', 'Lechuga fina', '2 jitomates sin semilla', '1/2 cebolla morada', 'Aceite de oliva y vinagre', 'Aguacate y tostadas'], preparacion: 'Mezclar el pollo frío con verduras picadas, aderezar con aceite, vinagre y orégano.' },
-      { nombre: 'Picadillo De Res Con Papa Y Zanahoria', categoria: 'Carne De Res', tiempo: '35 Min', ingredientes: ['500g carne molida de res', '2 papas en cubos', '2 zanahorias en cubos', '3 jitomates', '1/2 cebolla y ajo'], preparacion: 'Sofreír la carne, agregar verduras y salsa de jitomate licuada; cocinar 15 minutos.' },
-      { nombre: 'Albóndigas En Caldillo De Jitomate', categoria: 'Carne De Res', tiempo: '45 Min', ingredientes: ['500g carne molida', '1 huevo', '3 cdas arroz crudo', '4 jitomates', '1 chile chipotle', 'Hierbabuena'], preparacion: 'Formar bolitas con carne, huevo, arroz y hierbabuena; cocer en caldillo de jitomate.' },
-      { nombre: 'Bistec A La Mexicana', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g bistec de res en tiras', '3 jitomates picados', '1 cebolla fileteada', '2 chiles serranos', 'Cilantro y ajo'], preparacion: 'Dorar los bistecs, añadir cebolla, chile y jitomate; tapar hasta que suelte jugo.' },
-      { nombre: 'Carne En Su Jugo Estilo Jalisco', categoria: 'Carne De Res', tiempo: '45 Min', ingredientes: ['500g bistec picado fino', '150g tocino picado', '400g tomate verde', '2 tazas frijoles de la olla', 'Cilantro, cebolla y limón'], preparacion: 'Dorar tocino y carne, licuar tomate verde con cilantro y cocer todo con frijoles.' },
-      { nombre: 'Tacos De Bistec Asado Con Nopales', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g bistec de res', '3 nopales en tiras', 'Tortillas de maíz', 'Cilantro, cebolla y salsa'], preparacion: 'Asar la carne y los nopales en comal, picar y servir en tortillas calientes.' },
-      { nombre: 'Alambre De Res Con Tocino Y Queso', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g bistec en cubos', '100g tocino', '2 pimientos morrones', '1 cebolla', '150g queso manchego'], preparacion: 'Freír tocino, carne y verduras; cubrir con queso manchego y tapar hasta gratinar.' },
-      { nombre: 'Tortitas De Carne Deshebrada En Salsa', categoria: 'Carne De Res', tiempo: '45 Min', ingredientes: ['400g falda de res deshebrada', '3 huevos separados', '4 jitomates', '2 chiles serranos', 'Harina y aceite'], preparacion: 'Capear la carne con huevo batido, freír tortitas y sumergir en salsa roja o verde.' },
-      { nombre: 'Caldo De Res Con Verduras', categoria: 'Carne De Res', tiempo: '60 Min', ingredientes: ['600g chambarete de res', '2 elotes en trozos', '2 zanahorias', '2 papas', '1/4 col blanca', 'Cilantro y limón'], preparacion: 'Cocer la carne hasta suavizar, añadir elote y verduras en orden de dureza.' },
-      { nombre: 'Bistec Encebollado Con Papas Fritas', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g bistec de res', '2 cebollas grandes en rodajas', '2 papas en bastones', 'Jugo Maggi y pimienta'], preparacion: 'Sazonar bistecs, dorar con abundante cebolla caramelizada y acompañar con papas.' },
-      { nombre: 'Ropa Vieja Mexicana', categoria: 'Carne De Res', tiempo: '40 Min', ingredientes: ['450g falda de res deshebrada', '3 jitomates', '1 cebolla', '1/2 taza aceitunas o chícharos', 'Laurel y tomillo'], preparacion: 'Guisar la carne deshebrada con jitomate picado, cebolla, hierbas de olor y aceitunas.' },
-      { nombre: 'Hamburguesas Caseras Al Sartén', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['500g carne molida de res', '4 panes de hamburguesa', '4 rebanadas queso amarillo', 'Lechuga, jitomate y cebolla', 'Mostaza y catsup'], preparacion: 'Formar carnes sazonadas, cocinar 4 min por lado, fundir queso y armar al gusto.' },
-      { nombre: 'Chiles Rellenos De Picadillo', categoria: 'Carne De Res', tiempo: '50 Min', ingredientes: ['4 chiles poblanos', '350g picadillo de res', '3 huevos', '4 jitomates para caldillo', 'Harina y aceite'], preparacion: 'Asar y pelar poblanos, rellenar de picadillo, capear con huevo y bañar en caldillo.' },
-      { nombre: 'Bistec En Salsa Pasilla Con Papas', categoria: 'Carne De Res', tiempo: '40 Min', ingredientes: ['500g bistec en trozos', '4 chiles pasilla', '2 jitomates', '2 papas en cubos', 'Ajo y comino'], preparacion: 'Hervir chiles pasilla con jitomate, licuar y cocer junto con el bistec dorado y papas.' },
-      { nombre: 'Tostadas De Salpicón De Res', categoria: 'Carne De Res', tiempo: '30 Min', ingredientes: ['400g falda de res deshebrada', 'Lechuga picada', '2 jitomates', '1/2 cebolla morada', 'Vinagreta y tostadas'], preparacion: 'Mezclar carne deshebrada con vegetales frescos, vinagreta y servir sobre tostadas.' },
-      { nombre: 'Espagueti A La Boloñesa Casera', categoria: 'Carne De Res', tiempo: '35 Min', ingredientes: ['250g espagueti', '400g carne molida de res', '4 jitomates o puré', '1/2 cebolla y ajo', 'Orégano y queso rallado'], preparacion: 'Cocer pasta al dente; sofreír carne con ajo, cebolla, jitomate y orégano por 15 min.' },
-      { nombre: 'Chuletas Ahumadas En Salsa Verde', categoria: 'Cerdo', tiempo: '30 Min', ingredientes: ['4 chuletas ahumadas', '400g tomate verde', '2 chiles serranos', '1/2 cebolla y cilantro', '2 nopales cocidos'], preparacion: 'Dorar las chuletas, verter salsa verde licuada y hervir 10 minutos con nopales.' },
-      { nombre: 'Costillas De Cerdo En Salsa Roja', categoria: 'Cerdo', tiempo: '50 Min', ingredientes: ['600g costilla de cerdo', '4 jitomates', '3 chiles guajillos', '2 dientes de ajo', 'Comino y sal'], preparacion: 'Dorar costillas en su propia grasa y cocer tapadas en salsa roja por 30 minutos.' },
-      { nombre: 'Cochinita Pibil Express En Sartén', categoria: 'Cerdo', tiempo: '45 Min', ingredientes: ['600g pierna de cerdo en trozos', '50g pasta de achiote', '1/2 taza jugo de naranja', '1 cebolla morada encurtida', 'Tortillas'], preparacion: 'Licuar achiote con jugo de naranja y ajo, cocer la carne hasta deshebrar y servir.' },
-      { nombre: 'Chicharrón En Salsa Verde', categoria: 'Cerdo', tiempo: '25 Min', ingredientes: ['250g chicharrón de cerdo', '400g tomate verde', '2 chiles serranos', 'Cilantro y cebolla', 'Frijoles refritos'], preparacion: 'Hervir salsa verde bien sazonada, agregar trozos de chicharrón y cocinar 6 minutos.' },
-      { nombre: 'Chuletas A La Hawaiana', categoria: 'Cerdo', tiempo: '25 Min', ingredientes: ['4 chuletas ahumadas', '4 rebanadas de piña', '4 rebanadas jamón', '100g queso manchego'], preparacion: 'Dorar chuletas, colocar jamón, piña y queso encima y tapar 3 minutos para gratinar.' },
-      { nombre: 'Lomo De Cerdo En Adobo De Chipotle', categoria: 'Cerdo', tiempo: '45 Min', ingredientes: ['500g lomo o pierna de cerdo', '3 chiles chipotles', '3 jitomates', '1/2 cebolla y ajo', '2 papas en cubos'], preparacion: 'Sellar la carne, licuar jitomate con chipotle y ajo, y guisar junto con las papas.' },
-      { nombre: 'Tacos Al Pastor Caseros En Sartén', categoria: 'Cerdo', tiempo: '35 Min', ingredientes: ['500g bistec de cerdo picado', '2 chiles guajillos', '1 cda achiote', '1/4 taza jugo de piña', 'Piña picada, cilantro y cebolla'], preparacion: 'Marinar la carne en salsa de guajillo con achiote, dorar en sartén y servir en tacos.' },
-      { nombre: 'Pozole Rojo Rápido De Cerdo', categoria: 'Cerdo', tiempo: '60 Min', ingredientes: ['500g maciza de cerdo', '1 bolsa maíz pozolero precocido', '4 chiles guajillos', 'Lechuga, rábano y cebolla', 'Tostadas y orégano'], preparacion: 'Cocer maíz y carne, añadir salsa de guajillo colada y servir con guarnición fresca.' },
-      { nombre: 'Carne De Puerco Con Verdolagas', categoria: 'Cerdo', tiempo: '45 Min', ingredientes: ['500g trozos de cerdo', '1 manojo verdolagas limpias', '400g tomate verde', '2 chiles serranos', 'Ajo y cebolla'], preparacion: 'Dorar el cerdo, agregar salsa verde y al final incorporar verdolagas por 10 minutos.' },
-      { nombre: 'Molletes Con Chorizo Y Queso', categoria: 'Cerdo', tiempo: '20 Min', ingredientes: ['4 bolillos partidos', '200g chorizo doradito', '1 taza frijoles refritos', '150g queso manchego', 'Pico de gallo'], preparacion: 'Untar frijoles al pan, agregar chorizo y queso, gratinar y coronar con pico de gallo.' },
-      { nombre: 'Papas Con Chorizo A La Mexicana', categoria: 'Cerdo', tiempo: '25 Min', ingredientes: ['250g chorizo', '3 papas cocidas en cubos', '2 jitomates picados', '1/2 cebolla', 'Tortillas de harina o maíz'], preparacion: 'Freír el chorizo, agregar cebolla, jitomate y papas en cubos hasta integrar sabores.' },
-      { nombre: 'Chuletas Empanizadas Con Puré De Papa', categoria: 'Cerdo', tiempo: '35 Min', ingredientes: ['4 chuletas de cerdo', '2 huevos y pan molido', '3 papas para puré', '1 cda mantequilla y leche'], preparacion: 'Empanizar y freír las chuletas; acompañar con puré cremoso de papa con mantequilla.' },
-      { nombre: 'Cerdo En Salsa De Cacahuate', categoria: 'Cerdo', tiempo: '40 Min', ingredientes: ['500g pierna de cerdo', '1/2 taza cacahuate tostado', '3 jitomates', '2 chiles guajillos', 'Ajo y caldo'], preparacion: 'Licuar cacahuates con jitomate y guajillo, verter sobre el cerdo dorado y hervir 15 min.' },
-      { nombre: 'Tacos De Carnitas Caseras Express', categoria: 'Cerdo', tiempo: '55 Min', ingredientes: ['600g pierna y costilla de cerdo', '1/2 taza jugo de naranja', '2 dientes de ajo', 'Cilantro, cebolla y salsa'], preparacion: 'Cocer la carne con agua, jugo de naranja y ajo hasta evaporar líquido y dorar en su grasa.' },
-      { nombre: 'Frijoles Charros Completos', categoria: 'Cerdo', tiempo: '35 Min', ingredientes: ['3 tazas frijoles de la olla', '100g tocino', '100g chorizo', '2 salchichas picadas', '2 jitomates, cebolla y cilantro'], preparacion: 'Freír tocino, chorizo y salchicha; añadir pico de gallo y vaciar en frijoles caldosos.' },
-      { nombre: 'Filete De Pescado Al Mojo De Ajo', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['4 filetes de tilapia o basa', '5 dientes de ajo laminados', '2 cdas mantequilla', 'Jugo de 1 limón', 'Arroz blanco y ensalada'], preparacion: 'Dorar ajo en mantequilla sin quemar, cocinar los filetes 4 min por lado y bañar con limón.' },
-      { nombre: 'Atún A La Mexicana', categoria: 'Pescado Y Mariscos', tiempo: '15 Min', ingredientes: ['2 latas de atún drenadas', '3 jitomates picados', '1/2 cebolla picada', '1 chile serrano', 'Cilantro y tostadas'], preparacion: 'Sofreír cebolla, chile y jitomate, incorporar el atún y sazonar por 5 minutos.' },
-      { nombre: 'Ceviche De Pescado Fresco', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['400g filete de pescado en cubos', '5 limones', '2 jitomates', '1/2 cebolla morada', '1 pepino y cilantro', 'Tostadas'], preparacion: 'Curtir el pescado en jugo de limón 15 min y mezclar con verdura picada y cilantro.' },
-      { nombre: 'Tortitas De Atún Con Papa', categoria: 'Pescado Y Mariscos', tiempo: '30 Min', ingredientes: ['2 latas de atún', '2 papas cocidas machacadas', '1 huevo', '3 cdas pan molido', 'Ensalada verde'], preparacion: 'Mezclar atún, papa, huevo y pan; formar tortitas y dorar en sartén con poco aceite.' },
-      { nombre: 'Camarones A La Diabla', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['500g camarón limpio', '3 jitomates', '2 chiles chipotles', '2 chiles guajillos', '1 cda mantequilla y ajo'], preparacion: 'Saltear camarones con ajo y mantequilla; bañar en salsa picante licuada por 4 minutos.' },
-      { nombre: 'Filete De Pescado Empanizado', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['4 filetes de pescado', '1 huevo', '1 taza pan molido', 'Mayonesa y limón', 'Ensalada de col'], preparacion: 'Salpimentar filetes, pasar por huevo y pan molido, freír y servir con aderezo y limón.' },
-      { nombre: 'Ensalada De Atún Cremosa Con Verduras', categoria: 'Pescado Y Mariscos', tiempo: '15 Min', ingredientes: ['2 latas de atún', '1 taza chícharos con zanahoria', '2 cdas mayonesa', '1 cda crema', 'Galletas saladas o tostadas'], preparacion: 'Mezclar atún drenado con verduras cocidas, mayonesa, crema y pizca de pimienta.' },
-      { nombre: 'Caldo De Pescado Con Verduras', categoria: 'Pescado Y Mariscos', tiempo: '35 Min', ingredientes: ['500g filete o posta de pescado', '2 jitomates', '2 zanahorias', '1 papa en cubos', 'Epazote o cilantro y limón'], preparacion: 'Hervir caldillo de jitomate con zanahoria y papa; añadir pescado los últimos 8 minutos.' },
-      { nombre: 'Tacos Gobernador De Camarón', categoria: 'Pescado Y Mariscos', tiempo: '25 Min', ingredientes: ['400g camarón picado', '1 jitomate y 1/2 cebolla', '1 chile poblano en rajas', '150g queso manchego', 'Tortillas de harina o maíz'], preparacion: 'Guisar camarón con verdura, rellenar tortillas con queso y dorar en comal hasta fundir.' },
-      { nombre: 'Pescado A La Veracruzana', categoria: 'Pescado Y Mariscos', tiempo: '35 Min', ingredientes: ['4 filetes de pescado', '4 jitomates picados', '1/2 cebolla fileteada', 'Aceitunas y alcaparras', '2 chiles güeros', 'Orégano'], preparacion: 'Sofreír recaudo con aceitunas y chiles güeros, colocar filetes encima y tapar 10 minutos.' },
-      { nombre: 'Chilaquiles Verdes Con Huevo Estrellado', categoria: 'Huevo Y Desayuno', tiempo: '20 Min', ingredientes: ['1 bolsa totopos', '400g tomate verde', '4 huevos', 'Crema, queso y cebolla'], preparacion: 'Preparar salsa verde, bañar los totopos calientes y coronar con huevo estrellado.' },
-      { nombre: 'Huevos Rancheros', categoria: 'Huevo Y Desayuno', tiempo: '20 Min', ingredientes: ['4 huevos', '4 tortillas de maíz', '4 jitomates', '2 chiles serranos', 'Frijoles refritos'], preparacion: 'Pasar tortillas por aceite, colocar huevo estrellado encima y bañar con salsa ranchera.' },
-      { nombre: 'Huevos A La Mexicana Con Frijoles', categoria: 'Huevo Y Desayuno', tiempo: '15 Min', ingredientes: ['5 huevos', '2 jitomates picados', '1/2 cebolla picada', '1 chile serrano', 'Frijoles refritos'], preparacion: 'Sofreír jitomate, cebolla y chile; agregar huevos batidos y cuajar al gusto.' },
-      { nombre: 'Omelette De Espinacas Y Queso', categoria: 'Huevo Y Desayuno', tiempo: '15 Min', ingredientes: ['4 huevos', '1 taza espinacas frescas', '100g queso panela o manchego', '1 cda mantequilla'], preparacion: 'Batir huevos, verter en sartén con mantequilla, rellenar de espinaca y queso y doblar.' },
-      { nombre: 'Huevos Divorciados', categoria: 'Huevo Y Desayuno', tiempo: '25 Min', ingredientes: ['4 huevos', 'Salsa verde', 'Salsa roja', '4 tortillas y frijoles refritos'], preparacion: 'Servir dos huevos estrellados sobre tortillas separados por frijoles, uno con salsa verde y otro roja.' },
-      { nombre: 'Ejotes Con Huevo En Salsa Roja', categoria: 'Huevo Y Desayuno', tiempo: '25 Min', ingredientes: ['250g ejotes picados', '4 huevos', '3 jitomates', '1/4 cebolla y ajo'], preparacion: 'Cocer ejotes, revolver con huevo batido, freír y bañar en salsa de jitomate.' },
-      { nombre: 'Nopales Con Huevo A La Mexicana', categoria: 'Huevo Y Desayuno', tiempo: '20 Min', ingredientes: ['3 nopales picados cocidos', '4 huevos', '2 jitomates', '1/2 cebolla y cilantro'], preparacion: 'Saltear nopales con jitomate y cebolla, añadir huevos batidos y sazonar con sal.' },
-      { nombre: 'Machaca Con Huevo Estilo Norteño', categoria: 'Huevo Y Desayuno', tiempo: '20 Min', ingredientes: ['150g carne machaca', '4 huevos', '2 jitomates picados', '1/2 cebolla y chile verde', 'Tortillas de harina'], preparacion: 'Dorar ligeramente la machaca con verdura, incorporar huevos batidos y servir con tortillas.' },
-      { nombre: 'Torta De Huevo Con Jamón Y Frijoles', categoria: 'Huevo Y Desayuno', tiempo: '15 Min', ingredientes: ['2 teleras o bolillos', '3 huevos', '3 rebanadas jamón', 'Frijoles refritos y aguacate'], preparacion: 'Preparar torta de huevo con jamón, untar frijoles al pan y acompañar con aguacate.' },
-      { nombre: 'Huevos Ahogados En Salsa Verde', categoria: 'Huevo Y Desayuno', tiempo: '25 Min', ingredientes: ['5 huevos', '450g tomate verde', '2 chiles serranos', 'Cilantro y cebolla'], preparacion: 'Hervir salsa verde caldosa, romper los huevos directamente en la salsa y tapar 6 minutos.' },
-      { nombre: 'Espagueti Verde Con Poblano', categoria: 'Pastas Y Arroz', tiempo: '30 Min', ingredientes: ['250g espagueti', '2 chiles poblanos asados', '200ml media crema', '90g queso crema', 'Ajo y mantequilla'], preparacion: 'Licuar poblanos pelados con crema, queso crema y ajo; mezclar con pasta cocida.' },
-      { nombre: 'Espagueti Rojo Con Jamón Y Crema', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['250g espagueti', '4 jitomates', '150g jamón en cuadritos', '1/2 taza crema', 'Queso rallado'], preparacion: 'Cocer pasta, bañar en salsa de jitomate con crema y dorar con jamón en cuadritos.' },
-      { nombre: 'Coditos Con Crema, Jamón Y Elote', categoria: 'Pastas Y Arroz', tiempo: '20 Min', ingredientes: ['250g pasta de codito', '150g jamón picado', '1 lata granos de elote', '200ml crema', '2 cdas mayonesa'], preparacion: 'Cocer coditos, enfriar un poco y mezclar con crema, mayonesa, jamón y elote.' },
-      { nombre: 'Arroz Rojo Mexicano Con Verduras', categoria: 'Pastas Y Arroz', tiempo: '30 Min', ingredientes: ['1 taza arroz', '3 jitomates', '1/4 cebolla y 1 ajo', '1 taza zanahoria y chícharo', '2 tazas agua o caldo'], preparacion: 'Freír el arroz hasta dorar, agregar jitomate licuado y verduras; cocer tapado 18 minutos.' },
-      { nombre: 'Fideo Seco Con Crema Y Queso', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['200g fideo grueso', '4 jitomates', '1 chile chipotle', 'Crema, queso fresco y aguacate'], preparacion: 'Dorar el fideo, añadir salsa de jitomate con chipotle y cocinar hasta que absorba el líquido.' },
-      { nombre: 'Arroz Blanco Con Elote Y Mantequilla', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['1 taza arroz', '1 lata elote dorado', '1 cda mantequilla', '1/4 cebolla y ajo', '2 tazas agua'], preparacion: 'Sofreír arroz en mantequilla, añadir elote, cebolla, ajo y agua; cocer tapado.' },
-      { nombre: 'Pasta Alfredo Rápida Con Pollo', categoria: 'Pastas Y Arroz', tiempo: '30 Min', ingredientes: ['250g fettuccine o espagueti', '300g pechuga en tiras', '200ml crema para batir o media crema', '50g queso parmesano', 'Ajo y mantequilla'], preparacion: 'Dorar pollo, preparar salsa de mantequilla, ajo, crema y parmesano y mezclar con pasta.' },
-      { nombre: 'Sopa De Fideo Con Pollo Y Verduras', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['1 paquete fideo fino', '3 jitomates', '1 taza pollo deshebrado', '1 calabacita picada', '1.5 litros caldo'], preparacion: 'Dorar fideo, verter recaudo de jitomate y caldo; cocer con verduras y pollo.' },
-      { nombre: 'Arroz Frito Estilo Oriental Casero', categoria: 'Pastas Y Arroz', tiempo: '30 Min', ingredientes: ['2 tazas arroz cocido frío', '2 huevos revueltos', '1 zanahoria picada', '1 calabacita picada', '3 cdas salsa de soya'], preparacion: 'Saltear verduras y huevo, incorporar el arroz frío y sazonar con salsa de soya.' },
-      { nombre: 'Macarrones Con Queso Cremosos', categoria: 'Pastas Y Arroz', tiempo: '25 Min', ingredientes: ['250g macarrones o coditos', '150g queso cheddar o manchego', '1 taza leche', '1 cda mantequilla y 1 cda harina'], preparacion: 'Hacer salsa blanca ligera con mantequilla, harina y leche; fundir queso y mezclar pasta.' },
-      { nombre: 'Enfrijoladas Con Queso Y Crema', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['2 tazas frijoles negros licuados', '12 tortillas de maíz', 'Queso fresco rallado', 'Crema y cebolla morada', 'Aguacate'], preparacion: 'Calentar salsa espesa de frijol, sumergir tortillas dobladas y decorar con queso y crema.' },
-      { nombre: 'Quesadillas De Champiñones Con Epazote', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['250g champiñones rebanados', '150g queso Oaxaca', '10 tortillas de maíz', '1/4 cebolla y epazote'], preparacion: 'Saltear champiñones con cebolla y epazote, rellenar tortillas con queso y dorar en comal.' },
-      { nombre: 'Rajas Poblanas Con Crema Y Elote', categoria: 'Antojitos Y Vegetarianos', tiempo: '30 Min', ingredientes: ['4 chiles poblanos asados', '1 lata granos de elote', '200ml media crema', '1/2 cebolla fileteada', '100g queso panela'], preparacion: 'Sofreír cebolla, rajas y elote; agregar crema y cubos de queso panela por 5 minutos.' },
-      { nombre: 'Entomatadas Rellenas De Queso', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['5 jitomates', '12 tortillas de maíz', '250g queso panela o fresco', 'Crema y cebolla'], preparacion: 'Licuar jitomate cocido con ajo y cebolla, freír salsa y bañar tortillas rellenas de queso.' },
-      { nombre: 'Sincronizadas Completas Con Aguacate', categoria: 'Antojitos Y Vegetarianos', tiempo: '15 Min', ingredientes: ['8 tortillas de harina', '6 rebanadas jamón', '150g queso manchego', '1 aguacate y pico de gallo'], preparacion: 'Armar tortillas con jamón y queso, dorar en comal por ambos lados y servir con aguacate.' },
-      { nombre: 'Tostadas De Frijoles Con Queso Y Nopales', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['8 tostadas', '1.5 tazas frijoles refritos', '2 nopales cocidos picados', 'Lechuga, queso y crema'], preparacion: 'Untar frijoles en tostadas y coronar con ensalada de nopales, lechuga, queso y salsa.' },
-      { nombre: 'Calabacitas Rellenas De Queso En Caldillo', categoria: 'Antojitos Y Vegetarianos', tiempo: '35 Min', ingredientes: ['4 calabacitas grandes', '150g queso panela o Oaxaca', '4 jitomates', '1/4 cebolla y ajo'], preparacion: 'Ahuecar calabacitas cocidas, rellenar con queso y hervir 8 min en caldillo de jitomate.' },
-      { nombre: 'Sopa De Lentejas Con Plátano Y Tocino', categoria: 'Antojitos Y Vegetarianos', tiempo: '40 Min', ingredientes: ['1 taza lentejas', '3 jitomates', '1/2 cebolla y ajo', '1 plátano macho picado', 'Cilantro'], preparacion: 'Cocer lentejas con recaudo de jitomate; añadir plátano macho los últimos 10 minutos.' },
-      { nombre: 'Sopa Tarasca De Frijol', categoria: 'Antojitos Y Vegetarianos', tiempo: '30 Min', ingredientes: ['2 tazas frijoles bayos', '3 jitomates asados', '1 chile ancho', 'Totopos, crema, queso y aguacate'], preparacion: 'Licuar frijoles con jitomate y chile ancho, hervir y servir con tiras de tortilla y queso.' },
-      { nombre: 'Gorditas O Pellizcadas Con Salsa', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['2 tazas harina de maíz (Maseca)', 'Frijoles refritos', 'Queso fresco rallado', 'Salsa verde o roja'], preparacion: 'Formar gorditas con masa hidratada, cocer en comal, pellizcar bordes y cubrir con frijoles y queso.' },
-      { nombre: 'Tortitas De Papa Con Queso', categoria: 'Antojitos Y Vegetarianos', tiempo: '35 Min', ingredientes: ['4 papas cocidas', '150g queso panela o manchego', '1 huevo', '3 cdas pan molido', 'Ensalada de jitomate'], preparacion: 'Machacar papas con queso, huevo y pan; formar tortitas y dorar en sartén hasta crujir.' },
-      { nombre: 'Crema De Calabacita Con Elote', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['4 calabacitas', '1/2 taza elote', '1 taza leche o crema', '1/4 cebolla y ajo', 'Crutones o queso'], preparacion: 'Cocer calabacitas con cebolla, licuar con leche y sazonar; servir con granos de elote.' },
-      { nombre: 'Ensalada César Con Pollo Y Crutones', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['1 lechuga orejona', '250g pechuga asada', 'Aderezo César', 'Queso parmesano y crutones'], preparacion: 'Trocear lechuga fresca, mezclar con aderezo, agregar tiras de pollo, crutones y parmesano.' },
-      { nombre: 'Burritos De Frijol Con Queso Y Rajas', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['6 tortillas de harina grandes', '1.5 tazas frijoles refritos', '150g queso manchego', 'Rajas de chile poblano'], preparacion: 'Rellenar tortillas de harina con frijoles, queso y rajas; enrollar y dorar en comal.' },
-      { nombre: 'Sopa De Verduras Con Pollo Ligera', categoria: 'Antojitos Y Vegetarianos', tiempo: '30 Min', ingredientes: ['2 zanahorias', '2 calabacitas', '1 papa', '1 chayote', '2 jitomates y cilantro'], preparacion: 'Sofreír recaudo de jitomate, agregar agua y verduras picadas; hervir hasta que estén tiernas.' },
-      { nombre: 'Chayotes Rellenos De Jamón Y Queso', categoria: 'Antojitos Y Vegetarianos', tiempo: '35 Min', ingredientes: ['3 chayotes cocidos partidos', '100g jamón picado', '150g queso manchego', '2 cdas crema'], preparacion: 'Sacar pulpa de chayotes, mezclar con jamón y crema, rellenar y gratinar con queso.' },
-      { nombre: 'Tacos De Papa Con Rajas Y Crema', categoria: 'Antojitos Y Vegetarianos', tiempo: '25 Min', ingredientes: ['3 papas en cubos', '2 chiles poblanos en rajas', '1/2 cebolla', 'Crema y tortillas'], preparacion: 'Dorar papas con cebolla y rajas poblanas, añadir crema al final y servir en tacos.' },
-      { nombre: 'Club Sándwich Casero Completo', categoria: 'Antojitos Y Vegetarianos', tiempo: '20 Min', ingredientes: ['6 rebanadas pan de caja', 'Jamón y pechuga de pollo', 'Queso amarillo', 'Tocino, lechuga y jitomate', 'Mayonesa'], preparacion: 'Tostar el pan, armar en tres pisos con carnes, queso y verduras, y cortar en triángulos.' },
-      { nombre: 'Sopa Azteca (Sopa De Tortilla)', categoria: 'Antojitos Y Vegetarianos', tiempo: '35 Min', ingredientes: ['5 jitomates', '2 chiles pasilla', 'Tiras de tortilla fritas', 'Queso panela, crema y aguacate'], preparacion: 'Hervir caldillo de jitomate con pasilla, servir sobre totopos y decorar con aguacate y queso.' },
-      { nombre: 'Pimientos Rellenos De Arroz Y Queso', categoria: 'Antojitos Y Vegetarianos', tiempo: '40 Min', ingredientes: ['4 pimientos morrones', '1.5 tazas arroz cocido', '150g queso manchego', '1 taza puré de jitomate'], preparacion: 'Rellenar pimientos limpios con arroz y salsa, cubrir con queso y cocer tapados 20 minutos.' }
+    /* ================= MENÚ SEMANAL ================= */
+    const RECETAS_BASE = [
+      { nombre: 'Pollo En Salsa Verde Con Calabacitas', categoria: 'Pollo · 35 Min', ingredientes: ['1 kg pollo', '6 tomatillos verdes', '2 calabacitas', '1/2 cebolla', '2 dientes de ajo', 'cilantro'], preparacion: 'Cuece los tomatillos con ajo y cebolla, licúa con cilantro y sazona con el pollo y calabacitas picadas.' },
+      { nombre: 'Tinga De Pollo En Tostadas', categoria: 'Rápida · 30 Min', ingredientes: ['600 g pechuga de pollo', '4 jitomates', '2 chiles chipotles', '1 cebolla en juliana', 'tostadas y crema'], preparacion: 'Deshebra el pollo, acitrona la cebolla y mezcla con salsa de jitomate y chipotle hasta espesar.' },
+      { nombre: 'Frijoles Puercos Con Chorizo Y Queso', categoria: 'Tradicional · 25 Min', ingredientes: ['3 tazas frijoles refritos', '150 g chorizo', '150 g queso rallado', '1 chile jalapeño', 'totopos'], preparacion: 'Fríe el chorizo, agrega los frijoles y el chile, mezcla bien y gratina con queso al final.' },
+      { nombre: 'Pescado Empapelado Con Verduras', categoria: 'Ligero · 25 Min', ingredientes: ['4 filetes de pescado', '1 zanahoria', '1 calabacita', '1/2 cebolla', 'mantequilla y limón'], preparacion: 'Coloca cada filete sobre papel aluminio con verduras en tiras, mantequilla y limón; cierra y cocina.' },
+      { nombre: 'Picadillo De Res Con Papas', categoria: 'Casero · 35 Min', ingredientes: ['600 g carne molida de res', '2 papas en cubos', '3 jitomates', '1/2 cebolla', '1 diente de ajo'], preparacion: 'Dora la carne con cebolla y ajo, incorpora las papas y el caldillo de jitomate hasta cocer.' },
+      { nombre: 'Enchiladas Suizas Verdes', categoria: 'Horno / Sartén · 35 Min', ingredientes: ['12 tortillas', '500 g pollo deshebrado', '500 g tomatillo verde', '1 taza crema', '200 g queso manchego'], preparacion: 'Rellena las tortillas con pollo, báñalas en salsa verde cremosa y cubre con queso gratinado.' },
+      { nombre: 'Caldo De Res Con Verduras', categoria: ' reconfortante · 60 Min', ingredientes: ['1 kg chambarete o costilla', '2 elotes', '2 papas', '2 zanahorias', '1 chayote y cilantro'], preparacion: 'Cuece la carne con ajo y cebolla, añade verduras firmes y al final elote y cilantro.' },
+      { nombre: 'Quesadillas Doradas De Papa Con Queso', categoria: 'Económico · 20 Min', ingredientes: ['10 tortillas de maíz', '3 papas cocidas y machacadas', '150 g queso fresco', 'aceite para freír', 'lechuga y salsa'], preparacion: 'Mezcla papa con queso, rellena las tortillas, dóralas ligeramente y acompaña con salsa.' },
+      { nombre: 'Chiles Rellenos De Queso En Caldillo', categoria: 'Clásico · 40 Min', ingredientes: ['6 chiles poblanos', '250 g queso panela', '3 huevos', '4 jitomates', '1/2 cebolla'], preparacion: 'Tatema, pela y desvena los chiles, rellénalos de queso, capéalos y sumérgelos en caldillo.' },
+      { nombre: 'Albondigas En Chipotle', categoria: 'Casero · 40 Min', ingredientes: ['600 g carne molida', '1/3 taza arroz crudo', '1 huevo', '4 jitomates', '2 chiles chipotles'], preparacion: 'Forma las albóndigas con carne, arroz, huevo y hierbabuena; cuécelas en salsa de jitomate y chipotle.' },
+      { nombre: 'Tacos Dorados De Pollo', categoria: 'Crujiente · 25 Min', ingredientes: ['500 g pollo deshebrado', '12 tortillas', 'aceite', 'crema, queso y salsa'], preparacion: 'Enrolla el pollo en las tortillas, fríelas hasta dorar y sirve con crema, queso y salsa.' },
+      { nombre: 'Sopa De Fideo Con Verduras', categoria: 'Rápida · 25 Min', ingredientes: ['1 paquete fideo mediano', '3 jitomates', '1 papa o zanahoria', '1/2 cebolla', 'caldo de pollo'], preparacion: 'Dora el fideo, agrega el puré de jitomate, cebolla y ajo, vierte el caldo y cuece con verdura.' },
+      { nombre: 'Milanesas De Pollo Con Ensalada', categoria: 'Práctico · 25 Min', ingredientes: ['4 milanesas de pollo', 'pan molido', '1 huevo', 'lechuga, pepino y jitomate'], preparacion: 'Empaniza las milanesas, fríelas a fuego medio y acompáñalas con ensalada fresca.' },
+      { nombre: 'Gorditas De Chicharrón Prensado', categoria: 'Tradicional · 35 Min', ingredientes: ['500 g masa de maíz', '250 g chicharrón prensado', '1/2 cebolla', 'salsa verde o roja'], preparacion: 'Guisa el chicharrón con cebolla y salsa, rellena las gorditas de masa y cuece en comal.' }
     ];
 
-    function obtenerCatalogoCompletoRecetas() {
+    const DIAS_SEMANA_MENU = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const MENU_SEMANA_KEY = `pwa_hogar_menu_semana_${CONFIG_APP.scopeId}`;
+    let modoVistaComidas = 'semana';
+    let menuSemanalSeleccionado = null;
+    let top10Seleccionado = null;
+
+    function obtenerCatalogoRecetas() {
       const personalizadas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
-      return [...personalizadas, ...CATALOGO_100_RECETAS];
+      return [...personalizadas, ...RECETAS_BASE];
     }
 
-    function generarLinksVideoReceta(nombreReceta) {
-      const query = encodeURIComponent(`receta ${nombreReceta}`);
-      return {
-        youtube: `https://www.youtube.com/results?search_query=${query}`,
-        tiktok: `https://www.tiktok.com/search?q=${query}`
-      };
-    }
-
-    function obtenerMenuGuardadoLocal() {
-      try {
-        const raw = localStorage.getItem(MENU_SEMANAL_KEY);
-        const parsed = raw ? JSON.parse(raw) : null;
-        if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
-          return parsed;
-        }
-      } catch (_) {}
-      return null;
-    }
-
-    function guardarMenuLocal(items, modo) {
-      try {
-        localStorage.setItem(MENU_SEMANAL_KEY, JSON.stringify({
-          semana: estadoApp.semanaActual || obtenerClaveSemana(new Date()),
-          modo: modo || modoVistaComidas,
-          items
-        }));
-      } catch (_) {}
-    }
-
-    function mezclarArrayAleatorio(arr) {
-      const copia = [...arr];
+    function seleccionarAleatorios(lista, cantidad) {
+      const copia = [...lista];
       for (let i = copia.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [copia[i], copia[j]] = [copia[j], copia[i]];
       }
-      return copia;
+      return copia.slice(0, Math.min(cantidad, copia.length));
     }
 
-    function generarMenuSemanalAleatorio(notificar = false) {
-      const catalogo = obtenerCatalogoCompletoRecetas();
-      const mezcladas = mezclarArrayAleatorio(catalogo);
-      const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    function generarMenuSemanalAleatorio(mostrarAviso = false) {
+      const catalogo = obtenerCatalogoRecetas();
+      menuSemanalSeleccionado = seleccionarAleatorios(catalogo, 7);
+      top10Seleccionado = seleccionarAleatorios(catalogo, 10);
+      try {
+        localStorage.setItem(MENU_SEMANA_KEY, JSON.stringify({
+          semana: menuSemanalSeleccionado,
+          top10: top10Seleccionado
+        }));
+      } catch (_) {}
+      renderComidas();
+      if (mostrarAviso) mostrarToast('Nuevo menú generado');
+    }
 
-      if (modoVistaComidas === 'top10') {
-        menuSemanalActual = mezcladas.slice(0, 10).map((receta, idx) => ({
-          etiquetaDia: `Opción ${idx + 1}`,
-          receta
-        }));
-      } else {
-        menuSemanalActual = diasSemana.map((dia, idx) => ({
-          etiquetaDia: dia,
-          receta: mezcladas[idx % mezcladas.length]
-        }));
+    function cargarMenuGuardadoComidas() {
+      try {
+        const raw = localStorage.getItem(MENU_SEMANA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.semana) && parsed.semana.length) menuSemanalSeleccionado = parsed.semana;
+          if (Array.isArray(parsed.top10) && parsed.top10.length) top10Seleccionado = parsed.top10;
+        }
+      } catch (_) {}
+      if (!menuSemanalSeleccionado || !top10Seleccionado) {
+        generarMenuSemanalAleatorio(false);
       }
-
-      guardarMenuLocal(menuSemanalActual, modoVistaComidas);
-      renderComidas();
-      if (notificar) mostrarToast(modoVistaComidas === 'top10' ? '10 nuevas ideas generadas' : 'Nuevo menú semanal listo');
-    }
-
-    function cambiarRecetaDeUnDia(indice) {
-      if (!menuSemanalActual[indice]) return;
-      const catalogo = obtenerCatalogoCompletoRecetas();
-      const usadas = new Set(menuSemanalActual.map(m => m.receta.nombre));
-      const disponibles = catalogo.filter(r => !usadas.has(r.nombre));
-      const pool = disponibles.length ? disponibles : catalogo;
-      const elegida = pool[Math.floor(Math.random() * pool.length)];
-      menuSemanalActual[indice].receta = elegida;
-      guardarMenuLocal(menuSemanalActual, modoVistaComidas);
-      renderComidas();
-      mostrarToast(`Cambiado: ${elegida.nombre}`);
     }
 
     function setModoVistaComidas(modo) {
       modoVistaComidas = modo === 'top10' ? 'top10' : 'semana';
       document.getElementById('btnModoSemana').classList.toggle('perfil-activo', modoVistaComidas === 'semana');
       document.getElementById('btnModoTop10').classList.toggle('perfil-activo', modoVistaComidas === 'top10');
-      generarMenuSemanalAleatorio(false);
+      renderComidas();
     }
 
     function toggleFormularioNuevaReceta() {
       const box = document.getElementById('formNuevaRecetaBox');
-      if (box) box.classList.toggle('hidden');
-    }
-
-    function renderComidas() {
-      const cont = document.getElementById('listaComidas');
-      if (!cont) return;
-
-      if (!menuSemanalActual.length) {
-        const guardado = obtenerMenuGuardadoLocal();
-        if (guardado && guardado.items && guardado.items.length) {
-          modoVistaComidas = guardado.modo || 'semana';
-          menuSemanalActual = guardado.items;
-        } else {
-          generarMenuSemanalAleatorio(false);
-          return;
+      if (box) {
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          document.getElementById('recetaNombre').focus();
         }
       }
-
-      cont.innerHTML = menuSemanalActual.map((entrada, idx) => {
-        const r = entrada.receta || {};
-        const links = generarLinksVideoReceta(r.nombre || 'comida casera');
-        const ingredientesHtml = (r.ingredientes || []).map(ing =>
-          `<span class="badge b-info" style="font-weight:500;">• ${ing}</span>`
-        ).join(' ');
-        const prepHtml = r.preparacion
-          ? `<div class="sub" style="margin-top:6px;">${r.preparacion}</div>`
-          : '';
-        const btnEliminarCustom = (r.personalizada && Number(r.fila) > 0)
-          ? `<button type="button" class="btn danger sm" title="Eliminar receta personalizada" onclick="eliminarRecetaPersonalizada(${r.fila})">✕</button>`
-          : '';
-
-        return `
-          <div class="card compacta">
-            <div class="row" style="margin-bottom:6px; align-items:center;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="badge b-ok">${entrada.etiquetaDia}</span>
-                <span class="badge b-warn">${r.categoria || 'Casera'} · ${r.tiempo || '30 Min'}</span>
-              </div>
-              <div class="item-acciones">
-                <button type="button" class="btn secondary sm" title="Cambiar platillo" onclick="cambiarRecetaDeUnDia(${idx})">↻ Cambiar</button>
-                ${btnEliminarCustom}
-              </div>
-            </div>
-
-            <strong class="card-title" style="margin-bottom:6px;">${r.nombre}</strong>
-
-            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
-              ${ingredientesHtml}
-            </div>
-
-            ${prepHtml}
-
-            <div class="row" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-subtle);">
-              <a href="${links.youtube}" target="_blank" rel="noopener noreferrer" class="btn secondary sm" style="flex:1; text-decoration:none;">
-                ▶ Ver En YouTube
-              </a>
-              <a href="${links.tiktok}" target="_blank" rel="noopener noreferrer" class="btn secondary sm" style="flex:1; text-decoration:none;">
-                ♪ Ver En TikTok
-              </a>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
-    async function guardarRecetaPersonalizada() {
+    function guardarRecetaPersonalizada() {
       const nombre = capitalizarPalabras(document.getElementById('recetaNombre').value.trim());
-      const catRaw = capitalizarPalabras(document.getElementById('recetaCategoria').value.trim());
+      const categoria = capitalizarPalabras(document.getElementById('recetaCategoria').value.trim()) || 'Casero · 30 Min';
       const ingRaw = document.getElementById('recetaIngredientes').value.trim();
-      const preparacion = document.getElementById('recetaPreparacion').value.trim();
+      const preparacion = document.getElementById('recetaPreparacion').value.trim() || 'Preparar al gusto y servir caliente.';
 
       if (!nombre) return mostrarToast('Escribe el nombre del platillo');
       if (!ingRaw) return mostrarToast('Escribe al menos un ingrediente');
 
       const ingredientes = ingRaw.split(',').map(s => s.trim()).filter(Boolean);
+      if (!ingredientes.length) return mostrarToast('Escribe ingredientes válidos');
+
       const nuevaReceta = {
-        fila: tempIdCounter--,
+        id: 'custom_' + Date.now(),
         nombre,
-        categoria: catRaw || 'Casera',
-        tiempo: '30 Min',
+        categoria,
         ingredientes,
         preparacion,
         personalizada: true
       };
 
-      estadoApp.recetas = estadoApp.recetas || [];
+      estadoApp.recetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
       estadoApp.recetas.unshift(nuevaReceta);
+      guardarCacheLocal();
+
+      if (Array.isArray(menuSemanalSeleccionado)) {
+        menuSemanalSeleccionado[0] = nuevaReceta;
+      }
+      if (Array.isArray(top10Seleccionado)) {
+        top10Seleccionado.unshift(nuevaReceta);
+        top10Seleccionado = top10Seleccionado.slice(0, 10);
+      }
+      try {
+        localStorage.setItem(MENU_SEMANA_KEY, JSON.stringify({
+          semana: menuSemanalSeleccionado,
+          top10: top10Seleccionado
+        }));
+      } catch (_) {}
 
       document.getElementById('recetaNombre').value = '';
       document.getElementById('recetaCategoria').value = '';
@@ -5811,31 +5269,445 @@
       document.getElementById('recetaPreparacion').value = '';
       document.getElementById('formNuevaRecetaBox').classList.add('hidden');
 
-      if (menuSemanalActual.length > 0) {
-        menuSemanalActual[0].receta = nuevaReceta;
-        guardarMenuLocal(menuSemanalActual, modoVistaComidas);
-      }
-
-      guardarCacheLocal();
       renderComidas();
-      mostrarToast('Receta agregada al catálogo');
+      mostrarToast('Receta guardada');
 
       sincronizarFondo({
         action: 'guardarReceta',
-        receta: { nombre, categoria: nuevaReceta.categoria, tiempo: '30 Min', ingredientes, preparacion }
+        receta: nuevaReceta
       }, 'Guardada en cola offline');
     }
 
-    function eliminarRecetaPersonalizada(fila) {
-      estadoApp.recetas = (estadoApp.recetas || []).filter(r => Number(r.fila) !== Number(fila));
+    function agregarIngredientesRecetaADespensa(idx, origen) {
+      const lista = origen === 'top10' ? (top10Seleccionado || []) : (menuSemanalSeleccionado || []);
+      const receta = lista[idx];
+      if (!receta || !Array.isArray(receta.ingredientes)) return;
+
+      estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
+      let agregados = 0;
+
+      receta.ingredientes.forEach(ingTexto => {
+        const limpio = String(ingTexto || '').trim();
+        if (!limpio) return;
+        const matchCant = limpio.match(/^(\d+(?:[.,\/]\d+)?\s*(?:kg|g|gr|l|ml|pzas?|piezas?|tazas?|latas?|rollos?|manojos?)?)\s+(.+)$/i);
+        let cantidad = '';
+        let producto = limpio;
+        if (matchCant) {
+          cantidad = matchCant[1].trim();
+          producto = matchCant[2].trim();
+        }
+        producto = capitalizarPalabras(producto);
+        const yaExiste = estadoApp.despensa.some(d => d.producto.toLowerCase() === producto.toLowerCase() && d.estado !== 'Comprado');
+        if (!yaExiste) {
+          estadoApp.despensa.push({
+            fila: tempIdCounter--,
+            producto,
+            cantidad,
+            estado: 'Pendiente'
+          });
+          agregados++;
+          sincronizarFondo({
+            action: 'agregarItemDespensa',
+            semana: estadoApp.semanaActual,
+            item: { producto, cantidad }
+          }, 'Guardado en cola offline');
+        }
+      });
+
       guardarCacheLocal();
-      generarMenuSemanalAleatorio(false);
-      mostrarToast('Receta eliminada');
-      if (Number(fila) > 0) {
-        sincronizarFondo({ action: 'eliminarReceta', fila: Number(fila) }, 'Guardado en cola offline');
+      renderDespensa();
+      actualizarContadoresNavegacion();
+      mostrarToast(agregados > 0 ? `${agregados} ingredientes añadidos a Despensa` : 'Ingredientes ya estaban en Despensa');
+    }
+
+    function renderComidas() {
+      const cont = document.getElementById('listaComidas');
+      if (!cont) return;
+
+      if (!menuSemanalSeleccionado || !top10Seleccionado) {
+        cargarMenuGuardadoComidas();
+      }
+
+      const esTop10 = modoVistaComidas === 'top10';
+      const lista = esTop10 ? (top10Seleccionado || []) : (menuSemanalSeleccionado || []);
+      const origen = esTop10 ? 'top10' : 'semana';
+
+      if (!lista.length) {
+        cont.innerHTML = crearEstadoVacio(
+          'Sin Recetas Disponibles',
+          'Presiona "Nueva Semana" para generar sugerencias de comidas.',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path></svg>'
+        );
+        return;
+      }
+
+      cont.innerHTML = lista.map((receta, idx) => {
+        const etiquetaDia = esTop10 ? `Idea #${idx + 1}` : DIAS_SEMANA_MENU[idx] || `Día ${idx + 1}`;
+        const consultaYoutube = encodeURIComponent(`receta facil ${receta.nombre}`);
+        const urlYoutube = `https://www.youtube.com/results?search_query=${consultaYoutube}`;
+        const ingredientesChips = (receta.ingredientes || [])
+          .map(ing => `<span class="badge b-info" style="font-weight:600;">${ing}</span>`)
+          .join(' ');
+
+        return `
+          <div class="card compacta">
+            <div class="row" style="margin-bottom:6px; justify-content:flex-start;">
+              <span class="badge b-ok">${etiquetaDia}</span>
+              <span class="badge b-warn">${receta.categoria || 'Casero'}</span>
+              ${receta.personalizada ? '<span class="badge b-info">Mi Receta</span>' : ''}
+            </div>
+            <strong class="prod-texto" style="display:block; margin-bottom:4px;">${receta.nombre}</strong>
+            <p class="sub" style="margin:0 0 8px;">${receta.preparacion || ''}</p>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;">
+              ${ingredientesChips}
+            </div>
+            <div class="row" style="justify-content:flex-start; gap:8px;">
+              <button type="button" class="btn secondary sm" onclick="agregarIngredientesRecetaADespensa(${idx}, '${origen}')">
+                + A Despensa
+              </button>
+              <a class="btn secondary sm" href="${urlYoutube}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                ▶ Ver Video
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setFiltroPapelera(cat) {
+      filtroPapelera = cat;
+      document.querySelectorAll('#filtrosPapelera button').forEach(b => {
+        b.classList.toggle('perfil-activo', b.dataset.cat === cat);
+      });
+      renderPapelera();
+    }
+
+    function obtenerDiasRestantesPapelera(item) {
+      if (typeof item.diasRestantes === 'number') return Math.max(0, item.diasRestantes);
+      const ts = item.datos && item.datos.eliminadoTimestamp;
+      if (ts) {
+        const transcurridos = Math.floor((Date.now() - Number(ts)) / 86400000);
+        return Math.max(0, DIAS_RETENCION_PAPELERA - transcurridos);
+      }
+      return DIAS_RETENCION_PAPELERA;
+    }
+
+    function obtenerEtiquetaPapelera(item) {
+      const d = item.datos || {};
+      if (item.categoria === 'avisos') {
+        const fEv = d.fechaEvento ? ` · Evento: ${formatearFechaTexto(d.fechaEvento)}` : '';
+        const hEv = d.horaEvento ? ` · ${capitalizarPalabras(d.horaEvento)}` : '';
+        return { titulo: d.concepto || 'Aviso', sub: `Eliminado: ${formatearFechaTexto(item.fechaEliminado)}${fEv}${hEv}` };
+      }
+      if (item.categoria === 'despensa') {
+        return { titulo: `${d.producto || 'Producto'}${d.cantidad ? ` (${d.cantidad})` : ''}`, sub: `Eliminado: ${formatearFechaTexto(item.fechaEliminado)}` };
+      }
+      if (item.categoria === 'pendientes') {
+        return { titulo: d.texto || 'Pendiente', sub: `Estado: ${d.estado || 'Pendiente'} · Eliminado: ${formatearFechaTexto(item.fechaEliminado)}` };
+      }
+      if (item.categoria === 'notas') {
+        return { titulo: d.texto || 'Nota', sub: `Eliminada: ${formatearFechaTexto(item.fechaEliminado)}` };
+      }
+      if (item.categoria === 'wifi') {
+        return { titulo: d.nombre || 'Red Wi-Fi', sub: `${d.contrasena ? `Clave: ${d.contrasena} · ` : ''}Eliminada: ${formatearFechaTexto(item.fechaEliminado)}` };
+      }
+      return { titulo: d.concepto || 'Evento de agenda', sub: `Eliminado: ${formatearFechaTexto(item.fechaEliminado)}` };
+    }
+
+    function renderPapelera() {
+      const cont = document.getElementById('listaPapelera');
+      if (!cont) return;
+
+      if (cargandoInicialActivo && !(estadoApp.papelera || []).length) {
+        cont.innerHTML = renderEsqueletosCarga(2);
+        return;
+      }
+
+      const items = (estadoApp.papelera || []).filter(it => it.categoria === filtroPapelera);
+      if (!items.length) {
+        cont.innerHTML = crearEstadoVacio(
+          'Papelera Vacía En Esta Categoría',
+          'Los elementos eliminados permanecen aquí hasta por 30 días antes de borrarse.',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>'
+        );
+        return;
+      }
+
+      cont.innerHTML = items.map(it => {
+        const info = obtenerEtiquetaPapelera(it);
+        const diasRest = obtenerDiasRestantesPapelera(it);
+        return `
+          <div id="item-pap-${it.fila}" class="card compacta">
+            <div class="row" style="align-items:center;">
+              <div style="flex:1; min-width:0;">
+                <strong class="prod-texto" style="display:block;">${info.titulo}</strong>
+                <div class="sub tabular">${info.sub} · <span style="color:#fbbf24;">${diasRest}d restantes</span></div>
+              </div>
+              <div class="item-acciones">
+                <button class="btn sm" onclick="restaurarItemPapelera(${it.fila}, this)">Restaurar</button>
+                <button class="btn danger sm" aria-label="Eliminar definitivamente" onclick="eliminarDefinitivoPapelera(${it.fila}, this)">✕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function aplicarRestauracionLocal(itemPapelera) {
+      const cat = itemPapelera.categoria;
+      const d = itemPapelera.datos || {};
+      if (cat === 'avisos') {
+        limpiarMarcaEliminado('movimientos', 0, d.concepto || '');
+        estadoApp.movimientos = estadoApp.movimientos || [];
+        estadoApp.movimientos.unshift({
+          fila: tempIdCounter--,
+          concepto: d.concepto || 'Aviso',
+          fechaEvento: d.fechaEvento || '',
+          horaEvento: d.horaEvento || '',
+          fechaAviso: d.fechaAviso || '',
+          estado: d.estado || 'Pendiente'
+        });
+      } else if (cat === 'despensa') {
+        limpiarMarcaEliminado('despensa', 0, d.producto || '');
+        estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
+        estadoApp.despensa.push({
+          fila: tempIdCounter--,
+          producto: d.producto || 'Producto',
+          cantidad: d.cantidad || '',
+          estado: d.estado || 'Pendiente'
+        });
+      } else if (cat === 'pendientes') {
+        limpiarMarcaEliminado('pendientes', 0, d.texto || '');
+        estadoApp.pendientes = estadoApp.pendientes || [];
+        estadoApp.pendientes.push({
+          fila: tempIdCounter--,
+          texto: d.texto || 'Pendiente',
+          estado: d.estado || 'Pendiente'
+        });
+      } else if (cat === 'notas') {
+        limpiarMarcaEliminado('notas', 0, d.texto || '');
+        estadoApp.notas = estadoApp.notas || [];
+        estadoApp.notas.unshift({
+          fila: tempIdCounter--,
+          texto: d.texto || 'Nota',
+          fecha: d.fecha || new Date().toISOString().slice(0, 10),
+          fijada: Boolean(d.fijada)
+        });
+      } else if (cat === 'wifi') {
+        limpiarMarcaEliminado('wifi', 0, d.nombre || '');
+        estadoApp.wifi = estadoApp.wifi || [];
+        estadoApp.wifi.push({
+          fila: tempIdCounter--,
+          nombre: d.nombre || 'Red Wi-Fi',
+          contrasena: d.contrasena || '',
+          nota: d.nota || '',
+          fecha: d.fecha || new Date().toISOString().slice(0, 10)
+        });
+      } else if (cat === 'reglas') {
+        estadoApp.reglas = estadoApp.reglas || [];
+        estadoApp.reglas.push({
+          fila: tempIdCounter--,
+          concepto: d.concepto || 'Evento',
+          fechaEvento: d.fechaEvento || '',
+          horaEvento: d.horaEvento || '',
+          fechaAviso: d.fechaAviso || ''
+        });
       }
     }
 
+    async function restaurarItemPapelera(filaPapelera, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      const item = (estadoApp.papelera || []).find(p => Number(p.fila) === Number(filaPapelera));
+      if (!item) return;
+
+      const tarjeta = document.getElementById(`item-pap-${filaPapelera}`);
+      if (tarjeta) {
+        tarjeta.style.maxHeight = `${tarjeta.scrollHeight + 16}px`;
+        requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
+        await new Promise(r => setTimeout(r, 220));
+      }
+
+      aplicarRestauracionLocal(item);
+      estadoApp.papelera = (estadoApp.papelera || []).filter(p => Number(p.fila) !== Number(filaPapelera));
+      guardarCacheLocal();
+      renderTodo(true);
+      mostrarToast('Elemento restaurado');
+
+      if (Number(filaPapelera) > 0) {
+        sincronizarFondo({ action: 'restaurarPapelera', fila: Number(filaPapelera), item }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      } else {
+        sincronizarFondo({ action: 'restaurarPapelera', fila: 0, item }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      }
+    }
+
+    async function eliminarDefinitivoPapelera(filaPapelera, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      const tarjeta = document.getElementById(`item-pap-${filaPapelera}`);
+      if (tarjeta) {
+        tarjeta.style.maxHeight = `${tarjeta.scrollHeight + 16}px`;
+        requestAnimationFrame(() => tarjeta.classList.add('card-salida'));
+        await new Promise(r => setTimeout(r, 220));
+      }
+
+      estadoApp.papelera = (estadoApp.papelera || []).filter(p => Number(p.fila) !== Number(filaPapelera));
+      guardarCacheLocal();
+      renderPapelera();
+      mostrarToast('Eliminado definitivamente');
+
+      if (Number(filaPapelera) > 0) {
+        sincronizarFondo({ action: 'eliminarDefinitivoPapelera', fila: Number(filaPapelera) }, 'Guardado en cola offline', aplicarRespuestaUnificada);
+      }
+    }
+
+    function aplicarIconosApp() {
+      const fav = document.getElementById('favicon-casita');
+      const apple = document.getElementById('apple-touch-icon');
+      const logo = document.getElementById('brandLogoImg');
+      if (fav) fav.href = ICONO_GITHUB_URL;
+      if (apple) apple.href = ICONO_GITHUB_URL;
+      if (logo) {
+        logo.style.display = 'block';
+        logo.src = ICONO_GITHUB_URL;
+      }
+    }
+
+    function mostrarModalTutorial() {
+      const ov = document.getElementById('tutorialOverlay');
+      if (!ov) return;
+      ov.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => ov.classList.add('visible'));
+    }
+
+    function cerrarTutorialYEntrar() {
+      const ov = document.getElementById('tutorialOverlay');
+      if (ov) {
+        ov.classList.remove('visible');
+        ov.setAttribute('aria-hidden', 'true');
+      }
+      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
+      cambiarTab('avisos', true);
+    }
+
+    function entrarDesdeSeccionBienvenida() {
+      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
+      cambiarTab('avisos', true);
+    }
+
+    function ocultarModalBienvenida() {
+      const ov = document.getElementById('welcomeOverlay');
+      if (!ov) return;
+      ov.classList.remove('visible');
+      ov.setAttribute('aria-hidden', 'true');
+    }
+
+    function mostrarModalBienvenidaSiCorresponde() {
+      if (estaAppInstalada()) {
+        try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
+        return;
+      }
+      let yaVioBienvenida = false;
+      try { yaVioBienvenida = localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch (_) {}
+      if (yaVioBienvenida) return;
+
+      const ov = document.getElementById('welcomeOverlay');
+      if (!ov) return;
+      ov.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => ov.classList.add('visible'));
+    }
+
+    async function instalarDesdeBienvenida() {
+      ocultarModalBienvenida();
+      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
+      await abrirSeccionInstalarApp();
+      await confirmarInstalacionPwa();
+    }
+
+    function usarEnNavegadorDesdeBienvenida() {
+      ocultarModalBienvenida();
+      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
+      mostrarModalTutorial();
+    }
+
+    async function registrarServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+        swRegistroActual = reg;
+        reg.update().catch(() => {});
+
+        reg.addEventListener('updatefound', () => {
+          const nuevoSw = reg.installing;
+          if (!nuevoSw) return;
+          nuevoSw.addEventListener('statechange', () => {
+            if (nuevoSw.state === 'installed' && navigator.serviceWorker.controller) {
+              nuevoSw.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (recargandoPorSw || actualizandoEnCurso) return;
+          recargandoPorSw = true;
+          window.location.reload();
+        });
+      } catch (_) {}
+    }
+
+    function configurarDeteccionTeclado() {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      const alturaInicial = window.innerHeight;
+      const evaluarTeclado = () => {
+        const activo = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+        const tecladoVisible = Boolean(activo) && (alturaInicial - vv.height > 130);
+        document.body.classList.toggle('teclado-abierto', tecladoVisible);
+      };
+      vv.addEventListener('resize', evaluarTeclado);
+      document.addEventListener('focusin', evaluarTeclado);
+      document.addEventListener('focusout', () => setTimeout(evaluarTeclado, 80));
+    }
+
+    window.addEventListener('online', () => {
+      actualizarEstadoConexionUI();
+      procesarColaOffline().then(() => cargarEstado(false, false, { silenciosa: true, cooldownMs: 4000 }));
+    });
+
+    window.addEventListener('offline', () => {
+      actualizarEstadoConexionUI();
+      mostrarToast('Sin conexión · Cambios se guardarán local');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && navigator.onLine) {
+        procesarColaOffline().then(() => cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 }));
+      }
+      if (!document.hidden) {
+        actualizarEstadoConexionUI();
+        verificarEstadoInstalacionSistema();
+      }
+    });
+
+    setInterval(() => {
+      const vistaBuses = document.getElementById('vista-autobuses');
+      if (vistaBuses && !vistaBuses.classList.contains('hidden')) {
+        renderHorariosAutobuses(false);
+      }
+      actualizarEstadoConexionUI();
+    }, 30000);
+
+    aplicarIconosApp();
+    limpiarParametroActualizacionUrl();
+    cargarMenuGuardadoComidas();
+    configurarDeteccionTeclado();
+    actualizarEstadoConexionUI();
+    const seccionInicial = obtenerUltimaSeccion();
+    cambiarTab(seccionInicial, false);
+    renderTodo(true);
+    verificarEstadoInstalacionSistema().finally(() => {
+      mostrarModalBienvenidaSiCorresponde();
+    });
+    registrarServiceWorker();
+    cargarEstado(false, false);
   </script>
 </body>
 </html>
