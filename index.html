@@ -2346,6 +2346,7 @@
           <div class="perfiles-bar" id="filtrosComidasModo">
             <button id="btnModoSemana" type="button" class="btn secondary sm perfil-activo" onclick="setModoVistaComidas('semana')">Lunes A Domingo</button>
             <button id="btnModoTop10" type="button" class="btn secondary sm" onclick="setModoVistaComidas('top10')">10 Ideas Al Azar</button>
+            <button id="btnModoMisRecetas" type="button" class="btn secondary sm" onclick="setModoVistaComidas('mis_recetas')">Ver Mis Recetas</button>
             <button id="btnToggleFormReceta" type="button" class="btn secondary sm" onclick="toggleFormularioNuevaReceta()">Mi Receta</button>
           </div>
 
@@ -2366,7 +2367,10 @@
               <label for="recetaPreparacion">Nota Rápida De Preparación (Opcional)</label>
               <input id="recetaPreparacion" type="text" placeholder="Ej. Freír el recaudo y sazonar 15 minutos" />
             </div>
-            <button id="btnGuardarReceta" type="button" class="btn full" onclick="guardarRecetaPersonalizada()">Guardar En Recetario</button>
+            <div class="full" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnGuardarReceta" type="button" class="btn" style="flex:1;" onclick="guardarRecetaPersonalizada()">Guardar En Recetario</button>
+              <button id="btnVerMisRecetasForm" type="button" class="btn secondary" style="flex:1;" onclick="verMisRecetasDesdeFormulario()">Ver Mis Recetas</button>
+            </div>
           </div>
         </div>
 
@@ -2392,7 +2396,7 @@
                   type="text"
                   enterkeyhint="next"
                   placeholder="Escribe La Fecha De Tu Evento"
-                  oninput="this.value = capitalizarPalabras(this.value)"
+                  oninput="fechaSeleccionadaIso = ''; this.value = capitalizarPalabras(this.value)"
                 />
                 <button
                   id="btnAbrirCalendario"
@@ -2668,12 +2672,6 @@
           </p>
           <div class="tutorial-list" style="gap:6px;">
             <div class="tutorial-item" style="padding:8px 10px;">
-              <strong>Conexión Directa:</strong> Consulta la información directamente en línea desde el servidor.
-            </div>
-            <div class="tutorial-item" style="padding:8px 10px;">
-              <strong>Limpia Caché Antigua:</strong> Borra archivos temporales del navegador para evitar pantallas viejas.
-            </div>
-            <div class="tutorial-item" style="padding:8px 10px;">
               <strong>Recarga El Estado:</strong> Obtiene los datos más recientes y abre la versión actualizada.
             </div>
           </div>
@@ -2708,7 +2706,7 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbyyeHi-Xxo3vsXyy4tIh1Xj37vs_-dL8F98jXy-cNzbQ4047qRycpsWx5o6hlnGZjUdog/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbwayyfwJv4VXxkRDBoQOeKKGHhOOCvKa511hAKO4QAeB_PYFMiZlQRyJ4LRviHmW41Nmg/exec'
     };
 
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
@@ -2827,6 +2825,14 @@
       }
 
       return { cumple: false, motivo: '' };
+    }
+
+    function claveNormalizada(texto) {
+      return String(texto || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
     }
 
     function obtenerAvisosElegibles() {
@@ -3520,8 +3526,20 @@
         limpiarTodosEliminadosRecientes();
       }
 
-      if (Array.isArray(data.movimientos)) estadoApp.movimientos = data.movimientos;
-      if (Array.isArray(data.reglas)) estadoApp.reglas = data.reglas;
+      const hayEscriturasPendientes = escriturasActivasCount > 1;
+      const reglasLocalesPendientes = hayEscriturasPendientes
+        ? (estadoApp.reglas || []).filter(r => Number(r.fila) < 0)
+        : [];
+      const movsLocalesPendientes = hayEscriturasPendientes
+        ? (estadoApp.movimientos || []).filter(m => Number(m.fila) < 0)
+        : [];
+
+      if (Array.isArray(data.movimientos)) {
+        estadoApp.movimientos = [...data.movimientos, ...movsLocalesPendientes];
+      }
+      if (Array.isArray(data.reglas)) {
+        estadoApp.reglas = [...data.reglas, ...reglasLocalesPendientes];
+      }
       if (Array.isArray(data.despensa)) {
         estadoApp.despensa = normalizarListaDespensa(data.despensa);
       }
@@ -3591,6 +3609,20 @@
       label.textContent = textoCargando;
       overlay.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => overlay.classList.add('visible'));
+    }
+
+    function ocultarAnimacionEstadoInmediato() {
+      clearTimeout(overlayTimer);
+      clearTimeout(overlayDoneTimer);
+      const overlay = document.getElementById('syncOverlay');
+      const box = document.getElementById('syncBox');
+      const label = document.getElementById('syncLabel');
+      if (overlay) {
+        overlay.classList.remove('visible');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+      if (box) box.classList.remove('done');
+      if (label) label.textContent = 'Cargando...';
     }
 
     function finalizarAnimacionEstado(textoFinal = 'Carga Completada') {
@@ -5131,21 +5163,35 @@
     }
 
     function setModoVistaComidas(modo) {
-      modoVistaComidas = modo === 'top10' ? 'top10' : 'semana';
+      if (modo === 'top10') modoVistaComidas = 'top10';
+      else if (modo === 'mis_recetas') modoVistaComidas = 'mis_recetas';
+      else modoVistaComidas = 'semana';
+
       document.getElementById('btnModoSemana').classList.toggle('perfil-activo', modoVistaComidas === 'semana');
       document.getElementById('btnModoTop10').classList.toggle('perfil-activo', modoVistaComidas === 'top10');
+      const btnMis = document.getElementById('btnModoMisRecetas');
+      if (btnMis) btnMis.classList.toggle('perfil-activo', modoVistaComidas === 'mis_recetas');
+
       if (modoVistaComidas === 'top10' && !top10Seleccionado.length) {
         top10Seleccionado = elegirRecetasAleatorias(10);
       }
       renderComidas();
     }
 
+    function verMisRecetasDesdeFormulario() {
+      const box = document.getElementById('formNuevaRecetaBox');
+      const btn = document.getElementById('btnToggleFormReceta');
+      if (box) box.classList.add('hidden');
+      if (btn) btn.classList.remove('perfil-activo');
+      setModoVistaComidas('mis_recetas');
+    }
+
     function toggleFormularioNuevaReceta() {
       const box = document.getElementById('formNuevaRecetaBox');
       const btn = document.getElementById('btnToggleFormReceta');
-      const abre = box.classList.toggle('hidden');
-      btn.classList.toggle('perfil-activo', !abre);
-      if (!abre) {
+      const oculto = box.classList.toggle('hidden');
+      btn.classList.toggle('perfil-activo', !oculto);
+      if (!oculto) {
         document.getElementById('recetaNombre').focus();
       }
     }
@@ -5187,8 +5233,26 @@
       document.getElementById('btnToggleFormReceta').classList.remove('perfil-activo');
 
       renderComidas();
-      mostrarToast('Receta agregada al menú');
+      mostrarToast('Receta guardada en tu recetario');
       enviarAccionServidor({ action: 'guardarReceta', receta: nuevaReceta });
+    }
+
+    function solicitarEliminarReceta(id, nombre) {
+      abrirModalConfirmacion(
+        '¿Eliminar receta?',
+        `Se eliminará "${nombre}" de tus recetas guardadas.`,
+        () => eliminarRecetaPersonalizada(id)
+      );
+    }
+
+    function eliminarRecetaPersonalizada(id) {
+      if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
+      estadoApp.recetas = (estadoApp.recetas || []).filter(r => String(r.id) !== String(id));
+      menuSemanalSeleccionado = menuSemanalSeleccionado.filter(r => r && String(r.id) !== String(id));
+      top10Seleccionado = top10Seleccionado.filter(r => r && String(r.id) !== String(id));
+      renderComidas();
+      mostrarToast('Receta eliminada');
+      enviarAccionServidor({ action: 'eliminarReceta', id: String(id) });
     }
 
     function toggleDetalleReceta(claveCard) {
@@ -5205,6 +5269,65 @@
     function renderComidas() {
       const cont = document.getElementById('listaComidas');
       if (!cont) return;
+
+      if (modoVistaComidas === 'mis_recetas') {
+        const misRecetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
+        if (!misRecetas.length) {
+          cont.innerHTML = crearEstadoVacio(
+            'Sin Recetas Guardadas',
+            'Presiona "Mi Receta" para guardar tus propios platillos e ingredientes y consultarlos aquí.',
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>'
+          );
+          return;
+        }
+
+        cont.innerHTML = misRecetas.map((receta, idx) => {
+          const clave = `custom_${receta.id || idx}`;
+          const abierta = Boolean(recetasExpandidas[clave]);
+          const ingredientesHtml = (receta.ingredientes || [])
+            .map(ing => `<li style="margin-bottom:3px;">${ing}</li>`)
+            .join('');
+
+          return `
+            <div class="card compacta">
+              <div class="row" style="align-items:flex-start;">
+                <div style="flex:1; min-width:0;">
+                  <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:4px;">
+                    <span class="badge b-ok">Mi Receta</span>
+                    <span class="sub">${receta.categoria || 'Receta Casera'}</span>
+                  </div>
+                  <div class="prod-texto">${receta.nombre}</div>
+                </div>
+                <div class="item-acciones">
+                  <button type="button" class="btn secondary sm" onclick="toggleDetalleReceta('${clave}')">${abierta ? 'Ocultar' : 'Ingredientes'}</button>
+                  <button type="button" class="btn danger sm" aria-label="Eliminar receta" onclick="solicitarEliminarReceta(${JSON.stringify(String(receta.id || ''))}, ${JSON.stringify(receta.nombre)})">✕</button>
+                </div>
+              </div>
+
+              ${abierta ? `
+                <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+                  <div class="sub" style="font-weight:700; color:var(--text); margin-bottom:5px;">Ingredientes:</div>
+                  <ul style="margin:0 0 8px 18px; padding:0; font-size:var(--fs-xs); color:var(--text); line-height:1.45;">
+                    ${ingredientesHtml}
+                  </ul>
+                  <div class="sub" style="margin-bottom:10px;"><b>Preparación:</b> ${receta.preparacion || 'Al gusto.'}</div>
+                  <div class="row" style="justify-content:flex-start; gap:8px;">
+                    <button type="button" class="btn youtube-btn sm" onclick="buscarRecetaEnYouTube(${JSON.stringify(receta.nombre)})" aria-label="Ver receta en YouTube">
+                      <span class="youtube-badge-icon" aria-hidden="true">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                        </svg>
+                      </span>
+                      <span>YouTube</span>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+        return;
+      }
 
       if (modoVistaComidas === 'semana' && menuSemanalSeleccionado.length !== 7) {
         menuSemanalSeleccionado = elegirRecetasAleatorias(7);
@@ -5280,6 +5403,7 @@
 
     function limpiarCamposAgenda() {
       reglaEditandoFila = null;
+      fechaSeleccionadaIso = '';
       document.getElementById('reglaConcepto').value = '';
       document.getElementById('reglaFecha').value = '';
       document.getElementById('reglaHora').value = '';
@@ -5368,6 +5492,8 @@
       const r = (estadoApp.reglas || []).find(item => Number(item.fila) === Number(fila));
       if (!r) return;
       reglaEditandoFila = Number(fila);
+      const dtExistente = parsearFechaAFechaObj(r.fechaEvento);
+      fechaSeleccionadaIso = dtExistente ? fechaObjAIso(dtExistente) : '';
       document.getElementById('reglaConcepto').value = r.concepto || '';
       document.getElementById('reglaFecha').value = r.fechaEvento ? capitalizarPalabras(formatearFechaTexto(r.fechaEvento)) : '';
       document.getElementById('reglaHora').value = r.horaEvento ? capitalizarPalabras(r.horaEvento) : '';
@@ -5379,64 +5505,96 @@
       input.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function guardarRegla() {
+    async function guardarRegla() {
       const concepto = capitalizarPalabras(document.getElementById('reglaConcepto').value.trim());
       const fechaRaw = document.getElementById('reglaFecha').value.trim();
       const horaEvento = capitalizarPalabras(document.getElementById('reglaHora').value.trim());
       if (!concepto || !fechaRaw) return mostrarToast('Completa nombre y fecha del evento');
       if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
 
+      const btnGuardar = document.getElementById('btnGuardarRegla');
+      if (btnGuardar && btnGuardar.disabled) return;
+      if (btnGuardar) btnGuardar.disabled = true;
+
       const dtObj = parsearFechaAFechaObj(fechaRaw);
-      const fechaEvento = dtObj ? fechaObjAIso(fechaSeleccionadaIso ? parsearFechaAFechaObj(fechaSeleccionadaIso) || dtObj : dtObj) : fechaRaw;
+      const fechaEvento = dtObj
+        ? fechaObjAIso(fechaSeleccionadaIso ? parsearFechaAFechaObj(fechaSeleccionadaIso) || dtObj : dtObj)
+        : fechaRaw;
       const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
 
       estadoApp.reglas = estadoApp.reglas || [];
+      iniciarAnimacionEstado('Guardando Agenda...');
 
-      if (reglaEditandoFila !== null) {
-        const filaEd = reglaEditandoFila;
-        const existente = estadoApp.reglas.find(item => Number(item.fila) === filaEd);
-        if (existente) {
-          existente.concepto = concepto;
-          existente.fechaEvento = fechaEvento;
-          existente.horaEvento = horaEvento;
-          existente.fechaAviso = fechaAviso;
+      try {
+        if (reglaEditandoFila !== null) {
+          const filaEd = reglaEditandoFila;
+          const existente = estadoApp.reglas.find(item => Number(item.fila) === filaEd);
+          const conceptoAnterior = existente ? existente.concepto : '';
+          const fechaEventoAnterior = existente ? existente.fechaEvento : '';
+          const horaEventoAnterior = existente ? existente.horaEvento : '';
+
+          if (existente) {
+            existente.concepto = concepto;
+            existente.fechaEvento = fechaEvento;
+            existente.horaEvento = horaEvento;
+            existente.fechaAviso = fechaAviso;
+          }
+          limpiarCamposAgenda();
+          actualizarContadoresNavegacion();
+          renderReglas();
+          renderMovimientos();
+
+          const resp = await enviarAccionServidor({
+            action: 'guardarRegla',
+            regla: {
+              fila: filaEd > 0 ? filaEd : null,
+              concepto,
+              fechaEvento,
+              horaEvento,
+              fechaAviso,
+              conceptoAnterior,
+              fechaEventoAnterior,
+              horaEventoAnterior
+            }
+          });
+
+          if (resp && resp.ok) {
+            finalizarAnimacionEstado('Agenda Guardada');
+          } else {
+            ocultarAnimacionEstadoInmediato();
+          }
+          return;
         }
+
+        const tempFila = tempIdCounter--;
+        const nuevoEvento = { fila: tempFila, concepto, fechaEvento, horaEvento, fechaAviso };
+        estadoApp.reglas.push(nuevoEvento);
+
         limpiarCamposAgenda();
         actualizarContadoresNavegacion();
         renderReglas();
         renderMovimientos();
-        mostrarToast('Evento actualizado');
 
-        enviarAccionServidor({
+        const contLista = document.getElementById('listaReglas');
+        if (contLista) {
+          requestAnimationFrame(() => {
+            contLista.scrollTop = contLista.scrollHeight;
+          });
+        }
+
+        const resp = await enviarAccionServidor({
           action: 'guardarRegla',
-          regla: { fila: filaEd > 0 ? filaEd : null, concepto, fechaEvento, horaEvento, fechaAviso }
+          regla: { concepto, fechaEvento, horaEvento, fechaAviso }
         });
-        return;
+
+        if (resp && resp.ok) {
+          finalizarAnimacionEstado('Agenda Guardada');
+        } else {
+          ocultarAnimacionEstadoInmediato();
+        }
+      } finally {
+        if (btnGuardar) btnGuardar.disabled = false;
       }
-
-      const tempFila = tempIdCounter--;
-      const nuevoEvento = { fila: tempFila, concepto, fechaEvento, horaEvento, fechaAviso };
-      estadoApp.reglas.push(nuevoEvento);
-
-      limpiarCamposAgenda();
-      actualizarContadoresNavegacion();
-      renderReglas();
-      renderMovimientos();
-
-      const contLista = document.getElementById('listaReglas');
-      if (contLista) {
-        requestAnimationFrame(() => {
-          contLista.scrollTop = contLista.scrollHeight;
-        });
-      }
-
-      const evalAviso = evaluarRequisitoAviso(nuevoEvento);
-      mostrarToast(evalAviso.cumple ? 'Evento guardado y enviado a Avisos' : 'Evento guardado en Agenda');
-
-      enviarAccionServidor({
-        action: 'guardarRegla',
-        regla: { concepto, fechaEvento, horaEvento, fechaAviso }
-      });
     }
 
     function solicitarEliminarRegla(fila, btnEl) {
