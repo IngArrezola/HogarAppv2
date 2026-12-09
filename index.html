@@ -1965,13 +1965,27 @@
       font-size: var(--fs-xs);
       font-weight: 650;
       color: #7dd3fc;
-      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+      max-height: 52px;
+      opacity: 1;
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease,
+                  opacity 0.28s ease, max-height 0.28s ease, padding 0.28s ease, margin 0.28s ease, border-width 0.28s ease;
     }
 
     .seccion-estado-carga.completado {
       background: rgba(34, 197, 94, 0.12);
       border-color: rgba(74, 222, 128, 0.42);
       color: #4ade80;
+    }
+
+    .seccion-estado-carga.oculto {
+      opacity: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-width: 0;
+      pointer-events: none;
     }
 
     .mini-spinner-ring {
@@ -2551,7 +2565,7 @@
           <button id="btnLimpiarDespensa" class="btn danger sm" onclick="confirmarLimpiar('despensa', this)">Limpiar Todo</button>
         </div>
 
-        <div id="estadoCargaDespensa" class="seccion-estado-carga" aria-live="polite">
+        <div id="estadoCargaDespensa" class="seccion-estado-carga oculto" aria-live="polite">
           <span class="mini-spinner-ring" aria-hidden="true"></span>
           <span class="mini-check-badge" aria-hidden="true">✓</span>
           <span id="textoCargaDespensa">Cargando Despensa...</span>
@@ -2580,7 +2594,7 @@
           <button id="btnLimpiarPendientes" class="btn danger sm" onclick="confirmarLimpiar('pendientes', this)">Limpiar Todo</button>
         </div>
 
-        <div id="estadoCargaPendientes" class="seccion-estado-carga" aria-live="polite">
+        <div id="estadoCargaPendientes" class="seccion-estado-carga oculto" aria-live="polite">
           <span class="mini-spinner-ring" aria-hidden="true"></span>
           <span class="mini-check-badge" aria-hidden="true">✓</span>
           <span id="textoCargaPendientes">Cargando Pendientes...</span>
@@ -3953,6 +3967,7 @@
       if (data.semanaActual) estadoApp.semanaActual = data.semanaActual;
       if (data.hoy) estadoApp.hoy = data.hoy;
       cargandoInicialActivo = false;
+      datosInicialesCargados = true;
       filtrarEliminadosEnEstado();
       renderTodo(true);
       renderPantry();
@@ -4243,6 +4258,8 @@
 
 
     const timersCargaSeccion = { despensa: null, pendientes: null };
+    const timersOcultarSeccion = { despensa: null, pendientes: null };
+    let datosInicialesCargados = false;
 
     function iniciarAnimacionCargaSeccion(seccion) {
       const esDespensa = seccion === 'despensa';
@@ -4251,14 +4268,23 @@
       if (!box || !texto) return;
 
       clearTimeout(timersCargaSeccion[seccion]);
-      box.classList.remove('completado');
+      clearTimeout(timersOcultarSeccion[seccion]);
+
+      // Si los datos ya están cargados, mantener el banner completamente oculto
+      if (!cargandoInicialActivo && datosInicialesCargados) {
+        box.classList.remove('completado');
+        box.classList.add('oculto');
+        return;
+      }
+
+      box.classList.remove('completado', 'oculto');
       texto.textContent = esDespensa ? 'Cargando Despensa...' : 'Cargando Pendientes...';
 
-      if (!cargandoInicialActivo) {
-        timersCargaSeccion[seccion] = setTimeout(() => {
-          completarAnimacionCargaSeccion(seccion);
-        }, 650);
-      }
+      // Watchdog garantizado: nunca queda trabado
+      const tiempoMaximo = cargandoInicialActivo ? 4000 : 450;
+      timersCargaSeccion[seccion] = setTimeout(() => {
+        completarAnimacionCargaSeccion(seccion);
+      }, tiempoMaximo);
     }
 
     function completarAnimacionCargaSeccion(seccion) {
@@ -4268,8 +4294,24 @@
       if (!box || !texto) return;
 
       clearTimeout(timersCargaSeccion[seccion]);
+      clearTimeout(timersOcultarSeccion[seccion]);
+
+      // Si ya estaba oculto, no volver a mostrarlo
+      if (box.classList.contains('oculto')) {
+        box.classList.remove('completado');
+        return;
+      }
+
       box.classList.add('completado');
       texto.textContent = esDespensa ? 'Despensa Cargada' : 'Pendientes Cargados';
+
+      // Ocultar automáticamente tras mostrar brevemente la confirmación
+      timersOcultarSeccion[seccion] = setTimeout(() => {
+        box.classList.add('oculto');
+        setTimeout(() => {
+          box.classList.remove('completado');
+        }, 300);
+      }, 650);
     }
 
     function cambiarTab(tab = null, persistir = true) {
@@ -4626,21 +4668,37 @@
 
     let _ultimaSyncSilenciosaMs = 0;
 
+    let _solicitudEstadoId = 0;
+
     async function cargarEstado(forzarRed = false, mostrarAnimacion = false, opciones = {}) {
-      if (actualizandoEnCurso) return;
+      const forzarPrioridad = Boolean(opciones && opciones.forzarPrioridad);
+      if (actualizandoEnCurso && !forzarPrioridad) {
+        if (cargandoInicialActivo) {
+          cargandoInicialActivo = false;
+          datosInicialesCargados = true;
+          renderTodo(true);
+          renderPantry();
+          completarAnimacionCargaSeccion('despensa');
+          completarAnimacionCargaSeccion('pendientes');
+        }
+        return;
+      }
       const silenciosa = Boolean(opciones && opciones.silenciosa);
       const cooldownMs = Number((opciones && opciones.cooldownMs) || 0);
       if (silenciosa && cooldownMs > 0 && (Date.now() - _ultimaSyncSilenciosaMs) < cooldownMs) {
         return;
       }
 
+      const miSolicitudId = ++_solicitudEstadoId;
+      actualizandoEnCurso = true;
+
       if (mostrarAnimacion && !silenciosa) {
-        actualizandoEnCurso = true;
         iniciarAnimacionEstado('Cargando...');
       }
 
       if (!navigator.onLine) {
         cargandoInicialActivo = false;
+        datosInicialesCargados = true;
         renderTodo(true);
         renderPantry();
         completarAnimacionCargaSeccion('despensa');
@@ -4649,13 +4707,14 @@
         if (mostrarAnimacion && !silenciosa) {
           await new Promise(r => setTimeout(r, 350));
           finalizarAnimacionEstado('Sin conexión');
-          actualizandoEnCurso = false;
         }
+        if (miSolicitudId === _solicitudEstadoId) actualizandoEnCurso = false;
         return;
       }
 
       try {
         const data = await apiGet({ action: 'estado', _t: Date.now() });
+        if (miSolicitudId !== _solicitudEstadoId) return;
         _ultimaSyncSilenciosaMs = Date.now();
         aplicarRespuestaUnificada(data);
         if (mostrarAnimacion && !silenciosa) {
@@ -4663,7 +4722,9 @@
           finalizarAnimacionEstado('Carga Completada');
         }
       } catch (err) {
+        if (miSolicitudId !== _solicitudEstadoId) return;
         cargandoInicialActivo = false;
+        datosInicialesCargados = true;
         renderTodo(true);
         renderPantry();
         completarAnimacionCargaSeccion('despensa');
@@ -4676,7 +4737,17 @@
           finalizarAnimacionEstado('Error al cargar');
         }
       } finally {
-        actualizandoEnCurso = false;
+        if (miSolicitudId === _solicitudEstadoId) {
+          actualizandoEnCurso = false;
+          if (cargandoInicialActivo) {
+            cargandoInicialActivo = false;
+            datosInicialesCargados = true;
+            renderTodo(true);
+            renderPantry();
+            completarAnimacionCargaSeccion('despensa');
+            completarAnimacionCargaSeccion('pendientes');
+          }
+        }
       }
     }
 
@@ -4895,6 +4966,9 @@
 
       cont.scrollTop = scrollPrevio;
       _firmasRender.despensa = JSON.stringify({ d: estadoApp.despensa || [], c: cargandoInicialActivo });
+      if (!cargandoInicialActivo) {
+        completarAnimacionCargaSeccion('despensa');
+      }
     }
 
     function agregarItem() {
@@ -5066,6 +5140,9 @@
 
       cont.scrollTop = scrollPrevio;
       _firmasRender.pendientes = JSON.stringify({ p: estadoApp.pendientes || [], c: cargandoInicialActivo });
+      if (!cargandoInicialActivo) {
+        completarAnimacionCargaSeccion('pendientes');
+      }
     }
 
     function agregarPendiente() {
@@ -6545,13 +6622,14 @@ function entrarDesdeSeccionBienvenida() {
       estadoApp.pendientes = [];
       estadoApp.notas = [];
       cargandoInicialActivo = true;
+      datosInicialesCargados = false;
 
       actualizarUIPerfilActivo();
       toggleDesplegablePerfil(false);
       mostrarAnimacionEntradaPerfil(perfilActivo);
 
       cambiarTab('avisos', true);
-      await cargarEstado(true, false);
+      await cargarEstado(true, false, { forzarPrioridad: true });
     }
 
     limpiarAlmacenamientoObsoleto();
