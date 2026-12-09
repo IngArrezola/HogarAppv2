@@ -2367,10 +2367,7 @@
               <label for="recetaPreparacion">Nota Rápida De Preparación (Opcional)</label>
               <input id="recetaPreparacion" type="text" placeholder="Ej. Freír el recaudo y sazonar 15 minutos" />
             </div>
-            <div class="full" style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="btnGuardarReceta" type="button" class="btn" style="flex:1;" onclick="guardarRecetaPersonalizada()">Guardar En Recetario</button>
-              <button id="btnVerMisRecetasForm" type="button" class="btn secondary" style="flex:1;" onclick="verMisRecetasDesdeFormulario()">Ver Mis Recetas</button>
-            </div>
+            <button id="btnGuardarReceta" type="button" class="btn full" onclick="guardarRecetaPersonalizada()">Guardar En Mis Recetas</button>
           </div>
         </div>
 
@@ -5162,102 +5159,97 @@
       mostrarToast(`${DIAS_SEMANA_MENU[indexDia]}: ${nueva.nombre}`);
     }
 
+    function escaparHtmlAttr(texto) {
+      return String(texto || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
     function actualizarBotonesComidasUI(botonActivoId) {
-  ['btnModoSemana', 'btnModoTop10', 'btnModoMisRecetas', 'btnToggleFormReceta'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) btn.classList.toggle('perfil-activo', id === botonActivoId);
-  });
-}
+      ['btnModoSemana', 'btnModoTop10', 'btnModoMisRecetas', 'btnToggleFormReceta'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.toggle('perfil-activo', id === botonActivoId);
+      });
+    }
 
-function setModoVistaComidas(modo) {
-  if (modo === 'top10') modoVistaComidas = 'top10';
-  else if (modo === 'mis_recetas') modoVistaComidas = 'mis_recetas';
-  else modoVistaComidas = 'semana';
+    function setModoVistaComidas(modo) {
+      if (modo === 'top10') modoVistaComidas = 'top10';
+      else if (modo === 'mis_recetas') modoVistaComidas = 'mis_recetas';
+      else modoVistaComidas = 'semana';
 
-  const box = document.getElementById('formNuevaRecetaBox');
-  if (box) box.classList.add('hidden');
+      const box = document.getElementById('formNuevaRecetaBox');
+      const lista = document.getElementById('listaComidas');
+      if (box) box.classList.add('hidden');
+      if (lista) lista.classList.remove('hidden');
 
-  const mapaBtn = {
-    semana: 'btnModoSemana',
-    top10: 'btnModoTop10',
-    mis_recetas: 'btnModoMisRecetas'
-  };
-  actualizarBotonesComidasUI(mapaBtn[modoVistaComidas]);
+      const mapaBtn = {
+        semana: 'btnModoSemana',
+        top10: 'btnModoTop10',
+        mis_recetas: 'btnModoMisRecetas'
+      };
+      actualizarBotonesComidasUI(mapaBtn[modoVistaComidas]);
 
-  if (modoVistaComidas === 'top10' && !top10Seleccionado.length) {
-    top10Seleccionado = elegirRecetasAleatorias(10);
-  }
-  renderComidas();
-}
+      if (modoVistaComidas === 'top10' && !top10Seleccionado.length) {
+        top10Seleccionado = elegirRecetasAleatorias(10);
+      }
+      renderComidas();
+    }
 
-function verMisRecetasDesdeFormulario() {
-  const box = document.getElementById('formNuevaRecetaBox');
-  if (box) box.classList.add('hidden');
-  setModoVistaComidas('mis_recetas');
-}
+    function toggleFormularioNuevaReceta() {
+      const box = document.getElementById('formNuevaRecetaBox');
+      const lista = document.getElementById('listaComidas');
+      const estaAbierto = box && !box.classList.contains('hidden');
 
-function toggleFormularioNuevaReceta() {
-  const box = document.getElementById('formNuevaRecetaBox');
-  const oculto = box.classList.toggle('hidden');
-  if (!oculto) {
-    actualizarBotonesComidasUI('btnToggleFormReceta');
-    document.getElementById('recetaNombre').focus();
-  } else {
-    const mapaBtn = {
-      semana: 'btnModoSemana',
-      top10: 'btnModoTop10',
-      mis_recetas: 'btnModoMisRecetas'
-    };
-    actualizarBotonesComidasUI(mapaBtn[modoVistaComidas]);
-  }
-}
+      if (!estaAbierto) {
+        // Muestra únicamente el formulario de Mi Receta y oculta las listas
+        if (box) box.classList.remove('hidden');
+        if (lista) lista.classList.add('hidden');
+        actualizarBotonesComidasUI('btnToggleFormReceta');
+        const inputNombre = document.getElementById('recetaNombre');
+        if (inputNombre) inputNombre.focus();
+      } else {
+        setModoVistaComidas(modoVistaComidas);
+      }
+    }
 
-function guardarRecetaPersonalizada() {
-  const nombre = capitalizarPalabras(document.getElementById('recetaNombre').value.trim());
-  const categoria = capitalizarPalabras(document.getElementById('recetaCategoria').value.trim()) || 'Receta Casera · 30 Min';
-  const ingRaw = document.getElementById('recetaIngredientes').value.trim();
-  const prep = document.getElementById('recetaPreparacion').value.trim();
+    function guardarRecetaPersonalizada() {
+      const nombre = capitalizarPalabras(document.getElementById('recetaNombre').value.trim());
+      const categoria = capitalizarPalabras(document.getElementById('recetaCategoria').value.trim()) || 'Receta Casera · 30 Min';
+      const ingRaw = document.getElementById('recetaIngredientes').value.trim();
+      const prep = document.getElementById('recetaPreparacion').value.trim();
 
-  if (!nombre) return mostrarToast('Escribe el nombre del platillo');
-  if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
+      if (!nombre) return mostrarToast('Escribe el nombre del platillo');
+      if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
 
-  const ingredientes = ingRaw
-    ? ingRaw.split(',').map(s => capitalizarPalabras(s.trim())).filter(Boolean)
-    : ['Ingredientes al gusto'];
+      const ingredientes = ingRaw
+        ? ingRaw.split(',').map(s => capitalizarPalabras(s.trim())).filter(Boolean)
+        : ['Ingredientes al gusto'];
 
-  const nuevaReceta = {
-    id: 'custom_' + Date.now(),
-    nombre,
-    categoria,
-    ingredientes,
-    preparacion: prep || 'Preparar al gusto y servir caliente.',
-    personalizada: true
-  };
+      const nuevaReceta = {
+        id: 'custom_' + Date.now(),
+        nombre,
+        categoria,
+        ingredientes,
+        preparacion: prep || 'Preparar al gusto y servir caliente.',
+        personalizada: true
+      };
 
-  estadoApp.recetas = [nuevaReceta, ...(estadoApp.recetas || [])];
+      estadoApp.recetas = [nuevaReceta, ...(estadoApp.recetas || [])];
 
-  if (menuSemanalSeleccionado.length > 0) {
-    menuSemanalSeleccionado[0] = nuevaReceta;
-  }
-  top10Seleccionado = [nuevaReceta, ...top10Seleccionado.slice(0, 9)];
+      document.getElementById('recetaNombre').value = '';
+      document.getElementById('recetaCategoria').value = '';
+      document.getElementById('recetaIngredientes').value = '';
+      document.getElementById('recetaPreparacion').value = '';
 
-  document.getElementById('recetaNombre').value = '';
-  document.getElementById('recetaCategoria').value = '';
-  document.getElementById('recetaIngredientes').value = '';
-  document.getElementById('recetaPreparacion').value = '';
-  document.getElementById('formNuevaRecetaBox').classList.add('hidden');
+      // Manda directamente al apartado "Ver Mis Recetas"
+      setModoVistaComidas('mis_recetas');
+      mostrarToast('Receta guardada en Mis Recetas');
+      enviarAccionServidor({ action: 'guardarReceta', receta: nuevaReceta });
+    }
 
-  const mapaBtn = {
-    semana: 'btnModoSemana',
-    top10: 'btnModoTop10',
-    mis_recetas: 'btnModoMisRecetas'
-  };
-  actualizarBotonesComidasUI(mapaBtn[modoVistaComidas]);
-
-  renderComidas();
-  mostrarToast('Receta guardada en tu recetario');
-  enviarAccionServidor({ action: 'guardarReceta', receta: nuevaReceta });
-}
     function solicitarEliminarReceta(id, nombre) {
       abrirModalConfirmacion(
         '¿Eliminar receta?',
@@ -5266,102 +5258,105 @@ function guardarRecetaPersonalizada() {
       );
     }
 
-  
-
     function toggleDetalleReceta(claveCard) {
       recetasExpandidas[claveCard] = !recetasExpandidas[claveCard];
       renderComidas();
     }
 
     function buscarRecetaEnYouTube(nombrePlatillo) {
-      const consulta = encodeURIComponent(`receta facil ${nombrePlatillo}`);
+      const platillo = String(nombrePlatillo || '').trim();
+      if (!platillo) return;
+      const consulta = encodeURIComponent(`receta facil ${platillo}`);
       const url = `https://www.youtube.com/results?search_query=${consulta}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      const ventana = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!ventana) {
+        window.location.href = url;
+      }
     }
 
     function eliminarRecetaPersonalizada(id) {
-  if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
-  const idStr = String(id);
-  const recetaObj = (estadoApp.recetas || []).find((r, i) => String(r.id || r.fila || i) === idStr);
-  estadoApp.recetas = (estadoApp.recetas || []).filter((r, i) => String(r.id || r.fila || i) !== idStr);
-  menuSemanalSeleccionado = menuSemanalSeleccionado.filter((r, i) => r && String(r.id || r.fila || i) !== idStr);
-  top10Seleccionado = top10Seleccionado.filter((r, i) => r && String(r.id || r.fila || i) !== idStr);
-  renderComidas();
-  mostrarToast('Receta eliminada');
-  enviarAccionServidor({
-    action: 'eliminarReceta',
-    id: idStr,
-    fila: recetaObj && recetaObj.fila ? Number(recetaObj.fila) : undefined
-  });
-}
-
-function renderComidas() {
-  const cont = document.getElementById('listaComidas');
-  if (!cont) return;
-
-  if (modoVistaComidas === 'mis_recetas') {
-    const misRecetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
-    if (!misRecetas.length) {
-      cont.innerHTML = crearEstadoVacio(
-        'Sin Recetas Guardadas',
-        'Presiona "Mi Receta" para guardar tus propios platillos e ingredientes y consultarlos aquí.',
-        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>'
-      );
-      return;
+      if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
+      const idStr = String(id);
+      const recetaObj = (estadoApp.recetas || []).find((r, i) => String(r.id || r.fila || i) === idStr);
+      estadoApp.recetas = (estadoApp.recetas || []).filter((r, i) => String(r.id || r.fila || i) !== idStr);
+      menuSemanalSeleccionado = menuSemanalSeleccionado.filter((r, i) => r && String(r.id || r.fila || i) !== idStr);
+      top10Seleccionado = top10Seleccionado.filter((r, i) => r && String(r.id || r.fila || i) !== idStr);
+      renderComidas();
+      mostrarToast('Receta eliminada');
+      enviarAccionServidor({
+        action: 'eliminarReceta',
+        id: idStr,
+        fila: recetaObj && recetaObj.fila ? Number(recetaObj.fila) : undefined
+      });
     }
 
-    cont.innerHTML = misRecetas.map((receta, idx) => {
-      const recetaIdReal = String(receta.id || receta.fila || idx);
-      const clave = `custom_${recetaIdReal}`;
-      const idAttr = JSON.stringify(recetaIdReal).replace(/"/g, '&quot;');
-      const nombreAttr = JSON.stringify(receta.nombre || 'esta receta').replace(/"/g, '&quot;');
-      const abierta = Boolean(recetasExpandidas[clave]);
-      const ingredientesHtml = (receta.ingredientes || [])
-        .map(ing => `<li style="margin-bottom:3px;">${ing}</li>`)
-        .join('');
+function renderComidas() {
+      const cont = document.getElementById('listaComidas');
+      if (!cont) return;
 
-      return `
-        <div class="card compacta">
-          <div class="row" style="align-items:flex-start;">
-            <div style="flex:1; min-width:0;">
-              <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:4px;">
-                <span class="badge b-ok">Mi Receta</span>
-                <span class="sub">${receta.categoria || 'Receta Casera'}</span>
+      if (modoVistaComidas === 'mis_recetas') {
+        const misRecetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
+        if (!misRecetas.length) {
+          cont.innerHTML = crearEstadoVacio(
+            'Sin Recetas Guardadas',
+            'Toca el botón "Mi Receta" arriba para agregar tus propios platillos.',
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>'
+          );
+          return;
+        }
+
+        cont.innerHTML = misRecetas.map((receta, i) => {
+          const idReceta = String(receta.id || receta.fila || i);
+          const clave = `mis_${idReceta}`;
+          const abierta = Boolean(recetasExpandidas[clave]);
+          const nombreAttr = escaparHtmlAttr(receta.nombre || '');
+          const idAttr = escaparHtmlAttr(idReceta);
+          const ingredientesHtml = (receta.ingredientes || [])
+            .map(ing => `<li style="margin-bottom:3px;">${ing}</li>`)
+            .join('');
+
+          return `
+            <div class="card compacta">
+              <div class="row" style="align-items:flex-start;">
+                <div style="flex:1; min-width:0;">
+                  <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:4px;">
+                    <span class="badge b-ok">Mi Receta</span>
+                    <span class="sub">${receta.categoria || 'Casera'}</span>
+                  </div>
+                  <div class="prod-texto">${receta.nombre}</div>
+                </div>
+                <div class="item-acciones">
+                  <button type="button" class="btn secondary sm" onclick="toggleDetalleReceta('${clave}')">${abierta ? 'Ocultar' : 'Ingredientes'}</button>
+                  <button type="button" class="btn danger sm" data-id="${idAttr}" data-nombre="${nombreAttr}" onclick="solicitarEliminarReceta(this.dataset.id, this.dataset.nombre)" aria-label="Eliminar receta">✕</button>
+                </div>
               </div>
-              <div class="prod-texto">${receta.nombre}</div>
-            </div>
-            <div class="item-acciones">
-              <button type="button" class="btn secondary sm" onclick="toggleDetalleReceta('${clave}')">${abierta ? 'Ocultar' : 'Ingredientes'}</button>
-              <button type="button" class="btn danger sm" aria-label="Eliminar receta" onclick="solicitarEliminarReceta(${idAttr}, ${nombreAttr})">✕</button>
-            </div>
-          </div>
 
-          ${abierta ? `
-            <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
-              <div class="sub" style="font-weight:700; color:var(--text); margin-bottom:5px;">Ingredientes:</div>
-              <ul style="margin:0 0 8px 18px; padding:0; font-size:var(--fs-xs); color:var(--text); line-height:1.45;">
-                ${ingredientesHtml}
-              </ul>
-              <div class="sub" style="margin-bottom:10px;"><b>Preparación:</b> ${receta.preparacion || 'Al gusto.'}</div>
-              <div class="row" style="justify-content:flex-start; gap:8px;">
-                <button type="button" class="btn youtube-btn sm" onclick="buscarRecetaEnYouTube(${nombreAttr})" aria-label="Ver receta en YouTube">
-                  <span class="youtube-badge-icon" aria-hidden="true">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                      <polygon points="6 4 20 12 6 20 6 4"></polygon>
-                    </svg>
-                  </span>
-                  <span>YouTube</span>
-                </button>
-              </div>
+              ${abierta ? `
+                <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+                  <div class="sub" style="font-weight:700; color:var(--text); margin-bottom:5px;">Ingredientes:</div>
+                  <ul style="margin:0 0 8px 18px; padding:0; font-size:var(--fs-xs); color:var(--text); line-height:1.45;">
+                    ${ingredientesHtml}
+                  </ul>
+                  <div class="sub" style="margin-bottom:10px;"><b>Preparación:</b> ${receta.preparacion || 'Al gusto.'}</div>
+                  <div class="row" style="justify-content:flex-start; gap:8px;">
+                    <button type="button" class="btn youtube-btn sm" data-platillo="${nombreAttr}" onclick="buscarRecetaEnYouTube(this.dataset.platillo)" aria-label="Ver receta en YouTube">
+                      <span class="youtube-badge-icon" aria-hidden="true">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                        </svg>
+                      </span>
+                      <span>YouTube</span>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
             </div>
-          ` : ''}
-        </div>
-      `;
-    }).join('');
-    return;
-  }
+          `;
+        }).join('');
+        return;
+      }
 
-       if (modoVistaComidas === 'semana' && menuSemanalSeleccionado.length !== 7) {
+      if (modoVistaComidas === 'semana' && menuSemanalSeleccionado.length !== 7) {
         menuSemanalSeleccionado = elegirRecetasAleatorias(7);
       }
       if (modoVistaComidas === 'top10' && !top10Seleccionado.length) {
@@ -5389,6 +5384,7 @@ function renderComidas() {
       cont.innerHTML = items.filter(it => it.receta).map(it => {
         const { clave, etiqueta, badgeClase, puedeCambiarDia, indexDia, receta } = it;
         const abierta = Boolean(recetasExpandidas[clave]);
+        const nombreAttr = escaparHtmlAttr(receta.nombre || '');
         const ingredientesHtml = (receta.ingredientes || [])
           .map(ing => `<li style="margin-bottom:3px;">${ing}</li>`)
           .join('');
@@ -5417,7 +5413,7 @@ function renderComidas() {
                 </ul>
                 <div class="sub" style="margin-bottom:10px;"><b>Preparación:</b> ${receta.preparacion || 'Al gusto.'}</div>
                 <div class="row" style="justify-content:flex-start; gap:8px;">
-                  <button type="button" class="btn youtube-btn sm" onclick="buscarRecetaEnYouTube(${JSON.stringify(receta.nombre)})" aria-label="Ver receta en YouTube">
+                  <button type="button" class="btn youtube-btn sm" data-platillo="${nombreAttr}" onclick="buscarRecetaEnYouTube(this.dataset.platillo)" aria-label="Ver receta en YouTube">
                     <span class="youtube-badge-icon" aria-hidden="true">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
                         <polygon points="6 4 20 12 6 20 6 4"></polygon>
@@ -5431,7 +5427,10 @@ function renderComidas() {
           </div>
         `;
       }).join('');
-    }
+    }    
+
+
+
 
     function limpiarCamposAgenda() {
       reglaEditandoFila = null;
