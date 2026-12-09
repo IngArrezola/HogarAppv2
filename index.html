@@ -1745,6 +1745,211 @@
       100% { opacity: 1; transform: translateY(0); }
     }
 
+    /* --- ESTILOS SECCIÓN PERFIL Y ANIMACIÓN DE ENTRADA --- */
+    .perfil-pill-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .perfil-pill-header:active {
+      transform: scale(0.95);
+    }
+
+    .perfil-pill-header.daito {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+    }
+
+    .perfil-pill-header.brenda {
+      background: rgba(244, 114, 182, 0.16);
+      color: #f9a8d4;
+      border: 1px solid rgba(244, 114, 182, 0.42);
+    }
+
+    .perfil-hero-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s ease;
+    }
+
+    .perfil-hero-card.brenda {
+      border-color: rgba(244, 114, 182, 0.42);
+    }
+
+    .perfil-avatar-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(34, 197, 94, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+
+    .perfil-hero-card.brenda .perfil-avatar-badge {
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(192, 132, 252, 0.22));
+      border-color: rgba(244, 114, 182, 0.52);
+      color: #f9a8d4;
+    }
+
+    .perfil-desplegable {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.26s ease,
+                  transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  margin-top 0.26s ease;
+      margin-top: 0;
+    }
+
+    .perfil-desplegable.abierto {
+      max-height: 320px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 12px;
+    }
+
+    .perfil-chips-rapidos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .perfil-chip-opcion {
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.1s ease;
+    }
+
+    .perfil-chip-opcion:active {
+      transform: scale(0.97);
+    }
+
+    .perfil-chip-opcion.seleccionado-daito {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+
+    .perfil-chip-opcion.seleccionado-brenda {
+      border-color: rgba(244, 114, 182, 0.65);
+      background: rgba(244, 114, 182, 0.14);
+      color: #f9a8d4;
+    }
+
+    .perfil-entrada-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1250;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .perfil-entrada-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .perfil-entrada-card {
+      width: min(88vw, 320px);
+      padding: 28px 22px;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      transform: translateY(22px) scale(0.92);
+      opacity: 0;
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.36s ease,
+                  border-color 0.3s ease;
+    }
+
+    .perfil-entrada-overlay.visible .perfil-entrada-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .perfil-entrada-card.brenda {
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+
+    .perfil-entrada-circulo {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      font-weight: 850;
+      background: linear-gradient(135deg, #38bdf8, #4ade80);
+      color: #0f172a;
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.35);
+      animation: pulsoAvatarEntrada 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .perfil-entrada-card.brenda .perfil-entrada-circulo {
+      background: linear-gradient(135deg, #f472b6, #c084fc);
+      box-shadow: 0 10px 28px rgba(244, 114, 182, 0.35);
+    }
+
+    @keyframes pulsoAvatarEntrada {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .contenido-perfil-entrando {
+      animation: suaveEntradaVista 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes suaveEntradaVista {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1836,9 +2041,16 @@
           <circle cx="16" cy="15" r="1.15" fill="currentColor"></circle>
           <path d="M7 18v2.2M17 18v2.2"></path>
         </svg>
+        <svg id="brandSecPerfilIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4" stroke="#38bdf8" fill="rgba(56,189,248,0.18)"></circle>
+          <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5" stroke="#4ade80"></path>
+        </svg>
       </div>
       <div class="brand-meta">
-        <h1><span id="headerTituloTexto">HogarApp</span></h1>
+        <h1>
+          <span id="headerTituloTexto">HogarApp</span>
+          <span id="headerPerfilPill" class="perfil-pill-header daito" onclick="irASeccionDesdeMenu('perfil')" title="Cambiar perfil">Daito</span>
+        </h1>
         <div id="headerSubBuses" class="sub tabular hidden"></div>
       </div>
     </div>
@@ -1909,6 +2121,13 @@
       <button type="button" class="btn secondary sm" onclick="cerrarMenuHamburguesa()">Cerrar</button>
     </div>
     <div class="sheet-grid" role="menu">
+      <button id="menu-perfil" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('perfil')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" stroke="#38bdf8" fill="rgba(56,189,248,0.18)"></circle>
+          <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5" stroke="#4ade80"></path>
+        </svg>
+        <span>Perfil</span>
+      </button>
       <button id="menu-notas" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('notas')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="#fbbf24" fill="rgba(251,191,36,0.16)"></path>
@@ -2113,6 +2332,16 @@
         <div class="tutorial-item">
           <div class="tutorial-item-head">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" stroke="#38bdf8" fill="rgba(56,189,248,0.18)"></circle>
+              <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5" stroke="#4ade80"></path>
+            </svg>
+            <strong>Perfil</strong>
+          </div>
+          Aquí cambias entre los perfiles (Daito y Brenda) para mantener tus Pendientes y Notas privados e independientes, mientras compartes las demás secciones del hogar.
+        </div>
+        <div class="tutorial-item">
+          <div class="tutorial-item-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="#fbbf24" fill="rgba(251,191,36,0.16)"></path>
               <path d="M14 3v6h6" stroke="#38bdf8"></path>
               <line x1="8" y1="13" x2="16" y2="13" stroke="#4ade80"></line>
@@ -2200,6 +2429,15 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div id="perfilEntradaOverlay" class="perfil-entrada-overlay" aria-live="polite" aria-hidden="true">
+    <div id="perfilEntradaCard" class="perfil-entrada-card">
+      <div id="perfilEntradaInicial" class="perfil-entrada-circulo">D</div>
+      <span id="perfilEntradaNumBadge" class="badge b-info">Perfil 1</span>
+      <strong id="perfilEntradaTitulo" style="font-size:1.25rem; font-weight:800; color:#f8fafc;">Bienvenido, Daito</strong>
+      <span id="perfilEntradaSub" class="sub" style="color:#cbd5e1;">Cargando tus Pendientes y Notas independientes...</span>
+    </div>
+  </div>
 
   <main>
     <div id="appContenido">
@@ -2517,6 +2755,74 @@
         <div id="listaPapelera" class="lista-scroll"></div>
       </section>
 
+      <section id="vista-perfil" class="hidden">
+        <div id="cardPerfilActual" class="perfil-hero-card">
+          <div class="row no-wrap" style="align-items:center;">
+            <div id="avatarPerfilActual" class="perfil-avatar-badge">D</div>
+            <div style="flex:1; min-width:0;">
+              <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:3px;">
+                <span id="badgeNumeroPerfilActual" class="badge b-info">Perfil 1</span>
+                <span class="badge b-ok">Activo</span>
+              </div>
+              <strong id="nombrePerfilActualTitulo" class="card-title" style="font-size:1.15rem;">Daito</strong>
+              <span class="sub">Pendientes y Notas son privados de este perfil.</span>
+            </div>
+          </div>
+
+          <button id="btnDesplegarPerfil" type="button" class="btn full" onclick="toggleDesplegablePerfil()">
+            Cambiar Perfil
+          </button>
+
+          <div id="panelDesplegablePerfil" class="perfil-desplegable">
+            <div style="padding-top:10px; border-top:1px solid var(--border);">
+              <div class="sub" style="margin-bottom:8px; font-weight:650; color:var(--text-secondary);">
+                Selecciona o escribe el nombre del perfil:
+              </div>
+              <div class="perfil-chips-rapidos">
+                <button id="chipPerfilDaito" type="button" class="perfil-chip-opcion seleccionado-daito" onclick="prellenarPerfil('Daito')">
+                  <span style="font-size:0.65rem; opacity:0.8;">Perfil 1</span>
+                  <span>Daito</span>
+                </button>
+                <button id="chipPerfilBrenda" type="button" class="perfil-chip-opcion" onclick="prellenarPerfil('Brenda')">
+                  <span style="font-size:0.65rem; opacity:0.8;">Perfil 2</span>
+                  <span>Brenda</span>
+                </button>
+              </div>
+              <div class="form-grid" style="margin-top:0;">
+                <div class="field full">
+                  <label for="inputNombrePerfil">Nombre Del Perfil</label>
+                  <input
+                    id="inputNombrePerfil"
+                    type="text"
+                    enterkeyhint="done"
+                    placeholder="Escribe Daito o Brenda..."
+                    oninput="this.value = capitalizarPalabras(this.value); actualizarChipsPerfilDesdeInput(this.value)"
+                  />
+                </div>
+                <button id="btnEntrarPerfil" type="button" class="btn full" onclick="entrarAPerfil()">
+                  Entrar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compacta" style="margin-top:10px;">
+          <div class="row" style="margin-bottom:6px;">
+            <strong class="card-title">¿Cómo Funcionan Los Perfiles?</strong>
+            <span class="badge b-info">Privacidad</span>
+          </div>
+          <div class="tutorial-list" style="gap:6px;">
+            <div class="tutorial-item" style="padding:8px 10px;">
+              <strong>Secciones Independientes:</strong> <b>Pendientes</b> y <b>Notas</b> pertenecen únicamente al perfil que tenga sesión activa (<b>Daito</b> o <b>Brenda</b>).
+            </div>
+            <div class="tutorial-item" style="padding:8px 10px;">
+              <strong>Secciones Compartidas:</strong> <b>Avisos, Despensa, Agenda, Wi-Fi, Comidas y Autobuses</b> se comparten entre ambos perfiles.
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="vista-tutorial" class="hidden">
         <div class="card compacta">
           <strong class="card-title" style="margin-bottom:4px; color:#4ade80;">Guía Rápida De HogarApp</strong>
@@ -2569,6 +2875,16 @@
               <strong>Agenda</strong>
             </div>
             Aquí creas, organizas o editas múltiples eventos con nombre, fecha y hora para que aparezcan en Avisos cuando cumplan la anticipación.
+          </div>
+          <div class="tutorial-item">
+            <div class="tutorial-item-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" stroke="#38bdf8" fill="rgba(56,189,248,0.18)"></circle>
+                <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5" stroke="#4ade80"></path>
+              </svg>
+              <strong>Perfil</strong>
+            </div>
+            Aquí cambias entre los perfiles (Daito y Brenda) para mantener tus Pendientes y Notas privados e independientes, mientras compartes las demás secciones del hogar.
           </div>
           <div class="tutorial-item">
             <div class="tutorial-item-head">
@@ -2703,14 +3019,32 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbz_zQIyGDT0ZhzM__o0aVE18wVxNq_wB5-mMYRvAlMTkfYa2nhc4cJzOs__bnqnC3WZ-A/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbw2S9ldpsYOjRn6cAl1eyOnU_qVoYflBQLOPxlGBoxvePRGa9VqONWNQ4iGVePwF0Y37g/exec'
     };
 
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
     const INSTALLED_KEY = `pwa_hogar_instalada_${CONFIG_APP.scopeId}`;
     const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
+    const PERFIL_ACTIVO_KEY = `pwa_hogar_perfil_activo_${CONFIG_APP.scopeId}`;
 
-    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
+    function normalizarNombrePerfil(valor) {
+      const limpio = String(valor || '').trim().toLowerCase();
+      if (limpio === 'daito' || limpio === 'perfil 1' || limpio === '1') return 'Daito';
+      if (limpio === 'brenda' || limpio === 'perfil 2' || limpio === '2') return 'Brenda';
+      return '';
+    }
+
+    function obtenerPerfilGuardado() {
+      try {
+        return normalizarNombrePerfil(localStorage.getItem(PERFIL_ACTIVO_KEY)) || 'Daito';
+      } catch (_) {
+        return 'Daito';
+      }
+    }
+
+    let perfilActivo = obtenerPerfilGuardado();
+
+    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'perfil', 'tutorial', 'actualizar-app', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -3801,6 +4135,7 @@
         comidas: { titulo: 'Menú Semanal', icono: document.getElementById('brandSecComidasIcon') },
         reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
         papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
+        perfil: { titulo: 'Perfil', icono: document.getElementById('brandSecPerfilIcon') },
         tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
         'actualizar-app': { titulo: 'Actualizar App', icono: document.getElementById('brandSecActualizarAppIcon') },
         instalar: { titulo: 'Instalar App', icono: document.getElementById('brandSecInstalarIcon') }
@@ -3871,7 +4206,7 @@
       const candidatos = Array.from(seccionEl.querySelectorAll('button')).filter(btn => {
         if (btn.disabled || btn.classList.contains('hidden') || btn.offsetParent === null) return false;
         const txt = (btn.textContent || '').trim().toLowerCase();
-        return txt.includes('guardar') || txt.includes('agregar');
+        return txt.includes('guardar') || txt.includes('agregar') || txt.includes('entrar');
       });
       return candidatos[candidatos.length - 1] || null;
     }
@@ -4147,7 +4482,7 @@
     }
 
     async function apiGet(params = {}) {
-      const qs = new URLSearchParams(params).toString();
+      const qs = new URLSearchParams({ perfil: perfilActivo, ...params }).toString();
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 12000);
       try {
@@ -4168,7 +4503,7 @@
           method: 'POST',
           cache: 'no-store',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ perfil: perfilActivo, ...payload }),
           signal: controller.signal
         });
         const data = await res.json();
@@ -4559,7 +4894,7 @@
     function cancelarEdicionPendiente() {
       pendienteEditandoFila = null;
       document.getElementById('pendienteTexto').value = '';
-      document.getElementById('tituloFormPendiente').textContent = 'Nuevo Pendiente';
+      document.getElementById('tituloFormPendiente').textContent = `Nuevo Pendiente · ${perfilActivo}`;
       document.getElementById('btnGuardarPendiente').textContent = 'Guardar Pendiente';
       document.getElementById('btnCancelarEdicionPendiente').classList.add('hidden');
     }
@@ -4738,7 +5073,7 @@
     function cancelarEdicionNota() {
       notaEditandoFila = null;
       document.getElementById('notaTexto').value = '';
-      document.getElementById('tituloFormNota').textContent = 'Nueva Nota';
+      document.getElementById('tituloFormNota').textContent = `Nueva Nota · ${perfilActivo}`;
       document.getElementById('btnGuardarNota').textContent = 'Guardar Nota';
       document.getElementById('btnCancelarEdicionNota').classList.add('hidden');
     }
@@ -5970,6 +6305,141 @@ function entrarDesdeSeccionBienvenida() {
       }
     });
 
+    function actualizarUIPerfilActivo() {
+      const esBrenda = perfilActivo === 'Brenda';
+      const pill = document.getElementById('headerPerfilPill');
+      if (pill) {
+        pill.textContent = perfilActivo;
+        pill.classList.toggle('daito', !esBrenda);
+        pill.classList.toggle('brenda', esBrenda);
+      }
+
+      const card = document.getElementById('cardPerfilActual');
+      const avatar = document.getElementById('avatarPerfilActual');
+      const badgeNum = document.getElementById('badgeNumeroPerfilActual');
+      const titulo = document.getElementById('nombrePerfilActualTitulo');
+      const tituloPend = document.getElementById('tituloFormPendiente');
+      const tituloNota = document.getElementById('tituloFormNota');
+
+      if (card) card.classList.toggle('brenda', esBrenda);
+      if (avatar) avatar.textContent = perfilActivo.charAt(0);
+      if (badgeNum) {
+        badgeNum.textContent = esBrenda ? 'Perfil 2' : 'Perfil 1';
+        badgeNum.className = esBrenda ? 'badge b-warn' : 'badge b-info';
+      }
+      if (titulo) titulo.textContent = perfilActivo;
+      if (tituloPend && pendienteEditandoFila === null) {
+        tituloPend.textContent = `Nuevo Pendiente · ${perfilActivo}`;
+      }
+      if (tituloNota && notaEditandoFila === null) {
+        tituloNota.textContent = `Nueva Nota · ${perfilActivo}`;
+      }
+      actualizarChipsPerfilDesdeInput(perfilActivo);
+    }
+
+    function toggleDesplegablePerfil(forzarAbrir = null) {
+      const panel = document.getElementById('panelDesplegablePerfil');
+      if (!panel) return;
+      const abrir = forzarAbrir !== null ? forzarAbrir : !panel.classList.contains('abierto');
+      panel.classList.toggle('abierto', abrir);
+      if (abrir) {
+        const input = document.getElementById('inputNombrePerfil');
+        if (input) {
+          input.value = perfilActivo;
+          actualizarChipsPerfilDesdeInput(perfilActivo);
+          setTimeout(() => input.focus(), 160);
+        }
+      }
+    }
+
+    function actualizarChipsPerfilDesdeInput(valor) {
+      const norm = normalizarNombrePerfil(valor);
+      const chipD = document.getElementById('chipPerfilDaito');
+      const chipB = document.getElementById('chipPerfilBrenda');
+      if (chipD) chipD.classList.toggle('seleccionado-daito', norm === 'Daito');
+      if (chipB) chipB.classList.toggle('seleccionado-brenda', norm === 'Brenda');
+    }
+
+    function prellenarPerfil(nombre) {
+      const input = document.getElementById('inputNombrePerfil');
+      if (input) {
+        input.value = nombre;
+        actualizarChipsPerfilDesdeInput(nombre);
+        input.focus();
+      }
+    }
+
+    function mostrarAnimacionEntradaPerfil(nombrePerfil) {
+      const overlay = document.getElementById('perfilEntradaOverlay');
+      const card = document.getElementById('perfilEntradaCard');
+      const inicial = document.getElementById('perfilEntradaInicial');
+      const badge = document.getElementById('perfilEntradaNumBadge');
+      const titulo = document.getElementById('perfilEntradaTitulo');
+      const sub = document.getElementById('perfilEntradaSub');
+      if (!overlay) return;
+
+      const esBrenda = nombrePerfil === 'Brenda';
+      if (card) card.classList.toggle('brenda', esBrenda);
+      if (inicial) inicial.textContent = nombrePerfil.charAt(0);
+      if (badge) {
+        badge.textContent = esBrenda ? 'Perfil 2' : 'Perfil 1';
+        badge.className = esBrenda ? 'badge b-warn' : 'badge b-info';
+      }
+      if (titulo) {
+        titulo.textContent = esBrenda ? 'Bienvenida, Brenda' : 'Bienvenido, Daito';
+      }
+      if (sub) {
+        sub.textContent = 'Cargando tus Pendientes y Notas independientes...';
+      }
+
+      overlay.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => overlay.classList.add('visible'));
+
+      setTimeout(() => {
+        overlay.classList.remove('visible');
+        overlay.setAttribute('aria-hidden', 'true');
+
+        const cont = document.getElementById('appContenido');
+        if (cont) {
+          cont.classList.remove('contenido-perfil-entrando');
+          void cont.offsetWidth;
+          cont.classList.add('contenido-perfil-entrando');
+        }
+      }, 1150);
+    }
+
+    async function entrarAPerfil() {
+      const input = document.getElementById('inputNombrePerfil');
+      const perfilElegido = normalizarNombrePerfil(input ? input.value : '');
+
+      if (!perfilElegido) {
+        mostrarToast('Escribe Daito (Perfil 1) o Brenda (Perfil 2)');
+        if (input) input.focus();
+        return;
+      }
+
+      perfilActivo = perfilElegido;
+      try {
+        localStorage.setItem(PERFIL_ACTIVO_KEY, perfilActivo);
+      } catch (_) {}
+
+      cancelarEdicionPendiente();
+      cancelarEdicionNota();
+      eliminadosRecientes.pendientes.clear();
+      eliminadosRecientes.notas.clear();
+
+      estadoApp.pendientes = [];
+      estadoApp.notas = [];
+      cargandoInicialActivo = true;
+
+      actualizarUIPerfilActivo();
+      toggleDesplegablePerfil(false);
+      mostrarAnimacionEntradaPerfil(perfilActivo);
+
+      cambiarTab('avisos', true);
+      await cargarEstado(true, false);
+    }
+
     limpiarAlmacenamientoObsoleto();
     limpiarCachesYServiceWorker();
     limpiarParametroActualizacionUrl();
@@ -5977,6 +6447,7 @@ function entrarDesdeSeccionBienvenida() {
     configurarTecladoMovil();
     verificarEstadoInstalacionSistema();
     actualizarEstadoConexionUI();
+    actualizarUIPerfilActivo();
     renderTodo(true);
     abrirBienvenidaModalSiCorresponde();
     cargarEstado(true, false);
