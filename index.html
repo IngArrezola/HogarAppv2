@@ -5162,81 +5162,102 @@
       mostrarToast(`${DIAS_SEMANA_MENU[indexDia]}: ${nueva.nombre}`);
     }
 
-    function setModoVistaComidas(modo) {
-      if (modo === 'top10') modoVistaComidas = 'top10';
-      else if (modo === 'mis_recetas') modoVistaComidas = 'mis_recetas';
-      else modoVistaComidas = 'semana';
+    function actualizarBotonesComidasUI(botonActivoId) {
+  ['btnModoSemana', 'btnModoTop10', 'btnModoMisRecetas', 'btnToggleFormReceta'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle('perfil-activo', id === botonActivoId);
+  });
+}
 
-      document.getElementById('btnModoSemana').classList.toggle('perfil-activo', modoVistaComidas === 'semana');
-      document.getElementById('btnModoTop10').classList.toggle('perfil-activo', modoVistaComidas === 'top10');
-      const btnMis = document.getElementById('btnModoMisRecetas');
-      if (btnMis) btnMis.classList.toggle('perfil-activo', modoVistaComidas === 'mis_recetas');
+function setModoVistaComidas(modo) {
+  if (modo === 'top10') modoVistaComidas = 'top10';
+  else if (modo === 'mis_recetas') modoVistaComidas = 'mis_recetas';
+  else modoVistaComidas = 'semana';
 
-      if (modoVistaComidas === 'top10' && !top10Seleccionado.length) {
-        top10Seleccionado = elegirRecetasAleatorias(10);
-      }
-      renderComidas();
-    }
+  const box = document.getElementById('formNuevaRecetaBox');
+  if (box) box.classList.add('hidden');
 
-    function verMisRecetasDesdeFormulario() {
-      const box = document.getElementById('formNuevaRecetaBox');
-      const btn = document.getElementById('btnToggleFormReceta');
-      if (box) box.classList.add('hidden');
-      if (btn) btn.classList.remove('perfil-activo');
-      setModoVistaComidas('mis_recetas');
-    }
+  const mapaBtn = {
+    semana: 'btnModoSemana',
+    top10: 'btnModoTop10',
+    mis_recetas: 'btnModoMisRecetas'
+  };
+  actualizarBotonesComidasUI(mapaBtn[modoVistaComidas]);
 
-    function toggleFormularioNuevaReceta() {
-      const box = document.getElementById('formNuevaRecetaBox');
-      const btn = document.getElementById('btnToggleFormReceta');
-      const oculto = box.classList.toggle('hidden');
-      btn.classList.toggle('perfil-activo', !oculto);
-      if (!oculto) {
-        document.getElementById('recetaNombre').focus();
-      }
-    }
+  if (modoVistaComidas === 'top10' && !top10Seleccionado.length) {
+    top10Seleccionado = elegirRecetasAleatorias(10);
+  }
+  renderComidas();
+}
 
-    function guardarRecetaPersonalizada() {
-      const nombre = capitalizarPalabras(document.getElementById('recetaNombre').value.trim());
-      const categoria = capitalizarPalabras(document.getElementById('recetaCategoria').value.trim()) || 'Receta Casera · 30 Min';
-      const ingRaw = document.getElementById('recetaIngredientes').value.trim();
-      const prep = document.getElementById('recetaPreparacion').value.trim();
+function verMisRecetasDesdeFormulario() {
+  const box = document.getElementById('formNuevaRecetaBox');
+  if (box) box.classList.add('hidden');
+  setModoVistaComidas('mis_recetas');
+}
 
-      if (!nombre) return mostrarToast('Escribe el nombre del platillo');
-      if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
+function toggleFormularioNuevaReceta() {
+  const box = document.getElementById('formNuevaRecetaBox');
+  const oculto = box.classList.toggle('hidden');
+  if (!oculto) {
+    actualizarBotonesComidasUI('btnToggleFormReceta');
+    document.getElementById('recetaNombre').focus();
+  } else {
+    const mapaBtn = {
+      semana: 'btnModoSemana',
+      top10: 'btnModoTop10',
+      mis_recetas: 'btnModoMisRecetas'
+    };
+    actualizarBotonesComidasUI(mapaBtn[modoVistaComidas]);
+  }
+}
 
-      const ingredientes = ingRaw
-        ? ingRaw.split(',').map(s => capitalizarPalabras(s.trim())).filter(Boolean)
-        : ['Ingredientes al gusto'];
+function guardarRecetaPersonalizada() {
+  const nombre = capitalizarPalabras(document.getElementById('recetaNombre').value.trim());
+  const categoria = capitalizarPalabras(document.getElementById('recetaCategoria').value.trim()) || 'Receta Casera · 30 Min';
+  const ingRaw = document.getElementById('recetaIngredientes').value.trim();
+  const prep = document.getElementById('recetaPreparacion').value.trim();
 
-      const nuevaReceta = {
-        id: 'custom_' + Date.now(),
-        nombre,
-        categoria,
-        ingredientes,
-        preparacion: prep || 'Preparar al gusto y servir caliente.',
-        personalizada: true
-      };
+  if (!nombre) return mostrarToast('Escribe el nombre del platillo');
+  if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
 
-      estadoApp.recetas = [nuevaReceta, ...(estadoApp.recetas || [])];
+  const ingredientes = ingRaw
+    ? ingRaw.split(',').map(s => capitalizarPalabras(s.trim())).filter(Boolean)
+    : ['Ingredientes al gusto'];
 
-      if (menuSemanalSeleccionado.length > 0) {
-        menuSemanalSeleccionado[0] = nuevaReceta;
-      }
-      top10Seleccionado = [nuevaReceta, ...top10Seleccionado.slice(0, 9)];
+  const nuevaReceta = {
+    id: 'custom_' + Date.now(),
+    nombre,
+    categoria,
+    ingredientes,
+    preparacion: prep || 'Preparar al gusto y servir caliente.',
+    personalizada: true
+  };
 
-      document.getElementById('recetaNombre').value = '';
-      document.getElementById('recetaCategoria').value = '';
-      document.getElementById('recetaIngredientes').value = '';
-      document.getElementById('recetaPreparacion').value = '';
-      document.getElementById('formNuevaRecetaBox').classList.add('hidden');
-      document.getElementById('btnToggleFormReceta').classList.remove('perfil-activo');
+  estadoApp.recetas = [nuevaReceta, ...(estadoApp.recetas || [])];
 
-      renderComidas();
-      mostrarToast('Receta guardada en tu recetario');
-      enviarAccionServidor({ action: 'guardarReceta', receta: nuevaReceta });
-    }
+  if (menuSemanalSeleccionado.length > 0) {
+    menuSemanalSeleccionado[0] = nuevaReceta;
+  }
+  top10Seleccionado = [nuevaReceta, ...top10Seleccionado.slice(0, 9)];
 
+  document.getElementById('recetaNombre').value = '';
+  document.getElementById('recetaCategoria').value = '';
+  document.getElementById('recetaIngredientes').value = '';
+  document.getElementById('recetaPreparacion').value = '';
+  document.getElementById('formNuevaRecetaBox').classList.add('hidden');
+
+  const mapaBtn = {
+    semana: 'btnModoSemana',
+    top10: 'btnModoTop10',
+    mis_recetas: 'btnModoMisRecetas'
+  };
+  actualizarBotonesComidasUI(mapaBtn[modoVistaComidas]);
+
+  renderComidas();
+  mostrarToast('Receta guardada en tu recetario');
+  enviarAccionServidor({ action: 'guardarReceta', receta: nuevaReceta });
+}
     function solicitarEliminarReceta(id, nombre) {
       abrirModalConfirmacion(
         '¿Eliminar receta?',
@@ -5245,15 +5266,7 @@
       );
     }
 
-    function eliminarRecetaPersonalizada(id) {
-      if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
-      estadoApp.recetas = (estadoApp.recetas || []).filter(r => String(r.id) !== String(id));
-      menuSemanalSeleccionado = menuSemanalSeleccionado.filter(r => r && String(r.id) !== String(id));
-      top10Seleccionado = top10Seleccionado.filter(r => r && String(r.id) !== String(id));
-      renderComidas();
-      mostrarToast('Receta eliminada');
-      enviarAccionServidor({ action: 'eliminarReceta', id: String(id) });
-    }
+  
 
     function toggleDetalleReceta(claveCard) {
       recetasExpandidas[claveCard] = !recetasExpandidas[claveCard];
@@ -5266,70 +5279,89 @@
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    function renderComidas() {
-      const cont = document.getElementById('listaComidas');
-      if (!cont) return;
+    function eliminarRecetaPersonalizada(id) {
+  if (!navigator.onLine) return mostrarToast('Se requiere conexión a internet');
+  const idStr = String(id);
+  const recetaObj = (estadoApp.recetas || []).find((r, i) => String(r.id || r.fila || i) === idStr);
+  estadoApp.recetas = (estadoApp.recetas || []).filter((r, i) => String(r.id || r.fila || i) !== idStr);
+  menuSemanalSeleccionado = menuSemanalSeleccionado.filter((r, i) => r && String(r.id || r.fila || i) !== idStr);
+  top10Seleccionado = top10Seleccionado.filter((r, i) => r && String(r.id || r.fila || i) !== idStr);
+  renderComidas();
+  mostrarToast('Receta eliminada');
+  enviarAccionServidor({
+    action: 'eliminarReceta',
+    id: idStr,
+    fila: recetaObj && recetaObj.fila ? Number(recetaObj.fila) : undefined
+  });
+}
 
-      if (modoVistaComidas === 'mis_recetas') {
-        const misRecetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
-        if (!misRecetas.length) {
-          cont.innerHTML = crearEstadoVacio(
-            'Sin Recetas Guardadas',
-            'Presiona "Mi Receta" para guardar tus propios platillos e ingredientes y consultarlos aquí.',
-            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>'
-          );
-          return;
-        }
+function renderComidas() {
+  const cont = document.getElementById('listaComidas');
+  if (!cont) return;
 
-        cont.innerHTML = misRecetas.map((receta, idx) => {
-          const clave = `custom_${receta.id || idx}`;
-          const abierta = Boolean(recetasExpandidas[clave]);
-          const ingredientesHtml = (receta.ingredientes || [])
-            .map(ing => `<li style="margin-bottom:3px;">${ing}</li>`)
-            .join('');
+  if (modoVistaComidas === 'mis_recetas') {
+    const misRecetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
+    if (!misRecetas.length) {
+      cont.innerHTML = crearEstadoVacio(
+        'Sin Recetas Guardadas',
+        'Presiona "Mi Receta" para guardar tus propios platillos e ingredientes y consultarlos aquí.',
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>'
+      );
+      return;
+    }
 
-          return `
-            <div class="card compacta">
-              <div class="row" style="align-items:flex-start;">
-                <div style="flex:1; min-width:0;">
-                  <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:4px;">
-                    <span class="badge b-ok">Mi Receta</span>
-                    <span class="sub">${receta.categoria || 'Receta Casera'}</span>
-                  </div>
-                  <div class="prod-texto">${receta.nombre}</div>
-                </div>
-                <div class="item-acciones">
-                  <button type="button" class="btn secondary sm" onclick="toggleDetalleReceta('${clave}')">${abierta ? 'Ocultar' : 'Ingredientes'}</button>
-                  <button type="button" class="btn danger sm" aria-label="Eliminar receta" onclick="solicitarEliminarReceta(${JSON.stringify(String(receta.id || ''))}, ${JSON.stringify(receta.nombre)})">✕</button>
-                </div>
+    cont.innerHTML = misRecetas.map((receta, idx) => {
+      const recetaIdReal = String(receta.id || receta.fila || idx);
+      const clave = `custom_${recetaIdReal}`;
+      const idAttr = JSON.stringify(recetaIdReal).replace(/"/g, '&quot;');
+      const nombreAttr = JSON.stringify(receta.nombre || 'esta receta').replace(/"/g, '&quot;');
+      const abierta = Boolean(recetasExpandidas[clave]);
+      const ingredientesHtml = (receta.ingredientes || [])
+        .map(ing => `<li style="margin-bottom:3px;">${ing}</li>`)
+        .join('');
+
+      return `
+        <div class="card compacta">
+          <div class="row" style="align-items:flex-start;">
+            <div style="flex:1; min-width:0;">
+              <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:4px;">
+                <span class="badge b-ok">Mi Receta</span>
+                <span class="sub">${receta.categoria || 'Receta Casera'}</span>
               </div>
-
-              ${abierta ? `
-                <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
-                  <div class="sub" style="font-weight:700; color:var(--text); margin-bottom:5px;">Ingredientes:</div>
-                  <ul style="margin:0 0 8px 18px; padding:0; font-size:var(--fs-xs); color:var(--text); line-height:1.45;">
-                    ${ingredientesHtml}
-                  </ul>
-                  <div class="sub" style="margin-bottom:10px;"><b>Preparación:</b> ${receta.preparacion || 'Al gusto.'}</div>
-                  <div class="row" style="justify-content:flex-start; gap:8px;">
-                    <button type="button" class="btn youtube-btn sm" onclick="buscarRecetaEnYouTube(${JSON.stringify(receta.nombre)})" aria-label="Ver receta en YouTube">
-                      <span class="youtube-badge-icon" aria-hidden="true">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                          <polygon points="6 4 20 12 6 20 6 4"></polygon>
-                        </svg>
-                      </span>
-                      <span>YouTube</span>
-                    </button>
-                  </div>
-                </div>
-              ` : ''}
+              <div class="prod-texto">${receta.nombre}</div>
             </div>
-          `;
-        }).join('');
-        return;
-      }
+            <div class="item-acciones">
+              <button type="button" class="btn secondary sm" onclick="toggleDetalleReceta('${clave}')">${abierta ? 'Ocultar' : 'Ingredientes'}</button>
+              <button type="button" class="btn danger sm" aria-label="Eliminar receta" onclick="solicitarEliminarReceta(${idAttr}, ${nombreAttr})">✕</button>
+            </div>
+          </div>
 
-      if (modoVistaComidas === 'semana' && menuSemanalSeleccionado.length !== 7) {
+          ${abierta ? `
+            <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+              <div class="sub" style="font-weight:700; color:var(--text); margin-bottom:5px;">Ingredientes:</div>
+              <ul style="margin:0 0 8px 18px; padding:0; font-size:var(--fs-xs); color:var(--text); line-height:1.45;">
+                ${ingredientesHtml}
+              </ul>
+              <div class="sub" style="margin-bottom:10px;"><b>Preparación:</b> ${receta.preparacion || 'Al gusto.'}</div>
+              <div class="row" style="justify-content:flex-start; gap:8px;">
+                <button type="button" class="btn youtube-btn sm" onclick="buscarRecetaEnYouTube(${nombreAttr})" aria-label="Ver receta en YouTube">
+                  <span class="youtube-badge-icon" aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                  </span>
+                  <span>YouTube</span>
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+       if (modoVistaComidas === 'semana' && menuSemanalSeleccionado.length !== 7) {
         menuSemanalSeleccionado = elegirRecetasAleatorias(7);
       }
       if (modoVistaComidas === 'top10' && !top10Seleccionado.length) {
@@ -5854,22 +5886,7 @@
       cambiarTab(obtenerUltimaSeccion(), true);
     }
 
-    function abrirBienvenidaModalSiCorresponde() {
-      try {
-        if (localStorage.getItem(WELCOME_SEEN_KEY) === '1') {
-          cambiarTab(obtenerUltimaSeccion(), false);
-          return;
-        }
-      } catch (_) {}
 
-      const overlay = document.getElementById('welcomeOverlay');
-      if (!overlay) {
-        cambiarTab(obtenerUltimaSeccion(), false);
-        return;
-      }
-      overlay.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => overlay.classList.add('visible'));
-    }
 
     function cerrarBienvenidaModal() {
       const overlay = document.getElementById('welcomeOverlay');
@@ -5890,10 +5907,25 @@
       abrirTutorialModal();
     }
 
-    function entrarDesdeSeccionBienvenida() {
-      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
-      cambiarTab(obtenerUltimaSeccion(), true);
+    function abrirBienvenidaModalSiCorresponde() {
+  cambiarTab('bienvenida', false);
+  try {
+    if (localStorage.getItem(WELCOME_SEEN_KEY) === '1') {
+      return;
     }
+  } catch (_) {}
+
+  const overlay = document.getElementById('welcomeOverlay');
+  if (!overlay) return;
+  overlay.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => overlay.classList.add('visible'));
+}
+
+function entrarDesdeSeccionBienvenida() {
+  try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
+  cambiarTab('avisos', true);
+}
+
 
     function configurarTecladoMovil() {
       const actualizarEstadoTeclado = () => {
