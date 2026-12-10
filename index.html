@@ -1827,7 +1827,7 @@
       background-color: #0f172a;
       background-image:
         linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.72) 55%, rgba(15, 23, 42, 0.94) 100%),
-        url('https://ingarrezola.github.io/HogarAppv2/img/pareja.jpg');
+        url('./img/bienvenida.png');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -2463,7 +2463,7 @@
             Recupera elementos eliminados durante 30 días o vacía la papelera.
           </div>
       <div class="tutorial-item"><div class="tutorial-item-head"><strong>Cuenta</strong></div>Consulta tu nombre, correo, foto de Google y estado de guardado. Tus datos se guardan en el espacio oculto de tu Drive.</div>
-          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Sincroniza los datos sin recargar. La opción Recargar versión conserva la autorización vigente en la misma ventana.</div>
+          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Sincroniza los datos sin recargar.</div>
         </div>
       <div class="tutorial-actions">
         <button type="button" class="btn" onclick="cerrarTutorialYEntrar()">Entendido</button>
@@ -2939,7 +2939,7 @@
             Recupera elementos eliminados durante 30 días o vacía la papelera.
           </div>
         <div class="tutorial-item"><div class="tutorial-item-head"><strong>Cuenta</strong></div>Consulta tu nombre, correo, foto de Google y estado de guardado. Tus datos se guardan en el espacio oculto de tu Drive.</div>
-          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Sincroniza los datos sin recargar. La opción Recargar versión conserva la autorización vigente en la misma ventana.</div>
+          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Sincroniza los datos sin recargar.</div>
         </div>
       </section>
 
@@ -2968,7 +2968,6 @@
             </svg>
             <span>Actualizar datos</span>
           </button>
-          <button type="button" class="btn secondary" onclick="recargarVersionHogar()">Recargar versión de la app</button>
         </div>
 
         <div class="card compacta" style="margin-top:10px;">
@@ -3023,12 +3022,12 @@
     const GOOGLE_DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
     const GOOGLE_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
 
-    const SESSION_KEY = 'hogar_session_tab_v2';
+    const SESSION_KEY = 'hogar_session_device_v3';
     const ACCOUNT_HINT_KEY = 'hogar_google_hint_v2';
     function recordarSesionGoogle(respuesta) {
-      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({access_token: googleAccessToken, expires_at: googleTokenExpiresAt, scope: respuesta.scope || GOOGLE_SCOPES})); localStorage.setItem(ACCOUNT_HINT_KEY, cuentaGoogle.email); } catch (_) {}
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({access_token: googleAccessToken, expires_at: googleTokenExpiresAt, scope: respuesta.scope || GOOGLE_SCOPES})); localStorage.setItem(ACCOUNT_HINT_KEY, cuentaGoogle.email); } catch (_) {}
     }
-    function borrarSesionGuardada() { try { sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem('hogar_update_once'); } catch (_) {} }
+    function borrarSesionGuardada() { try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem('hogar_session_tab_v2'); sessionStorage.removeItem('hogar_update_once'); } catch (_) {} }
     let googleAccessToken = '';
     let googleTokenExpiresAt = 0;
     let googleTokenClient = null;
@@ -4371,22 +4370,6 @@
       } finally { actualizandoEnCurso = false; }
     }
 
-    async function recargarVersionHogar() {
-      if (actualizandoEnCurso || !navigator.onLine) return;
-      if (!googleAccessToken || googleTokenExpiresAt <= Date.now() + 30000) return mostrarModalAuth('Renueva tu autorización antes de actualizar la versión.');
-      actualizandoEnCurso = true;
-      try {
-        await colaSyncRed;
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({access_token:googleAccessToken, expires_at:googleTokenExpiresAt, scope:GOOGLE_SCOPES}));
-        if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration(location.href);
-          if (reg) await reg.update().catch(() => {});
-        }
-        const url = new URL(location.href);
-        url.searchParams.set('_upd', Date.now().toString());
-        location.replace(url.toString());
-      } catch(error) { actualizandoEnCurso = false; mostrarToast(error.message); }
-    }
 
     function enviarAccionServidor(payload, opciones = {}) {
       const conIndicadorGuardado = Boolean(opciones.mostrarGuardando);
@@ -6503,11 +6486,11 @@ function renderMovimientos() {
       if (CONFIG_APP.googleClientId && !CONFIG_APP.googleClientId.startsWith('PON_AQUI')) {
         try {
           await prepararClienteGoogle();
-          const traslado = sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem('hogar_update_once');
+          const traslado = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem('hogar_session_tab_v2') || sessionStorage.getItem('hogar_update_once');
           sessionStorage.removeItem('hogar_update_once');
           if (traslado) {
             const token = JSON.parse(traslado);
-            if (token.expires_at > Date.now() + 30000) await procesarRespuestaGoogle({...token, expires_in: (token.expires_at - Date.now()) / 1000}); else borrarSesionGuardada();
+            if (token.expires_at > Date.now() + 30000 && navigator.onLine) await procesarRespuestaGoogle({...token, expires_in: (token.expires_at - Date.now()) / 1000}); else if (token.expires_at <= Date.now() + 30000) { borrarSesionGuardada(); mostrarModalAuth('Tu cuenta está recordada. Continúa con Google para renovar el acceso.'); }
           }
         } catch (error) {
           mostrarModalAuth(error && error.message ? error.message : 'No se pudo preparar el inicio de sesión de Google.');
@@ -6518,6 +6501,7 @@ function renderMovimientos() {
 
       setInterval(() => {
         if (!googleAccessToken || !cuentaGoogle || !navigator.onLine) return;
+        if (googleTokenExpiresAt <= Date.now()) { borrarSesionGuardada(); googleAccessToken = ''; mostrarModalAuth('Tu cuenta está recordada. Continúa con Google para renovar el acceso.'); return; }
         renderHorariosAutobuses(false);
         renderReglas();
         renderMovimientos();
