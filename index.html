@@ -2723,7 +2723,7 @@
 
         <div class="section-toolbar">
           <span id="resumenDespensa" class="section-meta tabular"></span>
-          <button id="btnLimpiarDespensa" type="button" class="btn danger sm" onclick="confirmarLimpiar('despensa', this)">Limpiar Todo</button>
+          
         </div>
 
         <div id="listaDespensa" class="lista-scroll"></div>
@@ -2746,7 +2746,7 @@
 
         <div class="section-toolbar">
           <span id="resumenPendientes" class="section-meta tabular"></span>
-          <button id="btnLimpiarPendientes" type="button" class="btn danger sm" onclick="confirmarLimpiar('pendientes', this)">Limpiar Todo</button>
+          
         </div>
 
         <div id="listaPendientes" class="lista-scroll"></div>
@@ -2769,7 +2769,7 @@
 
         <div class="section-toolbar">
           <span id="resumenNotas" class="section-meta tabular"></span>
-          <button id="btnLimpiarNotas" type="button" class="btn danger sm" onclick="confirmarLimpiar('notas', this)">Limpiar Todo</button>
+          
         </div>
 
         <div id="listaNotas" class="lista-scroll"></div>
@@ -4239,6 +4239,59 @@
     let notaEditandoFila = null;
     let wifiEditandoFila = null;
     let tempIdCounter = -1;
+    const TOMBSTONES_KEY = `pwa_hogar_tombstones_${CONFIG_APP.scopeId}`;
+
+    function generarIdUnico(prefijo = 'item') {
+      const rand = Math.random().toString(36).substring(2, 7);
+      return `${prefijo}_${Date.now()}_${rand}`;
+    }
+
+    function obtenerClaveRegistro(item) {
+      if (!item || typeof item !== 'object') return '';
+      if (item.uid !== undefined && item.uid !== null && String(item.uid).trim() !== '') {
+        return String(item.uid).trim();
+      }
+      if (item.id !== undefined && item.id !== null && String(item.id).trim() !== '') {
+        return String(item.id).trim();
+      }
+      if (item.fila !== undefined && item.fila !== null && String(item.fila).trim() !== '') {
+        return String(item.fila).trim();
+      }
+      return '';
+    }
+
+    function cargarTombstonesPersistentes() {
+      const base = {
+        movimientos: new Set(),
+        despensa: new Set(),
+        pendientes: new Set(),
+        notas: new Set(),
+        wifi: new Set(),
+        reglas: new Set()
+      };
+      try {
+        const raw = localStorage.getItem(TOMBSTONES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.keys(base).forEach(k => {
+            if (Array.isArray(parsed[k])) {
+              parsed[k].forEach(id => base[k].add(String(id)));
+            }
+          });
+        }
+      } catch (_) {}
+      return base;
+    }
+
+    function guardarTombstonesPersistentes() {
+      try {
+        const serializable = {};
+        Object.keys(eliminadosRecientes).forEach(k => {
+          serializable[k] = Array.from(eliminadosRecientes[k]).slice(-200);
+        });
+        localStorage.setItem(TOMBSTONES_KEY, JSON.stringify(serializable));
+      } catch (_) {}
+    }
     let actualizandoEnCurso = false;
     let overlayTimer = null;
     let overlayDoneTimer = null;
@@ -4246,29 +4299,24 @@
     const confirmacionesLimpiar = {};
     const timersReenfoqueBus = { listaTecoman: null, listaMadrid: null };
 
-    const eliminadosRecientes = {
-      movimientos: new Set(),
-      despensa: new Set(),
-      pendientes: new Set(),
-      notas: new Set(),
-      wifi: new Set(),
-      reglas: new Set()
-    };
+    const eliminadosRecientes = cargarTombstonesPersistentes();
 
     function limpiarTodosEliminadosRecientes() {
-      Object.values(eliminadosRecientes).forEach(set => set.clear());
+      // Mantiene los tombstones persistentes para evitar resurrecciones por caché o respuestas tardías
+      guardarTombstonesPersistentes();
     }
 
     function normalizarItemDespensa(it, idx = 0) {
-      const filaNum = Number(it && (it.fila ?? it.row ?? it.id));
+      const filaNum = Number(it && (it.fila ?? it.row));
       const fila = Number.isFinite(filaNum) && filaNum !== 0 ? filaNum : (idx + 1);
+      const uid = String((it && (it.uid ?? it.id ?? '')) || '').trim() || `desp_legacy_${fila}`;
       const producto = String((it && (it.producto ?? it.nombre ?? it.item ?? it.texto)) || '').trim();
       const cantidad = String((it && (it.cantidad ?? it.cant ?? it.unidad ?? '')) || '').trim();
       const estadoRaw = String((it && (it.estado ?? it.status ?? 'Pendiente')) || 'Pendiente').trim().toLowerCase();
       const estado = (estadoRaw === 'comprado' || estadoRaw === 'completado' || estadoRaw === 'true' || estadoRaw === 'si')
         ? 'Comprado'
         : 'Pendiente';
-      return { ...it, fila, producto, cantidad, estado };
+      return { ...it, uid, id: uid, fila, producto, cantidad, estado };
     }
 
     function normalizarListaDespensa(lista) {
@@ -4276,15 +4324,36 @@
       return lista.map((it, idx) => normalizarItemDespensa(it, idx)).filter(it => it.producto.length > 0);
     }
 
-    function marcarEliminado(listaKey, fila) {
-      if (fila > 0 && eliminadosRecientes[listaKey]) {
-        eliminadosRecientes[listaKey].add(Number(fila));
+    function marcarEliminado(listaKey, identificador) {
+      if (!eliminadosRecientes[listaKey]) return;
+      if (typeof identificador === 'object' && identificador !== null) {
+        const clave = obtenerClaveRegistro(identificador);
+        if (clave) eliminadosRecientes[listaKey].add(clave);
+        if (identificador.fila !== undefined && identificador.fila !== null) {
+          eliminadosRecientes[listaKey].add(String(identificador.fila));
+        }
+      } else if (identificador !== undefined && identificador !== null && String(identificador).trim() !== '') {
+        eliminadosRecientes[listaKey].add(String(identificador).trim());
       }
+      guardarTombstonesPersistentes();
     }
 
     function estaEliminado(listaKey, item) {
-      const fila = Number(item && item.fila);
-      return Boolean(fila > 0 && eliminadosRecientes[listaKey] && eliminadosRecientes[listaKey].has(fila));
+      if (!item || !eliminadosRecientes[listaKey]) return false;
+      const set = eliminadosRecientes[listaKey];
+      const clave = obtenerClaveRegistro(item);
+      if (clave && set.has(clave)) return true;
+      if (item.fila !== undefined && item.fila !== null && set.has(String(item.fila))) return true;
+      return false;
+    }
+
+    function asignarUidsFaltantes(lista, prefijo) {
+      if (!Array.isArray(lista)) return [];
+      return lista.map((item, idx) => {
+        if (!item || typeof item !== 'object') return item;
+        const uid = String(item.uid ?? item.id ?? '').trim() || `${prefijo}_legacy_${item.fila || (idx + 1)}`;
+        return { ...item, uid, id: uid };
+      });
     }
 
     function filtrarEliminadosEnEstado() {
@@ -4329,23 +4398,36 @@
         ? (estadoApp.wifi || []).filter(w => Number(w.fila) < 0)
         : [];
 
+      const combinarSinDuplicados = (remotos, locales) => {
+        const mapa = new Map();
+        remotos.forEach(it => {
+          const k = obtenerClaveRegistro(it);
+          if (k) mapa.set(k, it);
+        });
+        locales.forEach(it => {
+          const k = obtenerClaveRegistro(it);
+          if (k && !mapa.has(k)) mapa.set(k, it);
+        });
+        return Array.from(mapa.values());
+      };
+
       if (Array.isArray(data.movimientos)) {
-        estadoApp.movimientos = [...data.movimientos, ...movsLocalesPendientes];
+        estadoApp.movimientos = combinarSinDuplicados(asignarUidsFaltantes(data.movimientos, 'aviso'), movsLocalesPendientes);
       }
       if (Array.isArray(data.reglas)) {
-        estadoApp.reglas = [...data.reglas, ...reglasLocalesPendientes];
+        estadoApp.reglas = combinarSinDuplicados(asignarUidsFaltantes(data.reglas, 'agenda'), reglasLocalesPendientes);
       }
       if (Array.isArray(data.despensa)) {
-        estadoApp.despensa = [...normalizarListaDespensa(data.despensa), ...despensaLocalPendiente];
+        estadoApp.despensa = combinarSinDuplicados(normalizarListaDespensa(data.despensa), despensaLocalPendiente);
       }
       if (Array.isArray(data.pendientes)) {
-        estadoApp.pendientes = [...filtrarListaPorPerfilActivo(data.pendientes, perfilActivo), ...pendientesLocalesPendientes];
+        estadoApp.pendientes = combinarSinDuplicados(asignarUidsFaltantes(filtrarListaPorPerfilActivo(data.pendientes, perfilActivo), 'pend'), pendientesLocalesPendientes);
       }
       if (Array.isArray(data.notas)) {
-        estadoApp.notas = [...notasLocalesPendientes, ...filtrarListaPorPerfilActivo(data.notas, perfilActivo)];
+        estadoApp.notas = combinarSinDuplicados(asignarUidsFaltantes(filtrarListaPorPerfilActivo(data.notas, perfilActivo), 'nota'), notasLocalesPendientes);
       }
       if (Array.isArray(data.wifi)) {
-        estadoApp.wifi = [...data.wifi, ...wifiLocalPendiente];
+        estadoApp.wifi = combinarSinDuplicados(asignarUidsFaltantes(data.wifi, 'wifi'), wifiLocalPendiente);
       }
       if (Array.isArray(data.recetas)) estadoApp.recetas = data.recetas;
       if (Array.isArray(data.papelera)) estadoApp.papelera = data.papelera;
@@ -5161,7 +5243,7 @@
               </div>
             </div>
             <div class="item-acciones">
-              <button type="button" class="btn danger sm" onclick="eliminarAviso(${m.fila})">Eliminar</button>
+              <button type="button" class="btn danger sm" onclick="eliminarAviso('${m.uid || m.fila}')">Eliminar</button>
             </div>
           </div>
         </div>
@@ -5169,18 +5251,18 @@
       }).join('');
     }
 
-    function eliminarAviso(fila) {
-      const idx = (estadoApp.movimientos || []).findIndex(m => m.fila === fila);
+    function eliminarAviso(uidOFila) {
+      const idx = (estadoApp.movimientos || []).findIndex(m => String(m.uid) === String(uidOFila) || String(m.fila) === String(uidOFila));
       if (idx === -1) return;
       const eliminado = estadoApp.movimientos[idx];
       abrirModalConfirmacion('¿Eliminar Aviso?', `Se enviará "${eliminado.concepto}" a la papelera (30 días).`, () => {
-        marcarEliminado('movimientos', fila);
+        marcarEliminado('movimientos', eliminado);
         estadoApp.movimientos.splice(idx, 1);
-        estadoApp.papelera = [{ fila: tempIdCounter--, categoria: 'avisos', titulo: eliminado.concepto, detalle: `Fecha: ${eliminado.fechaEvento || '-'}${eliminado.horaEvento ? ' · Hora: ' + eliminado.horaEvento : ''}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
+        estadoApp.papelera = [{ uid: generarIdUnico('pap'), fila: tempIdCounter--, categoria: 'avisos', titulo: eliminado.concepto, detalle: `Fecha: ${eliminado.fechaEvento || '-'}${eliminado.horaEvento ? ' · Hora: ' + eliminado.horaEvento : ''}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
         renderMovimientos();
         renderPapelera();
         actualizarContadoresNavegacion();
-        enviarAccionServidor({ action: 'eliminarAviso', fila });
+        enviarAccionServidor({ action: 'eliminarAviso', uid: eliminado.uid, id: eliminado.uid, fila: eliminado.fila, concepto: eliminado.concepto });
       });
     }
 
@@ -5207,11 +5289,11 @@
           <div class="card ${comprado ? 'item-completado' : ''}">
             <div class="row no-wrap">
               <label class="item-check">
-                <input type="checkbox" ${comprado ? 'checked' : ''} onchange="toggleProducto(${i.fila}, this.checked)" />
+                <input type="checkbox" ${comprado ? 'checked' : ''} onchange="toggleProducto('${i.uid}', this.checked)" />
                 <span class="prod-texto">${i.producto}</span>
               </label>
               <span class="badge ${comprado ? 'b-ok' : 'b-info'}">${i.cantidad || ''}</span>
-              <button type="button" class="btn danger sm" onclick="eliminarItemDespensa(${i.fila})">Eliminar</button>
+              <button type="button" class="btn danger sm" onclick="eliminarItemDespensa('${i.uid}')">Eliminar</button>
             </div>
           </div>
         `;
@@ -5227,45 +5309,54 @@
 
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
       const existente = estadoApp.despensa.find(it => it.producto.toLowerCase() === producto.toLowerCase());
+      const uidEnviar = existente ? existente.uid : generarIdUnico('desp');
       if (existente) {
         if (cantidad) existente.cantidad = cantidad;
         existente.estado = 'Pendiente';
       } else {
-        estadoApp.despensa.push({ fila: tempIdCounter--, producto, cantidad, estado: 'Pendiente' });
+        estadoApp.despensa.push({ uid: uidEnviar, id: uidEnviar, fila: tempIdCounter--, producto, cantidad, estado: 'Pendiente' });
       }
       inputProd.value = '';
       inputCant.value = '';
       renderPantry();
       actualizarContadoresNavegacion();
       enviarAccionServidor(
-        { action: 'agregarDespensa', producto, cantidad },
+        { action: 'agregarDespensa', uid: uidEnviar, id: uidEnviar, producto, cantidad },
         { mostrarGuardando: true, textoGuardando: 'Guardando...', textoGuardado: 'Guardado' }
       );
     }
 
-    function toggleProducto(fila, comprado) {
+    function toggleProducto(uidOFila, comprado) {
       const nuevoEstado = comprado ? 'Comprado' : 'Pendiente';
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
-      const item = estadoApp.despensa.find(x => x.fila === fila);
-      if (item) item.estado = nuevoEstado;
+      const item = estadoApp.despensa.find(x => String(x.uid) === String(uidOFila) || String(x.fila) === String(uidOFila));
+      if (!item) return;
+      item.estado = nuevoEstado;
       renderPantry();
       actualizarContadoresNavegacion();
-      enviarAccionServidor({ action: 'estadoDespensa', fila, estado: nuevoEstado });
+      enviarAccionServidor({
+        action: 'estadoDespensa',
+        uid: item.uid,
+        id: item.uid,
+        fila: item.fila,
+        producto: item.producto,
+        estado: nuevoEstado
+      });
     }
 
-    function eliminarItemDespensa(fila) {
+    function eliminarItemDespensa(uidOFila) {
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
-      const idx = estadoApp.despensa.findIndex(x => x.fila === fila);
+      const idx = estadoApp.despensa.findIndex(x => String(x.uid) === String(uidOFila) || String(x.fila) === String(uidOFila));
       if (idx === -1) return;
       const eliminado = estadoApp.despensa[idx];
       abrirModalConfirmacion('¿Eliminar Producto?', `Se enviará "${eliminado.producto}" a la papelera (30 días).`, () => {
-        marcarEliminado('despensa', fila);
+        marcarEliminado('despensa', eliminado);
         estadoApp.despensa.splice(idx, 1);
-        estadoApp.papelera = [{ fila: tempIdCounter--, categoria: 'despensa', titulo: eliminado.producto, detalle: `Cantidad: ${eliminado.cantidad || '-'} · ${eliminado.estado || 'Pendiente'}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
+        estadoApp.papelera = [{ uid: generarIdUnico('pap'), fila: tempIdCounter--, categoria: 'despensa', titulo: eliminado.producto, detalle: `Cantidad: ${eliminado.cantidad || '-'} · ${eliminado.estado || 'Pendiente'}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
         renderPantry();
         renderPapelera();
         actualizarContadoresNavegacion();
-        enviarAccionServidor({ action: 'eliminarDespensa', fila });
+        enviarAccionServidor({ action: 'eliminarDespensa', uid: eliminado.uid, id: eliminado.uid, fila: eliminado.fila, producto: eliminado.producto });
       });
     }
 
@@ -5306,9 +5397,9 @@
             <div class="row no-wrap">
               <span class="prod-texto" style="flex:1; min-width:0;">${p.texto}</span>
               <div class="item-acciones">
-                <button type="button" class="btn secondary sm" onclick="iniciarEdicionPendiente(${p.fila})">Editar</button>
-                <button type="button" class="btn ${completado ? 'completado' : 'secondary'} sm" onclick="togglePendienteCompletado(${p.fila})">${completado ? '<span class="check-pop">✓</span>' : '✓'}</button>
-                <button type="button" class="btn danger sm" onclick="eliminarPendiente(${p.fila})">Eliminar</button>
+                <button type="button" class="btn secondary sm" onclick="iniciarEdicionPendiente('${p.uid || p.fila}')">Editar</button>
+                
+                <button type="button" class="btn danger sm" onclick="eliminarPendiente('${p.uid || p.fila}')">Eliminar</button>
               </div>
             </div>
           </div>
@@ -5316,10 +5407,10 @@
       }).join('');
     }
 
-    function iniciarEdicionPendiente(fila) {
-      const item = (estadoApp.pendientes || []).find(p => p.fila === fila);
+    function iniciarEdicionPendiente(uidOFila) {
+      const item = (estadoApp.pendientes || []).find(p => String(p.uid) === String(uidOFila) || String(p.fila) === String(uidOFila));
       if (!item) return;
-      pendienteEditandoFila = fila;
+      pendienteEditandoFila = item.uid || item.fila;
       document.getElementById('tituloFormPendiente').textContent = 'Editar Pendiente';
       document.getElementById('btnGuardarPendiente').textContent = 'Guardar Cambios';
       document.getElementById('btnCancelarEdicionPendiente').classList.remove('hidden');
@@ -5342,8 +5433,10 @@
       if (!texto) return mostrarToast('Escribe un pendiente');
 
       if (pendienteEditandoFila !== null) {
-        const fila = pendienteEditandoFila;
-        const item = (estadoApp.pendientes || []).find(p => p.fila === fila);
+        const refId = pendienteEditandoFila;
+        const item = (estadoApp.pendientes || []).find(p => String(p.uid) === String(refId) || String(p.fila) === String(refId));
+        const filaReal = item ? item.fila : refId;
+        const uidReal = item ? item.uid : refId;
         if (item) {
           item.texto = texto;
           item.perfil = perfilActivo;
@@ -5352,44 +5445,36 @@
         renderPendientes();
         actualizarContadoresNavegacion();
         enviarAccionServidor(
-          { action: 'editarPendiente', fila, texto, perfil: perfilActivo },
+          { action: 'editarPendiente', uid: uidReal, id: uidReal, fila: filaReal, texto, perfil: perfilActivo },
           { mostrarGuardando: true, textoGuardando: 'Guardando...', textoGuardado: 'Guardado' }
         );
         return;
       }
 
-      estadoApp.pendientes = [{ fila: tempIdCounter--, texto, estado: 'Pendiente', perfil: perfilActivo }, ...(estadoApp.pendientes || [])];
+      const nuevoUid = generarIdUnico('pend');
+      estadoApp.pendientes = [{ uid: nuevoUid, id: nuevoUid, fila: tempIdCounter--, texto, estado: 'Pendiente', perfil: perfilActivo }, ...(estadoApp.pendientes || [])];
       input.value = '';
       renderPendientes();
       actualizarContadoresNavegacion();
       enviarAccionServidor(
-        { action: 'agregarPendiente', texto, perfil: perfilActivo },
+        { action: 'agregarPendiente', uid: nuevoUid, id: nuevoUid, texto, perfil: perfilActivo },
         { mostrarGuardando: true, textoGuardando: 'Guardando...', textoGuardado: 'Guardado' }
       );
     }
 
-    function togglePendienteCompletado(fila) {
-      const item = (estadoApp.pendientes || []).find(p => p.fila === fila);
-      if (!item) return;
-      item.estado = item.estado === 'Completado' ? 'Pendiente' : 'Completado';
-      renderPendientes();
-      actualizarContadoresNavegacion();
-      enviarAccionServidor({ action: 'estadoPendiente', fila, estado: item.estado, perfil: perfilActivo });
-    }
-
-    function eliminarPendiente(fila) {
-      const idx = (estadoApp.pendientes || []).findIndex(p => p.fila === fila);
+    function eliminarPendiente(uidOFila) {
+      const idx = (estadoApp.pendientes || []).findIndex(p => String(p.uid) === String(uidOFila) || String(p.fila) === String(uidOFila));
       if (idx === -1) return;
       const eliminado = estadoApp.pendientes[idx];
       abrirModalConfirmacion('¿Eliminar Pendiente?', `Se enviará "${eliminado.texto}" a la papelera (30 días).`, () => {
-        marcarEliminado('pendientes', fila);
+        marcarEliminado('pendientes', eliminado);
         estadoApp.pendientes.splice(idx, 1);
-        if (pendienteEditandoFila === fila) cancelarEdicionPendiente();
-        estadoApp.papelera = [{ fila: tempIdCounter--, categoria: 'pendientes', titulo: eliminado.texto, detalle: `Perfil: ${perfilActivo} · Estado: ${eliminado.estado || 'Pendiente'}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
+        if (String(pendienteEditandoFila) === String(eliminado.uid) || String(pendienteEditandoFila) === String(eliminado.fila)) cancelarEdicionPendiente();
+        estadoApp.papelera = [{ uid: generarIdUnico('pap'), fila: tempIdCounter--, categoria: 'pendientes', titulo: eliminado.texto, detalle: `Perfil: ${perfilActivo} · Estado: ${eliminado.estado || 'Pendiente'}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
         renderPendientes();
         renderPapelera();
         actualizarContadoresNavegacion();
-        enviarAccionServidor({ action: 'eliminarPendiente', fila, perfil: perfilActivo });
+        enviarAccionServidor({ action: 'eliminarPendiente', uid: eliminado.uid, id: eliminado.uid, fila: eliminado.fila, perfil: perfilActivo });
       });
     }
 
@@ -5432,9 +5517,9 @@
             <div class="row no-wrap" style="align-items:flex-start;">
               <div class="nota-texto">${fijada ? '<span class="badge b-warn" style="margin-bottom:4px;">Fijada</span><br>' : ''}${n.texto}</div>
               <div class="item-acciones">
-                <button type="button" class="btn ${fijada ? 'fijada-activa' : 'secondary'} sm" onclick="toggleFijarNota(${n.fila})">${fijada ? 'Fijada' : 'Fijar'}</button>
-                <button type="button" class="btn secondary sm" onclick="iniciarEdicionNota(${n.fila})">Editar</button>
-                <button type="button" class="btn danger sm" onclick="eliminarNota(${n.fila})">Eliminar</button>
+                <button type="button" class="btn ${fijada ? 'fijada-activa' : 'secondary'} sm" onclick="toggleFijarNota('${n.uid || n.fila}')">${fijada ? 'Fijada' : 'Fijar'}</button>
+                <button type="button" class="btn secondary sm" onclick="iniciarEdicionNota('${n.uid || n.fila}')">Editar</button>
+                <button type="button" class="btn danger sm" onclick="eliminarNota('${n.uid || n.fila}')">Eliminar</button>
               </div>
             </div>
           </div>
@@ -5442,19 +5527,19 @@
       }).join('');
     }
 
-    function toggleFijarNota(fila) {
-      const nota = (estadoApp.notas || []).find(n => n.fila === fila);
+    function toggleFijarNota(uidOFila) {
+      const nota = (estadoApp.notas || []).find(n => String(n.uid) === String(uidOFila) || String(n.fila) === String(uidOFila));
       if (!nota) return;
       nota.fijada = !Boolean(nota.fijada);
       renderNotas();
       actualizarContadoresNavegacion();
-      enviarAccionServidor({ action: 'fijarNota', fila, fijada: nota.fijada, perfil: perfilActivo });
+      enviarAccionServidor({ action: 'fijarNota', uid: nota.uid, id: nota.uid, fila: nota.fila, fijada: nota.fijada, perfil: perfilActivo });
     }
 
-    function iniciarEdicionNota(fila) {
-      const nota = (estadoApp.notas || []).find(n => n.fila === fila);
+    function iniciarEdicionNota(uidOFila) {
+      const nota = (estadoApp.notas || []).find(n => String(n.uid) === String(uidOFila) || String(n.fila) === String(uidOFila));
       if (!nota) return;
-      notaEditandoFila = fila;
+      notaEditandoFila = nota.uid || nota.fila;
       document.getElementById('tituloFormNota').textContent = 'Editar Nota';
       document.getElementById('btnGuardarNota').textContent = 'Guardar Cambios';
       document.getElementById('btnCancelarEdicionNota').classList.remove('hidden');
@@ -5477,8 +5562,10 @@
       if (!texto) return mostrarToast('Escribe una nota');
 
       if (notaEditandoFila !== null) {
-        const fila = notaEditandoFila;
-        const nota = (estadoApp.notas || []).find(n => n.fila === fila);
+        const refId = notaEditandoFila;
+        const nota = (estadoApp.notas || []).find(n => String(n.uid) === String(refId) || String(n.fila) === String(refId));
+        const filaReal = nota ? nota.fila : refId;
+        const uidReal = nota ? nota.uid : refId;
         if (nota) {
           nota.texto = texto;
           nota.perfil = perfilActivo;
@@ -5487,35 +5574,36 @@
         renderNotas();
         actualizarContadoresNavegacion();
         enviarAccionServidor(
-          { action: 'editarNota', fila, texto, perfil: perfilActivo },
+          { action: 'editarNota', uid: uidReal, id: uidReal, fila: filaReal, texto, perfil: perfilActivo },
           { mostrarGuardando: true, textoGuardando: 'Guardando...', textoGuardado: 'Guardado' }
         );
         return;
       }
 
-      estadoApp.notas = [{ fila: tempIdCounter--, texto, fijada: false, perfil: perfilActivo }, ...(estadoApp.notas || [])];
+      const nuevoUid = generarIdUnico('nota');
+      estadoApp.notas = [{ uid: nuevoUid, id: nuevoUid, fila: tempIdCounter--, texto, fijada: false, perfil: perfilActivo }, ...(estadoApp.notas || [])];
       textarea.value = '';
       renderNotas();
       actualizarContadoresNavegacion();
       enviarAccionServidor(
-        { action: 'agregarNota', texto, perfil: perfilActivo },
+        { action: 'agregarNota', uid: nuevoUid, id: nuevoUid, texto, perfil: perfilActivo },
         { mostrarGuardando: true, textoGuardando: 'Guardando...', textoGuardado: 'Guardado' }
       );
     }
 
-    function eliminarNota(fila) {
-      const idx = (estadoApp.notas || []).findIndex(n => n.fila === fila);
+    function eliminarNota(uidOFila) {
+      const idx = (estadoApp.notas || []).findIndex(n => String(n.uid) === String(uidOFila) || String(n.fila) === String(uidOFila));
       if (idx === -1) return;
       const eliminada = estadoApp.notas[idx];
       abrirModalConfirmacion('¿Eliminar Nota?', 'Esta nota se enviará a la papelera (30 días).', () => {
-        marcarEliminado('notas', fila);
+        marcarEliminado('notas', eliminada);
         estadoApp.notas.splice(idx, 1);
-        if (notaEditandoFila === fila) cancelarEdicionNota();
-        estadoApp.papelera = [{ fila: tempIdCounter--, categoria: 'notas', titulo: eliminada.texto, detalle: `Perfil: ${perfilActivo}${eliminada.fijada ? ' · Nota fijada' : ''}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
+        if (String(notaEditandoFila) === String(eliminada.uid) || String(notaEditandoFila) === String(eliminada.fila)) cancelarEdicionNota();
+        estadoApp.papelera = [{ uid: generarIdUnico('pap'), fila: tempIdCounter--, categoria: 'notas', titulo: eliminada.texto, detalle: `Perfil: ${perfilActivo}${eliminada.fijada ? ' · Nota fijada' : ''}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
         renderNotas();
         renderPapelera();
         actualizarContadoresNavegacion();
-        enviarAccionServidor({ action: 'eliminarNota', fila, perfil: perfilActivo });
+        enviarAccionServidor({ action: 'eliminarNota', uid: eliminada.uid, id: eliminada.uid, fila: eliminada.fila, perfil: perfilActivo });
       });
     }
 
@@ -5584,8 +5672,8 @@
               ${w.nota ? `<div class="sub">${w.nota}</div>` : ''}
             </div>
             <div class="item-acciones">
-              <button type="button" class="btn secondary sm" onclick="iniciarEdicionWifi(${w.fila})">Editar</button>
-              <button type="button" class="btn danger sm" onclick="eliminarWifiItem(${w.fila})">Eliminar</button>
+              <button type="button" class="btn secondary sm" onclick="iniciarEdicionWifi('${w.uid || w.fila}')">Editar</button>
+              <button type="button" class="btn danger sm" onclick="eliminarWifiItem('${w.uid || w.fila}')">Eliminar</button>
             </div>
           </div>
           <div class="wifi-pass-box">
@@ -5610,10 +5698,10 @@
       }).join('');
     }
 
-    function iniciarEdicionWifi(fila) {
-      const item = (estadoApp.wifi || []).find(w => w.fila === fila);
+    function iniciarEdicionWifi(uidOFila) {
+      const item = (estadoApp.wifi || []).find(w => String(w.uid) === String(uidOFila) || String(w.fila) === String(uidOFila));
       if (!item) return;
-      wifiEditandoFila = fila;
+      wifiEditandoFila = item.uid || item.fila;
       document.getElementById('tituloFormWifi').textContent = 'Editar Red Wi-Fi';
       document.getElementById('btnGuardarWifi').textContent = 'Guardar Cambios';
       document.getElementById('btnCancelarEdicionWifi').classList.remove('hidden');
@@ -5646,8 +5734,10 @@
       if (!contrasena) return mostrarToast('Escribe la contraseña del Wi-Fi');
 
       if (wifiEditandoFila !== null) {
-        const fila = wifiEditandoFila;
-        const item = (estadoApp.wifi || []).find(w => w.fila === fila);
+        const refId = wifiEditandoFila;
+        const item = (estadoApp.wifi || []).find(w => String(w.uid) === String(refId) || String(w.fila) === String(refId));
+        const filaReal = item ? item.fila : refId;
+        const uidReal = item ? item.uid : refId;
         if (item) {
           item.red = red;
           item.contrasena = contrasena;
@@ -5656,17 +5746,18 @@
         cancelarEdicionWifi();
         renderWifi();
         enviarAccionServidor(
-          { action: 'editarWifi', fila, red, contrasena, nota },
+          { action: 'editarWifi', uid: uidReal, id: uidReal, fila: filaReal, red, contrasena, nota },
           { mostrarGuardando: true, textoGuardando: 'Guardando...', textoGuardado: 'Guardado' }
         );
         return;
       }
 
-      estadoApp.wifi = [{ fila: tempIdCounter--, red, contrasena, nota }, ...(estadoApp.wifi || [])];
+      const nuevoUid = generarIdUnico('wifi');
+      estadoApp.wifi = [{ uid: nuevoUid, id: nuevoUid, fila: tempIdCounter--, red, contrasena, nota }, ...(estadoApp.wifi || [])];
       cancelarEdicionWifi();
       renderWifi();
       enviarAccionServidor(
-        { action: 'agregarWifi', red, contrasena, nota },
+        { action: 'agregarWifi', uid: nuevoUid, id: nuevoUid, red, contrasena, nota },
         { mostrarGuardando: true, textoGuardando: 'Guardando...', textoGuardado: 'Guardado' }
       );
     }
@@ -5688,19 +5779,19 @@
       }
     }
 
-    function eliminarWifiItem(fila) {
-      const idx = (estadoApp.wifi || []).findIndex(w => w.fila === fila);
+    function eliminarWifiItem(uidOFila) {
+      const idx = (estadoApp.wifi || []).findIndex(w => String(w.uid) === String(uidOFila) || String(w.fila) === String(uidOFila));
       if (idx === -1) return;
       const eliminada = estadoApp.wifi[idx];
       abrirModalConfirmacion('¿Eliminar Red Wi-Fi?', `Se enviará "${eliminada.red}" a la papelera (30 días).`, () => {
-        marcarEliminado('wifi', fila);
-        wifiClavesVisibles.delete(Number(fila));
+        marcarEliminado('wifi', eliminada);
+        wifiClavesVisibles.delete(Number(eliminada.fila));
         estadoApp.wifi.splice(idx, 1);
-        if (wifiEditandoFila === fila) cancelarEdicionWifi();
-        estadoApp.papelera = [{ fila: tempIdCounter--, categoria: 'wifi', titulo: eliminada.red, detalle: `Clave: ${eliminada.contrasena}${eliminada.nota ? ' · ' + eliminada.nota : ''}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
+        if (String(wifiEditandoFila) === String(eliminada.uid) || String(wifiEditandoFila) === String(eliminada.fila)) cancelarEdicionWifi();
+        estadoApp.papelera = [{ uid: generarIdUnico('pap'), fila: tempIdCounter--, categoria: 'wifi', titulo: eliminada.red, detalle: `Clave: ${eliminada.contrasena}${eliminada.nota ? ' · ' + eliminada.nota : ''}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
         renderWifi();
         renderPapelera();
-        enviarAccionServidor({ action: 'eliminarWifi', fila });
+        enviarAccionServidor({ action: 'eliminarWifi', uid: eliminada.uid, id: eliminada.uid, fila: eliminada.fila });
       });
     }
 
@@ -5948,8 +6039,8 @@
               </div>
             </div>
             <div class="item-acciones">
-              <button type="button" class="btn secondary sm" onclick="cargarReglaParaEditar(${r.fila})">Editar</button>
-              <button type="button" class="btn danger sm" onclick="eliminarRegla(${r.fila})">Eliminar</button>
+              <button type="button" class="btn secondary sm" onclick="cargarReglaParaEditar('${r.uid || r.fila}')">Editar</button>
+              <button type="button" class="btn danger sm" onclick="eliminarRegla('${r.uid || r.fila}')">Eliminar</button>
             </div>
           </div>
         </div>
@@ -5957,10 +6048,10 @@
       }).join('');
     }
 
-    function cargarReglaParaEditar(fila) {
-      const r = (estadoApp.reglas || []).find(x => x.fila === fila);
+    function cargarReglaParaEditar(uidOFila) {
+      const r = (estadoApp.reglas || []).find(x => String(x.uid) === String(uidOFila) || String(x.fila) === String(uidOFila));
       if (!r) return;
-      reglaEditandoFila = fila;
+      reglaEditandoFila = r.uid || r.fila;
       const tituloEl = document.getElementById('tituloFormAgenda');
       const btnCancelEl = document.getElementById('btnCancelarEdicionAgenda');
       if (tituloEl) tituloEl.textContent = 'Editar Evento';
@@ -5998,11 +6089,15 @@
       if (!concepto || !fechaEvento) return mostrarToast('Completa Nombre Del Evento y Fecha');
 
       const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
-      const filaEditar = reglaEditandoFila;
+      const refEditar = reglaEditandoFila;
+      let nuevoUid = generarIdUnico('agenda');
+      let filaReal = null;
 
-      if (filaEditar !== null) {
-        const reglaExistente = (estadoApp.reglas || []).find(x => x.fila === filaEditar);
+      if (refEditar !== null) {
+        const reglaExistente = (estadoApp.reglas || []).find(x => String(x.uid) === String(refEditar) || String(x.fila) === String(refEditar));
         if (reglaExistente) {
+          nuevoUid = reglaExistente.uid || nuevoUid;
+          filaReal = reglaExistente.fila;
           const conceptoAnterior = reglaExistente.concepto;
           reglaExistente.concepto = concepto;
           reglaExistente.fechaEvento = fechaEvento;
@@ -6011,7 +6106,8 @@
 
           const movRel = (estadoApp.movimientos || []).find(m =>
             claveNormalizada(m.concepto) === claveNormalizada(conceptoAnterior) ||
-            Number(m.fila) === Number(filaEditar)
+            String(m.uid) === String(nuevoUid) ||
+            Number(m.fila) === Number(filaReal)
           );
           if (movRel) {
             movRel.concepto = concepto;
@@ -6024,11 +6120,11 @@
         const nuevaFilaTemp = tempIdCounter--;
         estadoApp.reglas = [
           ...(estadoApp.reglas || []),
-          { fila: nuevaFilaTemp, concepto, fechaEvento, horaEvento, fechaAviso }
+          { uid: nuevoUid, id: nuevoUid, fila: nuevaFilaTemp, concepto, fechaEvento, horaEvento, fechaAviso }
         ];
         estadoApp.movimientos = [
           ...(estadoApp.movimientos || []),
-          { fila: tempIdCounter--, concepto, fechaEvento, horaEvento, fechaAviso, estado: 'Pendiente' }
+          { uid: nuevoUid, id: nuevoUid, fila: tempIdCounter--, concepto, fechaEvento, horaEvento, fechaAviso, estado: 'Pendiente' }
         ];
       }
 
@@ -6037,9 +6133,9 @@
       renderMovimientos();
       actualizarContadoresNavegacion();
 
-      const payload = filaEditar !== null
-        ? { action: 'editarRegla', fila: filaEditar, concepto, fechaEvento, horaEvento, fechaAviso }
-        : { action: 'guardarRegla', concepto, fechaEvento, horaEvento, fechaAviso };
+      const payload = refEditar !== null
+        ? { action: 'editarRegla', uid: nuevoUid, id: nuevoUid, fila: filaReal, concepto, fechaEvento, horaEvento, fechaAviso }
+        : { action: 'guardarRegla', uid: nuevoUid, id: nuevoUid, concepto, fechaEvento, horaEvento, fechaAviso };
 
       enviarAccionServidor(
         payload,
@@ -6047,30 +6143,31 @@
       );
     }
 
-    function eliminarRegla(fila) {
-      const idx = (estadoApp.reglas || []).findIndex(r => r.fila === fila);
+    function eliminarRegla(uidOFila) {
+      const idx = (estadoApp.reglas || []).findIndex(r => String(r.uid) === String(uidOFila) || String(r.fila) === String(uidOFila));
       if (idx === -1) return;
       const eliminada = estadoApp.reglas[idx];
       abrirModalConfirmacion('¿Eliminar De Agenda?', `Se enviará "${eliminada.concepto}" a la papelera (30 días).`, () => {
-        marcarEliminado('reglas', fila);
+        marcarEliminado('reglas', eliminada);
         estadoApp.reglas.splice(idx, 1);
 
         const idxMov = (estadoApp.movimientos || []).findIndex(m =>
-          claveNormalizada(m.concepto) === claveNormalizada(eliminada.concepto) &&
-          String(m.fechaEvento || '').trim() === String(eliminada.fechaEvento || '').trim()
+          String(m.uid) === String(eliminada.uid) ||
+          (claveNormalizada(m.concepto) === claveNormalizada(eliminada.concepto) &&
+          String(m.fechaEvento || '').trim() === String(eliminada.fechaEvento || '').trim())
         );
         if (idxMov !== -1) {
-          marcarEliminado('movimientos', estadoApp.movimientos[idxMov].fila);
+          marcarEliminado('movimientos', estadoApp.movimientos[idxMov]);
           estadoApp.movimientos.splice(idxMov, 1);
         }
 
-        if (reglaEditandoFila === fila) limpiarCamposAgenda();
-        estadoApp.papelera = [{ fila: tempIdCounter--, categoria: 'reglas', titulo: eliminada.concepto, detalle: `Evento: ${eliminada.fechaEvento}${eliminada.horaEvento ? ' · Hora: ' + eliminada.horaEvento : ''}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
+        if (String(reglaEditandoFila) === String(eliminada.uid) || String(reglaEditandoFila) === String(eliminada.fila)) limpiarCamposAgenda();
+        estadoApp.papelera = [{ uid: generarIdUnico('pap'), fila: tempIdCounter--, categoria: 'reglas', titulo: eliminada.concepto, detalle: `Evento: ${eliminada.fechaEvento}${eliminada.horaEvento ? ' · Hora: ' + eliminada.horaEvento : ''}`, eliminadoEn: 'Hoy', diasRestantes: DIAS_RETENCION_PAPELERA }, ...(estadoApp.papelera || [])];
         renderReglas();
         renderMovimientos();
         renderPapelera();
         actualizarContadoresNavegacion();
-        enviarAccionServidor({ action: 'eliminarRegla', fila });
+        enviarAccionServidor({ action: 'eliminarRegla', uid: eliminada.uid, id: eliminada.uid, fila: eliminada.fila });
       });
     }
 
