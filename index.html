@@ -483,7 +483,7 @@
       border: 1px solid rgba(34, 197, 94, 0.5);
     }
 
-    .btn.perfil-activo {
+    .btn.filtro-activo {
       background: var(--info);
       color: #0f172a;
       border-color: var(--info);
@@ -775,7 +775,7 @@
       background: var(--danger);
     }
 
-    .perfiles-bar {
+    .grupo-botones {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
@@ -1892,207 +1892,6 @@
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
-    /* --- ESTILOS SECCIÓN PERFIL Y ANIMACIÓN DE ENTRADA --- */
-    .perfil-pill-header {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 750;
-      cursor: pointer;
-      transition: transform 0.14s var(--ease-spring), background 0.22s var(--ease-out-expo), border-color 0.22s var(--ease-out-expo), color 0.22s ease;
-    }
-
-    .perfil-pill-header:active {
-      transform: scale(0.93);
-    }
-
-    .perfil-pill-header.daito {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.42);
-    }
-
-    .perfil-pill-header.brenda {
-      background: rgba(244, 114, 182, 0.16);
-      color: #f9a8d4;
-      border: 1px solid rgba(244, 114, 182, 0.42);
-    }
-
-    .perfil-hero-card {
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.92));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: var(--radius-lg);
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      transition: border-color 0.28s var(--ease-out-expo);
-    }
-
-    .perfil-hero-card.brenda {
-      border-color: rgba(244, 114, 182, 0.42);
-    }
-
-    .perfil-avatar-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-size: 1.25rem;
-      font-weight: 800;
-      flex-shrink: 0;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(34, 197, 94, 0.22));
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: #7dd3fc;
-      transition: background 0.28s var(--ease-out-expo), border-color 0.28s var(--ease-out-expo), color 0.28s var(--ease-out-expo);
-    }
-
-    .perfil-hero-card.brenda .perfil-avatar-badge {
-      background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(192, 132, 252, 0.22));
-      border-color: rgba(244, 114, 182, 0.52);
-      color: #f9a8d4;
-    }
-
-    .perfil-desplegable {
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transform: translate3d(0, -8px, 0);
-      pointer-events: none;
-      transition: max-height 0.34s var(--ease-out-expo),
-                  opacity 0.24s var(--ease-out-expo),
-                  transform 0.3s var(--ease-out-expo),
-                  margin-top 0.28s var(--ease-out-expo);
-      margin-top: 0;
-    }
-
-    .perfil-desplegable.abierto {
-      max-height: 340px;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      pointer-events: auto;
-      margin-top: 12px;
-    }
-
-    .perfil-chips-rapidos {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .perfil-chip-opcion {
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.72);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: var(--fs-xs);
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      transition: border-color 0.2s var(--ease-out-expo), background 0.2s var(--ease-out-expo), color 0.2s ease, transform 0.14s var(--ease-spring);
-    }
-
-    .perfil-chip-opcion:active {
-      transform: scale(0.96);
-    }
-
-    .perfil-chip-opcion.seleccionado-daito {
-      border-color: rgba(56, 189, 248, 0.65);
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-    }
-
-    .perfil-chip-opcion.seleccionado-brenda {
-      border-color: rgba(244, 114, 182, 0.65);
-      background: rgba(244, 114, 182, 0.14);
-      color: #f9a8d4;
-    }
-
-    .perfil-entrada-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1250;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(9, 13, 22, 0.88);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s var(--ease-out-expo);
-    }
-
-    .perfil-entrada-overlay.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .perfil-entrada-card {
-      width: min(88vw, 320px);
-      padding: 28px 22px;
-      border-radius: 22px;
-      background: linear-gradient(160deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-      transform: translate3d(0, 18px, 0) scale(0.94);
-      opacity: 0;
-      transition: transform 0.34s var(--ease-out-expo),
-                  opacity 0.28s var(--ease-out-expo),
-                  border-color 0.24s ease;
-    }
-
-    .perfil-entrada-overlay.visible .perfil-entrada-card {
-      transform: translate3d(0, 0, 0) scale(1);
-      opacity: 1;
-    }
-
-    .perfil-entrada-card.brenda {
-      border-color: rgba(244, 114, 182, 0.55);
-    }
-
-    .perfil-entrada-circulo {
-      width: 68px;
-      height: 68px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      font-size: 1.75rem;
-      font-weight: 850;
-      background: linear-gradient(135deg, #38bdf8, #4ade80);
-      color: #0f172a;
-      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.35);
-      animation: pulsoAvatarEntrada 0.48s var(--ease-spring);
-    }
-
-    .perfil-entrada-card.brenda .perfil-entrada-circulo {
-      background: linear-gradient(135deg, #f472b6, #c084fc);
-      box-shadow: 0 10px 28px rgba(244, 114, 182, 0.35);
-    }
-
-    @keyframes pulsoAvatarEntrada {
-      0% { transform: scale(0.65); opacity: 0; }
-      70% { transform: scale(1.06); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .contenido-perfil-entrando {
-      animation: suaveEntradaVista 0.34s var(--ease-out-expo) both;
-    }
-
     @keyframes suaveEntradaVista {
       0% { opacity: 0; transform: translate3d(0, 10px, 0); }
       100% { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -2155,6 +1954,49 @@
       font-weight: 650;
       min-height: 16px;
     }
+
+
+    .header-account {
+      display: inline-block;
+      max-width: min(42vw, 190px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+      color: #7dd3fc;
+      font-size: 0.66rem;
+      font-weight: 650;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.10);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .offline-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-4);
+      background: rgba(9, 13, 22, 0.97);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease-out-expo);
+    }
+
+    .offline-overlay.visible { opacity: 1; pointer-events: auto; }
+    body.sin-sesion header,
+    body.sin-sesion main,
+    body.sin-sesion .bottom-nav,
+    body.sin-sesion #menuHamburguesa,
+    body.sin-sesion #sheetBackdrop { visibility: hidden !important; pointer-events: none !important; }
+    body.sin-conexion header,
+    body.sin-conexion main,
+    body.sin-conexion .bottom-nav,
+    body.sin-conexion #menuHamburguesa,
+    body.sin-conexion #sheetBackdrop { visibility: hidden !important; pointer-events: none !important; }
 
     .hidden { display: none !important; }
   </style>
@@ -2247,15 +2089,11 @@
           <circle cx="16" cy="15" r="1.15" fill="currentColor"></circle>
           <path d="M7 18v2.2M17 18v2.2"></path>
         </svg>
-        <svg id="brandSecPerfilIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="8" r="4" stroke="#38bdf8" fill="rgba(56,189,248,0.18)"></circle>
-          <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5" stroke="#4ade80"></path>
-        </svg>
       </div>
       <div class="brand-meta">
         <h1>
           <span id="headerTituloTexto">HogarApp</span>
-          <span id="headerPerfilPill" class="perfil-pill-header daito" onclick="irASeccionDesdeMenu('perfil')" title="Cambiar perfil">Daito</span>
+          <span id="headerCuentaEmail" class="header-account"></span>
         </h1>
         <div id="headerSubBuses" class="sub tabular hidden"></div>
       </div>
@@ -2338,18 +2176,17 @@
   <div id="menuHamburguesa" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Más opciones">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="sheet-header">
-      <strong class="card-title">Más Secciones</strong>
-      <button type="button" class="btn secondary sm" onclick="cerrarMenuHamburguesa()">Cerrar</button>
+      <div style="min-width:0; display:flex; flex-direction:column; gap:3px;">
+        <strong class="card-title">Más Secciones</strong>
+        <span id="menuCuentaEmail" class="sub" style="overflow-wrap:anywhere;"></span>
+      </div>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button type="button" class="btn secondary sm" onclick="cerrarSesionGoogle()">Cerrar sesión</button>
+        <button type="button" class="btn secondary sm" onclick="cerrarMenuHamburguesa()">Cerrar</button>
+      </div>
     </div>
     <div class="sheet-grid" role="menu">
-      <button id="menu-perfil" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('perfil')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="8" r="4" stroke="#38bdf8" fill="rgba(56,189,248,0.18)"></circle>
-          <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5" stroke="#4ade80"></path>
-        </svg>
-        <span>Perfil</span>
-      </button>
-      <button id="menu-notas" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('notas')">
+<button id="menu-notas" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('notas')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="#fbbf24" fill="rgba(251,191,36,0.16)"></path>
           <path d="M14 3v6h6" stroke="#38bdf8"></path>
@@ -2535,7 +2372,7 @@
             </svg>
             <strong>Pendientes</strong>
           </div>
-          Aquí anotas tareas pendientes privadas por perfil, las editas o las marcas como completadas.
+          Aquí anotas las tareas pendientes de tu cuenta, las editas o las marcas como completadas.
         </div>
         <div class="tutorial-item">
           <div class="tutorial-item-head">
@@ -2550,16 +2387,7 @@
           </div>
           Aquí creas, organizas o editas múltiples eventos con nombre, fecha y hora para que aparezcan en Avisos cuando cumplan la anticipación.
         </div>
-        <div class="tutorial-item">
-          <div class="tutorial-item-head">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" stroke="#38bdf8" fill="rgba(56,189,248,0.18)"></circle>
-              <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5" stroke="#4ade80"></path>
-            </svg>
-            <strong>Perfil</strong>
-          </div>
-          Aquí cambias entre los perfiles (Daito y Brenda) para mantener tus Pendientes y Notas privados e independientes, mientras compartes las demás secciones del hogar.
-        </div>
+        
         <div class="tutorial-item">
           <div class="tutorial-item-head">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2570,7 +2398,7 @@
             </svg>
             <strong>Notas</strong>
           </div>
-          Aquí guardas notas rápidas privadas por perfil, fijas arriba las más importantes, las editas o las eliminas.
+          Aquí guardas notas rápidas de tu cuenta, fijas arriba las más importantes, las editas o las eliminas.
         </div>
         <div class="tutorial-item">
           <div class="tutorial-item-head">
@@ -2628,26 +2456,24 @@
 
   <div id="authOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="auth-box">
-      <img
-        src="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg"
-        alt="HogarApp"
-        class="welcome-logo"
-        onerror="this.style.display='none';"
-      />
-      <h2 class="welcome-title" style="margin:0;">Iniciar Sesión En HogarApp</h2>
+      <div class="auth-lock-icon" aria-hidden="true" style="font-size:1.55rem; font-weight:800; background:#fff; color:#4285f4; border-color:#e2e8f0;">G</div>
+      <h2 class="welcome-title" style="margin:0;">Iniciar Sesión</h2>
       <p class="welcome-desc" style="margin:0;">
-        Conecta <b>cualquier cuenta de Google</b>. Tu información se guardará de forma privada en un archivo oculto (<code>hogarapp_data.json</code>) dentro de tu <b>Google Drive</b>.
+        Accede con tu cuenta de Google. Tus datos se guardarán en un archivo privado de tu Google Drive.
       </p>
-      <div id="authErrorMsg" class="auth-error-msg"></div>
-      <button id="btnGoogleSignIn" type="button" class="btn full" style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; font-weight:700;" onclick="iniciarSesionGoogleDrive('select_account')">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-          <path fill="#FBBC05" d="M5.27 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-        </svg>
-        <span>Continuar Con Google</span>
+      <div id="authErrorMsg" class="auth-error-msg" role="alert"></div>
+      <button id="btnValidarAuth" type="button" class="btn full" onclick="iniciarSesionGoogle()">
+        Continuar con Google
       </button>
+      <p class="sub" style="margin:0; text-align:center;">HogarApp necesita conexión a internet para iniciar sesión y guardar cambios.</p>
+    </div>
+  </div>
+
+  <div id="offlineOverlay" class="offline-overlay" role="alert" aria-live="assertive" aria-hidden="true">
+    <div class="auth-box">
+      <div class="auth-lock-icon" aria-hidden="true">!</div>
+      <h2 class="welcome-title" style="margin:0;">Sin conexión</h2>
+      <p class="welcome-desc" style="margin:0;">HogarApp funciona únicamente en línea. Conéctate a internet para consultar o guardar tus datos.</p>
     </div>
   </div>
 
@@ -2676,14 +2502,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div id="perfilEntradaOverlay" class="perfil-entrada-overlay" aria-live="polite" aria-hidden="true">
-    <div id="perfilEntradaCard" class="perfil-entrada-card">
-      <div id="perfilEntradaInicial" class="perfil-entrada-circulo">D</div>
-      <span id="perfilEntradaNumBadge" class="badge b-info">Perfil 1</span>
-      <strong id="perfilEntradaTitulo" style="font-size:1.25rem; font-weight:800; color:#f8fafc;">Bienvenido, Daito</strong>
-      <span id="perfilEntradaSub" class="sub" style="color:#cbd5e1;">Cargando tus Pendientes y Notas independientes...</span>
-    </div>
-  </div>
+
 
   <main>
     <div id="appContenido">
@@ -2827,8 +2646,8 @@
               </svg>
             </button>
           </div>
-          <div class="perfiles-bar" id="filtrosComidasModo">
-            <button id="btnModoSemana" type="button" class="btn secondary sm perfil-activo" onclick="setModoVistaComidas('semana')">Lunes A Domingo</button>
+          <div class="grupo-botones" id="filtrosComidasModo">
+            <button id="btnModoSemana" type="button" class="btn secondary sm filtro-activo" onclick="setModoVistaComidas('semana')">Lunes A Domingo</button>
             <button id="btnModoTop10" type="button" class="btn secondary sm" onclick="setModoVistaComidas('top10')">10 Ideas Al Azar</button>
           </div>
         </div>
@@ -2915,8 +2734,8 @@
         <div class="card compacta">
           <div class="row">
             <strong class="card-title">Salidas Del Día</strong>
-            <div class="perfiles-bar">
-              <button id="filtroBusTodos" type="button" class="btn secondary sm perfil-activo" onclick="setFiltroBuses('todos')">Todos</button>
+            <div class="grupo-botones">
+              <button id="filtroBusTodos" type="button" class="btn secondary sm filtro-activo" onclick="setFiltroBuses('todos')">Todos</button>
               <button id="filtroBusProximos" type="button" class="btn secondary sm" onclick="setFiltroBuses('proximos')">Próximos</button>
             </div>
           </div>
@@ -2955,8 +2774,8 @@
             <strong class="card-title">Papelera (30 Días)</strong>
             <span id="resumenPapelera" class="section-meta tabular"></span>
           </div>
-          <div class="perfiles-bar" id="filtrosPapelera">
-            <button type="button" class="btn secondary sm perfil-activo" data-cat="avisos" onclick="setFiltroPapelera('avisos')">Avisos</button>
+          <div class="grupo-botones" id="filtrosPapelera">
+            <button type="button" class="btn secondary sm filtro-activo" data-cat="avisos" onclick="setFiltroPapelera('avisos')">Avisos</button>
             <button type="button" class="btn secondary sm" data-cat="despensa" onclick="setFiltroPapelera('despensa')">Despensa</button>
             <button type="button" class="btn secondary sm" data-cat="pendientes" onclick="setFiltroPapelera('pendientes')">Pendientes</button>
             <button type="button" class="btn secondary sm" data-cat="notas" onclick="setFiltroPapelera('notas')">Notas</button>
@@ -2978,83 +2797,7 @@
 
         <div id="listaPapelera" class="lista-scroll"></div>
       </section>
-
-      <section id="vista-perfil" class="hidden">
-        <div id="cardCuentaGoogle" class="perfil-hero-card" style="margin-bottom:10px; border-color:rgba(74,222,128,0.4);">
-          <div class="row no-wrap" style="align-items:center; gap:12px;">
-            <img
-              id="googleAvatarImg"
-              src=""
-              alt="Avatar Google"
-              style="width:48px; height:48px; border-radius:999px; object-fit:cover; border:1px solid rgba(74,222,128,0.5); display:none; flex-shrink:0;"
-            />
-            <div id="googleAvatarFallback" class="perfil-avatar-badge" style="background:rgba(34,197,94,0.18); border-color:rgba(74,222,128,0.5); color:#4ade80;">G</div>
-            <div style="flex:1; min-width:0;">
-              <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:2px;">
-                <span class="badge b-ok">Google Drive</span>
-                <span class="badge b-info">hogarapp_data.json</span>
-              </div>
-              <strong id="googleUsuarioNombre" class="card-title" style="font-size:1.05rem;">Cuenta de Google</strong>
-              <div id="googleUsuarioCorreo" class="sub">Sin sesión iniciada</div>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border);">
-            <button type="button" class="btn secondary sm" style="flex:1;" onclick="cambiarCuentaGoogleDrive()">
-              Cambiar Cuenta
-            </button>
-            <button type="button" class="btn danger sm" style="flex:1;" onclick="cerrarSesionGoogleDrive()">
-              Cerrar Sesión
-            </button>
-          </div>
-        </div>
-
-        <div id="cardPerfilActual" class="perfil-hero-card">
-          <div class="row no-wrap" style="align-items:center;">
-            <div id="avatarPerfilActual" class="perfil-avatar-badge">D</div>
-            <div style="flex:1; min-width:0;">
-              <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:3px;">
-                <span id="badgeNumeroPerfilActual" class="badge b-info">Perfil 1</span>
-                <span class="badge b-ok">Activo</span>
-              </div>
-              <strong id="nombrePerfilActualTitulo" class="card-title" style="font-size:1.15rem;">Daito</strong>
-              <span class="sub">Pendientes y Notas son privados de este perfil dentro de tu Drive.</span>
-            </div>
-          </div>
-
-          <div style="padding-top:10px; border-top:1px solid var(--border);">
-            <div class="sub" style="margin-bottom:8px; font-weight:650; color:var(--text-secondary);">
-              Elige el perfil que deseas usar:
-            </div>
-            <div class="perfil-chips-rapidos" style="margin-bottom:0;">
-              <button id="chipPerfilDaito" type="button" class="perfil-chip-opcion seleccionado-daito" onclick="seleccionarYEntrarPerfil('Daito')">
-                <span style="font-size:0.65rem; opacity:0.8;">Perfil 1</span>
-                <span>Daito</span>
-              </button>
-              <button id="chipPerfilBrenda" type="button" class="perfil-chip-opcion" onclick="seleccionarYEntrarPerfil('Brenda')">
-                <span style="font-size:0.65rem; opacity:0.8;">Perfil 2</span>
-                <span>Brenda</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card compacta" style="margin-top:10px;">
-          <div class="row" style="margin-bottom:6px;">
-            <strong class="card-title">¿Cómo Funciona El Guardado?</strong>
-            <span class="badge b-info">appDataFolder</span>
-          </div>
-          <div class="tutorial-list" style="gap:6px;">
-            <div class="tutorial-item" style="padding:8px 10px;">
-              <strong>JSON Oculto En Tu Drive:</strong> Cada cuenta de Google guarda sus datos en <b><code>hogarapp_data.json</code></b> dentro de su espacio oculto (<code>appDataFolder</code>) de Google Drive.
-            </div>
-            <div class="tutorial-item" style="padding:8px 10px;">
-              <strong>Perfiles Internos:</strong> Dentro de tu archivo JSON puedes alternar entre <b>Daito</b> y <b>Brenda</b> para separar notas y pendientes si lo deseas.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="vista-tutorial" class="hidden">
+<section id="vista-tutorial" class="hidden">
         <div class="card compacta">
           <strong class="card-title" style="margin-bottom:4px; color:#4ade80;">Guía Rápida De HogarApp</strong>
           <p class="tutorial-intro">
@@ -3092,7 +2835,7 @@
               </svg>
               <strong>Pendientes</strong>
             </div>
-            Aquí anotas tareas pendientes privadas por perfil, las editas o las marcas como completadas.
+            Aquí anotas las tareas pendientes de tu cuenta, las editas o las marcas como completadas.
           </div>
           <div class="tutorial-item">
             <div class="tutorial-item-head">
@@ -3107,16 +2850,7 @@
             </div>
             Aquí creas, organizas o editas múltiples eventos con nombre, fecha y hora para que aparezcan en Avisos cuando cumplan la anticipación.
           </div>
-          <div class="tutorial-item">
-            <div class="tutorial-item-head">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="8" r="4" stroke="#38bdf8" fill="rgba(56,189,248,0.18)"></circle>
-                <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5" stroke="#4ade80"></path>
-              </svg>
-              <strong>Perfil</strong>
-            </div>
-            Aquí cambias entre los perfiles (Daito y Brenda) para mantener tus Pendientes y Notas privados e independientes, mientras compartes las demás secciones del hogar.
-          </div>
+          
           <div class="tutorial-item">
             <div class="tutorial-item-head">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3127,7 +2861,7 @@
               </svg>
               <strong>Notas</strong>
             </div>
-            Aquí guardas notas rápidas privadas por perfil, fijas arriba las más importantes, las editas o las eliminas.
+            Aquí guardas notas rápidas de tu cuenta, fijas arriba las más importantes, las editas o las eliminas.
           </div>
           <div class="tutorial-item">
             <div class="tutorial-item-head">
@@ -3248,30 +2982,23 @@
   </main>
 
   <script>
-
-    const CONFIG_GOOGLE = {
-      clientId: '791045450148-nvf1o4o21s8dgk1llh4hv2cj8m59gdvu.apps.googleusercontent.com',
-      scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
-      fileName: 'hogarapp_data.json'
-    };
-
     const CONFIG_APP = {
-      scopeId: 'drive_appdata_v1'
+      // Pega aquí el ID de cliente OAuth 2.0 de tipo Aplicación web de Google Cloud.
+      googleClientId: '791045450148-nvf1o4o21s8dgk1llh4hv2cj8m59gdvu.apps.googleusercontent.com',
+      driveFileName: 'HogarApp_Datos.json'
     };
 
-    const SESSION_KEY = `pwa_hogar_google_session_${CONFIG_APP.scopeId}`;
-    const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
-    const INSTALLED_KEY = `pwa_hogar_instalada_${CONFIG_APP.scopeId}`;
-    const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
-    const PERFIL_ACTIVO_KEY = `pwa_hogar_perfil_activo_${CONFIG_APP.scopeId}`;
+    const GOOGLE_DRIVE_API = 'https://www.googleapis.com/drive/v3';
+    const GOOGLE_DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
+    const GOOGLE_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file';
 
-    let googleTokenClient = null;
     let googleAccessToken = '';
-    let googleTokenExpiryMs = 0;
-    let googleUserInfo = { sub: '', name: '', email: '', picture: '' };
-    let driveFileId = '';
-    let pendienteTokenResolver = null;
-    let documentoDriveActual = null;
+    let googleTokenClient = null;
+    let cuentaGoogle = null;
+    let driveDataFileId = null;
+    let usuarioActivo = '';
+    let ultimaSeccion = 'avisos';
+    let bienvenidaVista = false;
 
     /* --- INDICADOR SUAVE GUARDANDO -> PALOMITA --- */
     let savePillHideTimer = null;
@@ -3317,146 +3044,12 @@
       }, exito ? 1150 : 1800);
     }
 
-    function crearEstructuraInicialUsuario(owner = '') {
-      return {
-        version: 1,
-        updatedAt: new Date().toISOString(),
-        owner: owner || '',
-        movimientos: [],
-        reglas: [],
-        despensa: [],
-        perfiles: {
-          Daito: { pendientes: [], notas: [] },
-          Brenda: { pendientes: [], notas: [] }
-        },
-        wifi: [],
-        recetas: [],
-        papelera: []
-      };
-    }
-
-    function normalizarDocumentoUsuario(raw) {
-      const base = crearEstructuraInicialUsuario(googleUserInfo.email || '');
-      if (!raw || typeof raw !== 'object') return base;
-      const perfilesRaw = raw.perfiles && typeof raw.perfiles === 'object' ? raw.perfiles : {};
-      const daitoRaw = perfilesRaw.Daito && typeof perfilesRaw.Daito === 'object' ? perfilesRaw.Daito : {};
-      const brendaRaw = perfilesRaw.Brenda && typeof perfilesRaw.Brenda === 'object' ? perfilesRaw.Brenda : {};
-
-      return {
-        version: 1,
-        updatedAt: raw.updatedAt || new Date().toISOString(),
-        owner: raw.owner || googleUserInfo.email || '',
-        movimientos: Array.isArray(raw.movimientos) ? raw.movimientos : [],
-        reglas: Array.isArray(raw.reglas) ? raw.reglas : [],
-        despensa: Array.isArray(raw.despensa) ? raw.despensa : [],
-        perfiles: {
-          Daito: {
-            pendientes: Array.isArray(daitoRaw.pendientes) ? daitoRaw.pendientes : [],
-            notas: Array.isArray(daitoRaw.notas) ? daitoRaw.notas : []
-          },
-          Brenda: {
-            pendientes: Array.isArray(brendaRaw.pendientes) ? brendaRaw.pendientes : [],
-            notas: Array.isArray(brendaRaw.notas) ? brendaRaw.notas : []
-          }
-        },
-        wifi: Array.isArray(raw.wifi) ? raw.wifi : [],
-        recetas: Array.isArray(raw.recetas) ? raw.recetas : [],
-        papelera: Array.isArray(raw.papelera) ? raw.papelera : []
-      };
-    }
-
-    function obtenerCacheUsuarioKey(identificador) {
-      const safe = String(identificador || '').replace(/[^a-zA-Z0-9_-]/g, '_');
-      return `pwa_hogar_drive_json_${safe}`;
-    }
-
-    function guardarCacheUsuarioLocal(doc) {
-      try {
-        const id = googleUserInfo.sub || googleUserInfo.email;
-        if (!id) return;
-        localStorage.setItem(obtenerCacheUsuarioKey(id), JSON.stringify({
-          fileId: driveFileId || '',
-          user: googleUserInfo,
-          data: doc
-        }));
-      } catch (_) {}
-    }
-
-    function leerCacheUsuarioLocal(identificador) {
-      try {
-        const id = identificador || googleUserInfo.sub || googleUserInfo.email;
-        if (!id) return null;
-        const raw = localStorage.getItem(obtenerCacheUsuarioKey(id));
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function guardarSesionLocal(token, expiresInSec, userInfo, fileId) {
-      try {
-        const expiresAt = Date.now() + Math.max(60, Number(expiresInSec || 3600) - 60) * 1000;
-        localStorage.setItem(SESSION_KEY, JSON.stringify({
-          accessToken: token || '',
-          expiresAt,
-          user: userInfo || googleUserInfo,
-          fileId: fileId || driveFileId || ''
-        }));
-      } catch (_) {}
-    }
-
-    function leerSesionLocal() {
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function limpiarSesionLocal() {
-      googleAccessToken = '';
-      googleTokenExpiryMs = 0;
-      driveFileId = '';
-      googleUserInfo = { sub: '', name: '', email: '', picture: '' };
-      documentoDriveActual = null;
-      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-    }
-
-    function actualizarUiCuentaGoogle() {
-      const nombreEl = document.getElementById('googleUsuarioNombre');
-      const correoEl = document.getElementById('googleUsuarioCorreo');
-      const avatarImg = document.getElementById('googleAvatarImg');
-      const avatarFallback = document.getElementById('googleAvatarFallback');
-      const tiene = Boolean(googleUserInfo && (googleUserInfo.email || googleUserInfo.name));
-
-      if (nombreEl) nombreEl.textContent = tiene ? (googleUserInfo.name || googleUserInfo.email) : 'Cuenta de Google';
-      if (correoEl) {
-        correoEl.textContent = tiene
-          ? `${googleUserInfo.email || ''}${driveFileId ? ' · JSON vinculado en Drive' : ' · appDataFolder'}`
-          : 'Sin sesión iniciada';
-      }
-
-      if (avatarImg && avatarFallback) {
-        if (tiene && googleUserInfo.picture) {
-          avatarImg.src = googleUserInfo.picture;
-          avatarImg.style.display = 'block';
-          avatarFallback.style.display = 'none';
-        } else {
-          avatarImg.style.display = 'none';
-          avatarFallback.style.display = 'grid';
-          avatarFallback.textContent = tiene ? String((googleUserInfo.name || googleUserInfo.email || 'G')[0]).toUpperCase() : 'G';
-        }
-      }
-    }
-
     function mostrarModalAuth(mensajeError = '') {
       const overlay = document.getElementById('authOverlay');
       const errEl = document.getElementById('authErrorMsg');
+      if (errEl) errEl.textContent = mensajeError;
       if (!overlay) return;
-      if (errEl) errEl.textContent = mensajeError || '';
+      document.body.classList.add('sin-sesion');
       overlay.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => overlay.classList.add('visible'));
     }
@@ -3464,333 +3057,275 @@
     function ocultarModalAuth() {
       const overlay = document.getElementById('authOverlay');
       const errEl = document.getElementById('authErrorMsg');
-      if (!overlay) return;
       if (errEl) errEl.textContent = '';
-      overlay.classList.remove('visible');
-      overlay.setAttribute('aria-hidden', 'true');
+      if (overlay) {
+        overlay.classList.remove('visible');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+      if (googleAccessToken && navigator.onLine) document.body.classList.remove('sin-sesion');
     }
 
-    function solicitarTokenGoogle(promptMode = 'select_account') {
+    function esperarGoogleIdentity(timeoutMs = 12000) {
       return new Promise((resolve, reject) => {
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-          reject(new Error('No se cargó Google Identity Services. Verifica tu conexión.'));
-          return;
-        }
-        googleTokenClient = window.google.accounts.oauth2.initTokenClient({
-          client_id: CONFIG_GOOGLE.clientId,
-          scope: CONFIG_GOOGLE.scope,
-          prompt: promptMode,
-          callback: async (tokenResponse) => {
-            const resolver = pendienteTokenResolver;
-            pendienteTokenResolver = null;
-            if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
-              resolver?.reject(new Error(tokenResponse?.error_description || 'No se completó el inicio de sesión con Google.'));
-              return;
-            }
-            googleAccessToken = tokenResponse.access_token;
-            const expSec = Number(tokenResponse.expires_in || 3600);
-            googleTokenExpiryMs = Date.now() + Math.max(60, expSec - 60) * 1000;
-
-            try {
-              const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${googleAccessToken}` }
-              });
-              if (uRes.ok) {
-                const p = await uRes.json();
-                googleUserInfo = {
-                  sub: p.sub || '',
-                  name: p.name || '',
-                  email: p.email || '',
-                  picture: p.picture || ''
-                };
-              }
-            } catch (_) {}
-
-            guardarSesionLocal(googleAccessToken, expSec, googleUserInfo, driveFileId);
-            actualizarUiCuentaGoogle();
-            resolver?.resolve(googleAccessToken);
-          },
-          error_callback: (err) => {
-            const resolver = pendienteTokenResolver;
-            pendienteTokenResolver = null;
-            resolver?.reject(new Error((err && err.message) || 'Error de autenticación de Google.'));
-          }
-        });
-        pendienteTokenResolver = { resolve, reject };
-        googleTokenClient.requestAccessToken({ prompt: promptMode });
+        const inicio = Date.now();
+        const revisar = () => {
+          if (window.google && google.accounts && google.accounts.oauth2) return resolve();
+          if (Date.now() - inicio >= timeoutMs) return reject(new Error('No se pudo cargar el servicio de inicio de sesión de Google. Revisa tu conexión e inténtalo de nuevo.'));
+          setTimeout(revisar, 100);
+        };
+        revisar();
       });
     }
 
-    async function driveFetch(url, options = {}, reintentar = true) {
-      if (!googleAccessToken || Date.now() >= googleTokenExpiryMs) {
-        await solicitarTokenGoogle('consent');
-      }
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          Authorization: `Bearer ${googleAccessToken}`,
-          ...(options.headers || {})
+    async function prepararClienteGoogle() {
+      if (location.protocol !== "https:" && location.hostname !== "localhost") throw new Error("Abre HogarApp desde su sitio HTTPS, no como archivo local.");
+      if (!CONFIG_APP.googleClientId || CONFIG_APP.googleClientId.startsWith('PON_AQUI')) return false;
+      await esperarGoogleIdentity();
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CONFIG_APP.googleClientId,
+        scope: GOOGLE_SCOPES,
+        callback: respuesta => procesarRespuestaGoogle(respuesta),
+        error_callback: error => {
+          const detalle = error && error.message ? error.message : 'No se pudo abrir la ventana de Google.';
+          mostrarModalAuth(detalle);
+          const btn = document.getElementById('btnValidarAuth');
+          if (btn) { btn.disabled = false; btn.textContent = 'Continuar con Google'; }
         }
       });
-      if (res.status === 401 && reintentar) {
-        googleTokenExpiryMs = 0;
-        await solicitarTokenGoogle('consent');
-        const retryRes = await fetch(url, {
-          ...options,
-          headers: {
-            Authorization: `Bearer ${googleAccessToken}`,
-            ...(options.headers || {})
-          }
-        });
-        if (!retryRes.ok) throw new Error(`Error de Google Drive (${retryRes.status})`);
-        return retryRes;
-      }
-      if (!res.ok) {
-        throw new Error(`Error de Google Drive (${res.status})`);
-      }
-      return res;
+      return true;
     }
 
-    async function buscarOcrearJsonOcultoDrive(docInicial) {
-      const q = encodeURIComponent(`name = '${CONFIG_GOOGLE.fileName}' and trashed = false`);
-      const listRes = await driveFetch(
-        `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name)&q=${q}`,
-        { method: 'GET' }
-      );
-      const listData = await listRes.json();
-      if (Array.isArray(listData.files) && listData.files.length > 0) {
-        driveFileId = listData.files[0].id;
-        guardarSesionLocal(googleAccessToken, Math.max(60, Math.floor((googleTokenExpiryMs - Date.now()) / 1000)), googleUserInfo, driveFileId);
-        return driveFileId;
+    function iniciarSesionGoogle() {
+      if (!navigator.onLine) {
+        mostrarModalAuth('Necesitas conexión a internet para iniciar sesión.');
+        return;
       }
-
-      const boundary = '-------HogarAppDriveBoundary' + Date.now();
-      const metadata = {
-        name: CONFIG_GOOGLE.fileName,
-        parents: ['appDataFolder'],
-        mimeType: 'application/json'
-      };
-      const contenido = JSON.stringify(normalizarDocumentoUsuario(docInicial || crearEstructuraInicialUsuario(googleUserInfo.email)), null, 2);
-      const body =
-        `--${boundary}\r\n` +
-        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
-        `${JSON.stringify(metadata)}\r\n` +
-        `--${boundary}\r\n` +
-        `Content-Type: application/json\r\n\r\n` +
-        `${contenido}\r\n` +
-        `--${boundary}--`;
-
-      const createRes = await driveFetch(
-        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-          body
-        }
-      );
-      const created = await createRes.json();
-      driveFileId = created.id;
-      guardarSesionLocal(googleAccessToken, Math.max(60, Math.floor((googleTokenExpiryMs - Date.now()) / 1000)), googleUserInfo, driveFileId);
-      return driveFileId;
-    }
-
-    async function leerDocumentoDesdeDrive() {
-      const fileId = await buscarOcrearJsonOcultoDrive();
-      const res = await driveFetch(
-        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
-        { method: 'GET', cache: 'no-store' }
-      );
-      const txt = await res.text();
-      if (!txt || !txt.trim()) {
-        const inicial = crearEstructuraInicialUsuario(googleUserInfo.email);
-        await escribirDocumentoEnDrive(inicial);
-        return inicial;
+      if (!CONFIG_APP.googleClientId || CONFIG_APP.googleClientId.startsWith('PON_AQUI')) {
+        mostrarModalAuth('Falta configurar el ID de cliente OAuth 2.0 de Google Cloud en CONFIG_APP.googleClientId.');
+        return;
       }
+      if (!googleTokenClient) {
+        mostrarModalAuth('Google todavía está cargando. Recarga la página e inténtalo de nuevo.');
+        return;
+      }
+      const btn = document.getElementById('btnValidarAuth');
+      if (btn) { btn.disabled = true; btn.textContent = 'Conectando con Google...'; }
       try {
-        return normalizarDocumentoUsuario(JSON.parse(txt));
-      } catch (_) {
-        return crearEstructuraInicialUsuario(googleUserInfo.email);
+        // requestAccessToken se ejecuta directamente desde el clic del usuario.
+        googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+      } catch (error) {
+        mostrarModalAuth(error && error.message ? error.message : 'No fue posible iniciar sesión con Google.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Continuar con Google'; }
       }
     }
 
-    async function escribirDocumentoEnDrive(doc) {
-      const fileId = driveFileId || await buscarOcrearJsonOcultoDrive(doc);
-      const normalizado = normalizarDocumentoUsuario({
-        ...doc,
-        updatedAt: new Date().toISOString(),
-        owner: googleUserInfo.email || doc.owner || ''
-      });
-      await driveFetch(
-        `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`,
-        {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-          body: JSON.stringify(normalizado, null, 2)
-        }
-      );
-      documentoDriveActual = normalizado;
-      guardarCacheUsuarioLocal(normalizado);
-      return normalizado;
-    }
-
-    function construirEstadoVistaDesdeDocumento(doc, perfilNombre) {
-      const norm = normalizarDocumentoUsuario(doc);
-      const pKey = normalizarNombrePerfil(perfilNombre) || 'Daito';
-      const pData = norm.perfiles[pKey] || { pendientes: [], notas: [] };
-      return {
-        movimientos: norm.movimientos,
-        reglas: norm.reglas,
-        despensa: norm.despensa,
-        pendientes: pData.pendientes,
-        notas: pData.notas,
-        wifi: norm.wifi,
-        recetas: norm.recetas,
-        papelera: norm.papelera,
-        semanaActual: ''
-      };
-    }
-
-    function sincronizarEstadoActualEnDocumento() {
-      const pKey = normalizarNombrePerfil(perfilActivo) || 'Daito';
-      documentoDriveActual = normalizarDocumentoUsuario(documentoDriveActual || crearEstructuraInicialUsuario(googleUserInfo.email));
-      documentoDriveActual.movimientos = Array.isArray(estadoApp.movimientos) ? estadoApp.movimientos : [];
-      documentoDriveActual.reglas = Array.isArray(estadoApp.reglas) ? estadoApp.reglas : [];
-      documentoDriveActual.despensa = normalizarListaDespensa(estadoApp.despensa);
-      documentoDriveActual.perfiles[pKey] = {
-        pendientes: Array.isArray(estadoApp.pendientes) ? estadoApp.pendientes : [],
-        notas: Array.isArray(estadoApp.notas) ? estadoApp.notas : []
-      };
-      documentoDriveActual.wifi = Array.isArray(estadoApp.wifi) ? estadoApp.wifi : [];
-      documentoDriveActual.recetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
-      documentoDriveActual.papelera = Array.isArray(estadoApp.papelera) ? estadoApp.papelera : [];
-      guardarCacheUsuarioLocal(documentoDriveActual);
-      return documentoDriveActual;
-    }
-
-    async function iniciarSesionGoogleDrive(promptMode = 'select_account') {
-      const errEl = document.getElementById('authErrorMsg');
-      const btn = document.getElementById('btnGoogleSignIn');
-      if (errEl) errEl.textContent = '';
-      if (btn) {
-        btn.disabled = true;
-        const span = btn.querySelector('span');
-        if (span) span.textContent = 'Conectando con Google...';
-      }
-
+    async function procesarRespuestaGoogle(respuesta) {
+      const btn = document.getElementById('btnValidarAuth');
       try {
-        await solicitarTokenGoogle(promptMode);
-        iniciarAnimacionEstado('Cargando Drive...');
-        const cached = leerCacheUsuarioLocal(googleUserInfo.sub || googleUserInfo.email);
-        if (cached && cached.data) {
-          if (cached.fileId) driveFileId = cached.fileId;
-          documentoDriveActual = normalizarDocumentoUsuario(cached.data);
-          aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(documentoDriveActual, perfilActivo));
+        if (!respuesta || respuesta.error || !respuesta.access_token) {
+          throw new Error(respuesta && respuesta.error_description ? respuesta.error_description : 'Google no autorizó el acceso.');
         }
-        const docDrive = await leerDocumentoDesdeDrive();
-        documentoDriveActual = docDrive;
+        googleAccessToken = respuesta.access_token;
+
+        const perfilResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${googleAccessToken}` },
+          cache: 'no-store'
+        });
+        if (!perfilResponse.ok) throw new Error('No se pudo verificar la cuenta de Google. Vuelve a iniciar sesión.');
+        const perfilGoogle = await perfilResponse.json();
+        if (!perfilGoogle.email || perfilGoogle.email_verified === false) {
+          throw new Error('Google no devolvió una dirección de correo verificada.');
+        }
+
+        cuentaGoogle = {
+          email: String(perfilGoogle.email).trim().toLowerCase(),
+          nombre: perfilGoogle.name || perfilGoogle.given_name || perfilGoogle.email,
+          foto: perfilGoogle.picture || ''
+        };
+        usuarioActivo = cuentaGoogle.email;
+        driveDataFileId = null;
+
+        const emailHeader = document.getElementById('headerCuentaEmail');
+        const emailMenu = document.getElementById('menuCuentaEmail');
+        if (emailHeader) emailHeader.textContent = cuentaGoogle.email;
+        if (emailMenu) emailMenu.textContent = cuentaGoogle.email;
+
+        const datos = await apiGet({ action: 'estado', _t: Date.now() });
+        aplicarRespuestaUnificada(datos);
         ocultarModalAuth();
-        aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(docDrive, perfilActivo));
-        actualizarUiCuentaGoogle();
-        finalizarAnimacionEstado('Drive Sincronizado');
+        actualizarEstadoConexionUI();
         abrirBienvenidaModalSiCorresponde();
-      } catch (err) {
-        ocultarAnimacionEstadoInmediato();
-        if (errEl) {
-          errEl.textContent = (err && err.message) ? err.message : 'No se pudo iniciar sesión con Google.';
-        }
+        mostrarToast(`Sesión iniciada: ${cuentaGoogle.email}`);
+      } catch (error) {
+        googleAccessToken = '';
+        cuentaGoogle = null;
+        usuarioActivo = '';
+        driveDataFileId = null;
+        mostrarModalAuth(error && error.message ? error.message : 'No se pudo iniciar sesión.');
       } finally {
-        if (btn) {
-          btn.disabled = false;
-          const span = btn.querySelector('span');
-          if (span) span.textContent = 'Continuar Con Google';
-        }
+        if (btn) { btn.disabled = false; btn.textContent = 'Continuar con Google'; }
       }
     }
 
-    async function cambiarCuentaGoogleDrive() {
-      cerrarMenuHamburguesa();
-      limpiarSesionLocal();
-      estadoApp = construirEstadoVistaDesdeDocumento(crearEstructuraInicialUsuario(''), perfilActivo);
-      actualizarUiCuentaGoogle();
+    async function cerrarSesionGoogle() {
+      const tokenAnterior = googleAccessToken;
+      googleAccessToken = '';
+      cuentaGoogle = null;
+      usuarioActivo = '';
+      driveDataFileId = null;
+      estadoApp = crearEstadoVacio();
+      limpiarTodosEliminadosRecientes();
+      cargandoInicialActivo = false;
       renderTodo(false);
-      await iniciarSesionGoogleDrive('select_account');
-    }
-
-    function cerrarSesionGoogleDrive() {
+      const emailHeader = document.getElementById('headerCuentaEmail');
+      const emailMenu = document.getElementById('menuCuentaEmail');
+      if (emailHeader) emailHeader.textContent = '';
+      if (emailMenu) emailMenu.textContent = '';
       cerrarMenuHamburguesa();
-      limpiarSesionLocal();
-      estadoApp = construirEstadoVistaDesdeDocumento(crearEstructuraInicialUsuario(''), perfilActivo);
-      actualizarUiCuentaGoogle();
-      renderTodo(false);
-      mostrarModalAuth('Sesión cerrada. Elige una cuenta de Google para entrar.');
-      mostrarToast('Sesión cerrada');
-    }
-
-function normalizarNombrePerfil(valor) {
-      const limpio = String(valor || '').trim().toLowerCase();
-      if (limpio === 'daito' || limpio === 'perfil 1' || limpio === '1') return 'Daito';
-      if (limpio === 'brenda' || limpio === 'perfil 2' || limpio === '2') return 'Brenda';
-      return '';
-    }
-
-    function obtenerPerfilGuardado() {
-      try {
-        return normalizarNombrePerfil(localStorage.getItem(PERFIL_ACTIVO_KEY)) || 'Daito';
-      } catch (_) {
-        return 'Daito';
+      document.body.classList.add('sin-sesion');
+      mostrarModalAuth('Sesión cerrada. Inicia sesión para volver a entrar.');
+      if (tokenAnterior && window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke) {
+        try { google.accounts.oauth2.revoke(tokenAnterior, () => {}); } catch (_) {}
       }
     }
 
-    let perfilActivo = obtenerPerfilGuardado();
-
-    /* =========================================================================
-       AISLAMIENTO ESTRICTO POR PERFIL PARA PENDIENTES Y NOTAS
-       ========================================================================= */
-    function obtenerStorageKeyPrivado(nombrePerfil = perfilActivo) {
-      const norm = normalizarNombrePerfil(nombrePerfil) || 'Daito';
-      return `pwa_hogar_privado_${CONFIG_APP.scopeId}_${norm}`;
+    function quitarCamposPerfil(valor) {
+      if (Array.isArray(valor)) return valor.map(quitarCamposPerfil);
+      if (valor && typeof valor === 'object') {
+        const limpio = {};
+        Object.entries(valor).forEach(([clave, dato]) => {
+          if (clave === 'perfil') return;
+          limpio[clave] = quitarCamposPerfil(dato);
+        });
+        return limpio;
+      }
+      return valor;
     }
 
-    function leerDatosPrivadosLocales(nombrePerfil = perfilActivo) {
-      try {
-        const raw = localStorage.getItem(obtenerStorageKeyPrivado(nombrePerfil));
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          return {
-            pendientes: Array.isArray(parsed.pendientes) ? parsed.pendientes : [],
-            notas: Array.isArray(parsed.notas) ? parsed.notas : []
-          };
+    function normalizarListaCuenta(lista) {
+      return Array.isArray(lista) ? lista.map(quitarCamposPerfil) : [];
+    }
+
+
+    async function driveFetch(url, opciones = {}) {
+      if (!googleAccessToken) throw new Error('La sesión de Google expiró. Inicia sesión nuevamente.');
+      if (!navigator.onLine) throw new Error('Se requiere conexión a internet para usar HogarApp.');
+      const headers = Object.assign({}, opciones.headers || {}, { Authorization: `Bearer ${googleAccessToken}` });
+      const respuesta = await fetch(url, Object.assign({}, opciones, { headers, cache: 'no-store' }));
+      if (respuesta.status === 401) {
+        googleAccessToken = '';
+        cuentaGoogle = null;
+        driveDataFileId = null;
+        mostrarModalAuth('La autorización de Google venció. Inicia sesión nuevamente.');
+        throw new Error('La sesión de Google expiró.');
+      }
+      if (!respuesta.ok) {
+        let detalle = '';
+        try {
+          const cuerpo = await respuesta.json();
+          detalle = cuerpo && cuerpo.error && cuerpo.error.message ? cuerpo.error.message : '';
+        } catch (_) {}
+        if (respuesta.status === 403) {
+          throw new Error(detalle || 'Google Drive rechazó el acceso. Verifica que Drive API esté habilitada y que autorizaste el permiso solicitado.');
         }
-      } catch (_) {}
-      return null;
+        throw new Error(detalle || `Error de Google Drive (${respuesta.status}).`);
+      }
+      return respuesta;
     }
 
-    function guardarDatosPrivadosLocales(nombrePerfil = perfilActivo) {
-      try {
-        const norm = normalizarNombrePerfil(nombrePerfil) || 'Daito';
-        localStorage.setItem(obtenerStorageKeyPrivado(norm), JSON.stringify({
-          pendientes: (estadoApp.pendientes || []).map(p => ({ ...p, perfil: norm })),
-          notas: (estadoApp.notas || []).map(n => ({ ...n, perfil: norm }))
-        }));
-      } catch (_) {}
+    function crearEstadoVacio() {
+      return {
+        movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [],
+        wifi: [], recetas: [], papelera: [], semanaActual: ''
+      };
     }
 
-    function filtrarListaPorPerfilActivo(lista, nombrePerfil = perfilActivo) {
-      if (!Array.isArray(lista)) return [];
-      const esperado = normalizarNombrePerfil(nombrePerfil) || 'Daito';
-      return lista
-        .filter(item => {
-          if (!item || typeof item !== 'object') return false;
-          const rawOwner = item.perfil ?? item.usuario ?? item.owner ?? item.autor ?? item.profile ?? '';
-          const normOwner = normalizarNombrePerfil(rawOwner);
-          if (normOwner) return normOwner === esperado;
-          return true;
-        })
-        .map(item => ({ ...item, perfil: esperado }));
+    function normalizarEstadoDrive(datos) {
+      const origen = datos && datos.state && typeof datos.state === 'object' ? datos.state : datos;
+      const base = crearEstadoVacio();
+      if (!origen || typeof origen !== 'object') return base;
+      Object.keys(base).forEach(clave => {
+        if (Array.isArray(base[clave])) {
+          base[clave] = Array.isArray(origen[clave]) ? quitarCamposPerfil(origen[clave]) : [];
+        } else if (typeof origen[clave] === 'string') {
+          base[clave] = origen[clave];
+        }
+      });
+      return base;
     }
 
-    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'perfil', 'tutorial', 'actualizar-app', 'instalar'];
+    function serializarEstadoDrive() {
+      return quitarCamposPerfil(estadoApp);
+    }
+
+    async function buscarOCrearArchivoDrive() {
+      if (driveDataFileId) return driveDataFileId;
+      const consulta = `name = '${CONFIG_APP.driveFileName}' and trashed = false`;
+      const urlLista = `${GOOGLE_DRIVE_API}/files?q=${encodeURIComponent(consulta)}&spaces=drive&pageSize=10&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)`;
+      const listaResponse = await driveFetch(urlLista);
+      const listaDatos = await listaResponse.json();
+      const archivos = Array.isArray(listaDatos.files) ? listaDatos.files : [];
+
+      if (archivos.length) {
+        driveDataFileId = archivos[0].id;
+        return driveDataFileId;
+      }
+
+      const crearResponse = await driveFetch(`${GOOGLE_DRIVE_API}/files?fields=id,name,mimeType`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: CONFIG_APP.driveFileName, mimeType: 'application/json' })
+      });
+      const archivoCreado = await crearResponse.json();
+      if (!archivoCreado.id) throw new Error('Google Drive no devolvió el identificador del archivo de datos.');
+      driveDataFileId = archivoCreado.id;
+      await guardarEstadoEnDrive();
+      return driveDataFileId;
+    }
+
+    async function cargarEstadoDesdeDrive() {
+      const archivoId = await buscarOCrearArchivoDrive();
+      const respuesta = await driveFetch(`${GOOGLE_DRIVE_API}/files/${encodeURIComponent(archivoId)}?alt=media`);
+      const contenido = await respuesta.text();
+      if (!contenido.trim()) return crearEstadoVacio();
+      let documento;
+      try { documento = JSON.parse(contenido); }
+      catch (_) { throw new Error('El archivo HogarApp_Datos.json de Drive contiene datos que no se pueden leer.'); }
+      if (documento.ownerEmail && cuentaGoogle && String(documento.ownerEmail).toLowerCase() !== cuentaGoogle.email) {
+        throw new Error('El archivo de HogarApp no corresponde a la cuenta de Google activa.');
+      }
+      return normalizarEstadoDrive(documento);
+    }
+
+    async function guardarEstadoEnDrive() {
+      const archivoId = await buscarOCrearArchivoDrive();
+      const documento = {
+        app: 'HogarApp',
+        schemaVersion: 1,
+        ownerEmail: cuentaGoogle ? cuentaGoogle.email : '',
+        updatedAt: new Date().toISOString(),
+        state: serializarEstadoDrive()
+      };
+      await driveFetch(`${GOOGLE_DRIVE_UPLOAD_API}/files/${encodeURIComponent(archivoId)}?uploadType=media`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(documento)
+      });
+    }
+
+    async function apiGet() {
+      if (!googleAccessToken || !cuentaGoogle) throw new Error('Inicia sesión con Google para cargar tus datos.');
+      const datos = await cargarEstadoDesdeDrive();
+      return Object.assign({ ok: true }, datos);
+    }
+
+    async function apiPost() {
+      if (!googleAccessToken || !cuentaGoogle) throw new Error('Inicia sesión con Google para guardar tus datos.');
+      await guardarEstadoEnDrive();
+      return Object.assign({ ok: true }, serializarEstadoDrive());
+    }
+
+    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -3813,22 +3348,20 @@ function normalizarNombrePerfil(valor) {
 
     function limpiarAlmacenamientoObsoleto() {
       try {
-        const prefijosObsoletos = [
-          'pwa_hogar_cache_',
-          'pwa_hogar_despensa_',
-          'pwa_hogar_outbox_',
-          'pwa_hogar_menu_semana_',
-          'pwa_hogar_recetas_custom_'
-        ];
-        Object.keys(localStorage).forEach(k => {
-          if (prefijosObsoletos.some(pref => k.startsWith(pref))) {
-            localStorage.removeItem(k);
-          }
-        });
+        const clavesAntiguas = Object.keys(localStorage).filter(k => k.startsWith('pwa_hogar_'));
+        clavesAntiguas.forEach(k => localStorage.removeItem(k));
       } catch (_) {}
     }
 
-    function actualizarEstadoConexionUI() {}
+    function actualizarEstadoConexionUI() {
+      const sinConexion = !navigator.onLine;
+      document.body.classList.toggle('sin-conexion', sinConexion);
+      const overlay = document.getElementById('offlineOverlay');
+      if (overlay) {
+        overlay.classList.toggle('visible', sinConexion);
+        overlay.setAttribute('aria-hidden', sinConexion ? 'false' : 'true');
+      }
+    }
 
     function parsearHoraA24h(horaStr) {
       const limpio = String(horaStr || '').trim().toLowerCase();
@@ -4280,13 +3813,6 @@ function normalizarNombrePerfil(valor) {
       }
 
       instaladaConfirmadaEnSistema = instalada;
-      try {
-        if (instalada) {
-          localStorage.setItem(INSTALLED_KEY, '1');
-        } else {
-          localStorage.removeItem(INSTALLED_KEY);
-        }
-      } catch (_) {}
 
       actualizarVisibilidadOpcionInstalar();
       return instalada;
@@ -4295,7 +3821,6 @@ function normalizarNombrePerfil(valor) {
     function estaAppInstalada() {
       if (esModoVentanaInstalada()) {
         instaladaConfirmadaEnSistema = true;
-        try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (_) {}
         return true;
       }
       return instaladaConfirmadaEnSistema;
@@ -4491,7 +4016,6 @@ function normalizarNombrePerfil(valor) {
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       instaladaConfirmadaEnSistema = true;
-      try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (_) {}
       marcarInstalacionCompletaUI('HogarApp instalada correctamente.');
     });
 
@@ -4521,14 +4045,14 @@ function normalizarNombrePerfil(valor) {
       ]
     };
 
-    let estadoApp = { movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [], wifi: [], recetas: [], papelera: [], semanaActual: '' };
+    let estadoApp = crearEstadoVacio();
     let filtroBuses = 'todos';
     let filtroPapelera = 'avisos';
     let reglaEditandoFila = null;
     let pendienteEditandoFila = null;
     let notaEditandoFila = null;
     let wifiEditandoFila = null;
-    let tempIdCounter = -1;
+    let tempIdCounter = Date.now();
     let actualizandoEnCurso = false;
     let overlayTimer = null;
     let overlayDoneTimer = null;
@@ -4580,8 +4104,8 @@ function normalizarNombrePerfil(valor) {
     function filtrarEliminadosEnEstado() {
       estadoApp.movimientos = (estadoApp.movimientos || []).filter(m => !estaEliminado('movimientos', m));
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa).filter(i => !estaEliminado('despensa', i));
-      estadoApp.pendientes = filtrarListaPorPerfilActivo(estadoApp.pendientes || [], perfilActivo).filter(p => !estaEliminado('pendientes', p));
-      estadoApp.notas = filtrarListaPorPerfilActivo(estadoApp.notas || [], perfilActivo).filter(n => !estaEliminado('notas', n));
+      estadoApp.pendientes = normalizarListaCuenta(estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p));
+      estadoApp.notas = normalizarListaCuenta(estadoApp.notas || []).filter(n => !estaEliminado('notas', n));
       estadoApp.wifi = (estadoApp.wifi || []).filter(w => !estaEliminado('wifi', w));
       estadoApp.reglas = (estadoApp.reglas || []).filter(r => !estaEliminado('reglas', r));
       estadoApp.papelera = Array.isArray(estadoApp.papelera) ? estadoApp.papelera : [];
@@ -4589,11 +4113,6 @@ function normalizarNombrePerfil(valor) {
 
     function aplicarRespuestaUnificada(data) {
       if (!data) return;
-
-      const perfilRespuesta = normalizarNombrePerfil(data.perfil || data.usuario || perfilActivo);
-      if (perfilRespuesta && perfilRespuesta !== perfilActivo) {
-        return;
-      }
 
       if (escriturasActivasCount === 0) {
         limpiarTodosEliminadosRecientes();
@@ -4630,10 +4149,10 @@ function normalizarNombrePerfil(valor) {
         estadoApp.despensa = [...normalizarListaDespensa(data.despensa), ...despensaLocalPendiente];
       }
       if (Array.isArray(data.pendientes)) {
-        estadoApp.pendientes = [...filtrarListaPorPerfilActivo(data.pendientes, perfilActivo), ...pendientesLocalesPendientes];
+        estadoApp.pendientes = [...normalizarListaCuenta(data.pendientes), ...pendientesLocalesPendientes];
       }
       if (Array.isArray(data.notas)) {
-        estadoApp.notas = [...notasLocalesPendientes, ...filtrarListaPorPerfilActivo(data.notas, perfilActivo)];
+        estadoApp.notas = [...notasLocalesPendientes, ...normalizarListaCuenta(data.notas)];
       }
       if (Array.isArray(data.wifi)) {
         estadoApp.wifi = [...data.wifi, ...wifiLocalPendiente];
@@ -4645,27 +4164,20 @@ function normalizarNombrePerfil(valor) {
 
       cargandoInicialActivo = false;
       filtrarEliminadosEnEstado();
-      guardarDatosPrivadosLocales(perfilActivo);
-
       renderTodo(true);
       actualizarEstadoConexionUI();
     }
 
     function guardarUltimaSeccion(tab) {
-      try {
-        if (SECCIONES.includes(tab) && tab !== 'instalar' && tab !== 'bienvenida' && tab !== 'actualizar-app') {
-          localStorage.setItem(LAST_TAB_KEY, tab);
-        }
-      } catch (_) {}
+      if (SECCIONES.includes(tab) && tab !== 'instalar' && tab !== 'bienvenida' && tab !== 'actualizar-app') {
+        ultimaSeccion = tab;
+      }
     }
 
     function obtenerUltimaSeccion() {
-      try {
-        const saved = localStorage.getItem(LAST_TAB_KEY);
-        return SECCIONES.includes(saved) && saved !== 'instalar' && saved !== 'bienvenida' && saved !== 'actualizar-app' ? saved : 'avisos';
-      } catch (_) {
-        return 'avisos';
-      }
+      return SECCIONES.includes(ultimaSeccion) && ultimaSeccion !== 'instalar' && ultimaSeccion !== 'bienvenida' && ultimaSeccion !== 'actualizar-app'
+        ? ultimaSeccion
+        : 'avisos';
     }
 
     function abrirModalConfirmacion(titulo, texto, onConfirmar) {
@@ -4799,9 +4311,8 @@ function normalizarNombrePerfil(valor) {
     function enviarAccionServidor(payload, opciones = {}) {
       const conIndicadorGuardado = Boolean(opciones.mostrarGuardando);
 
-      if (!navigator.onLine) {
-        mostrarToast('Se requiere conexión a internet');
-        cargarEstado(true, false);
+      if (!navigator.onLine || !googleAccessToken || !cuentaGoogle) {
+        mostrarToast('Inicia sesión con Google y mantén conexión a internet para guardar.');
         return Promise.resolve(null);
       }
 
@@ -4911,7 +4422,6 @@ function normalizarNombrePerfil(valor) {
         comidas: { titulo: 'Menú Semanal', icono: document.getElementById('brandSecComidasIcon') },
         reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
         papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
-        perfil: { titulo: 'Perfil', icono: document.getElementById('brandSecPerfilIcon') },
         tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
         'actualizar-app': { titulo: 'Actualizar App', icono: document.getElementById('brandSecActualizarAppIcon') },
         instalar: { titulo: 'Instalar App', icono: document.getElementById('brandSecInstalarIcon') }
@@ -5095,8 +4605,8 @@ function normalizarNombrePerfil(valor) {
 
     function setFiltroBuses(modo) {
       filtroBuses = modo === 'proximos' ? 'proximos' : 'todos';
-      document.getElementById('filtroBusTodos').classList.toggle('perfil-activo', filtroBuses === 'todos');
-      document.getElementById('filtroBusProximos').classList.toggle('perfil-activo', filtroBuses === 'proximos');
+      document.getElementById('filtroBusTodos').classList.toggle('filtro-activo', filtroBuses === 'todos');
+      document.getElementById('filtroBusProximos').classList.toggle('filtro-activo', filtroBuses === 'proximos');
       renderHorariosAutobuses(true);
     }
 
@@ -5277,577 +4787,6 @@ function normalizarNombrePerfil(valor) {
       if (!dt) return '';
       const aviso = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - 3);
       return `${aviso.getFullYear()}-${String(aviso.getMonth() + 1).padStart(2, '0')}-${String(aviso.getDate()).padStart(2, '0')}`;
-    }
-
-    
-
-    
-
-    async function cargarEstado(forzar = false, mostrarAnimacion = false, opciones = {}) {
-      const silenciosa = Boolean(opciones.silenciosa);
-      const cooldownMs = Number(opciones.cooldownMs || 0);
-
-      if (silenciosa && escriturasActivasCount > 0) return;
-      if (!googleAccessToken || Date.now() >= googleTokenExpiryMs) return;
-
-      if (!navigator.onLine) {
-        cargandoInicialActivo = false;
-        const cached = leerCacheUsuarioLocal(googleUserInfo.sub || googleUserInfo.email);
-        if (cached && cached.data) {
-          documentoDriveActual = normalizarDocumentoUsuario(cached.data);
-          aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(documentoDriveActual, perfilActivo));
-        }
-        if (!silenciosa) mostrarToast('Sin conexión · mostrando copia local');
-        return;
-      }
-
-      if (!forzar && cooldownMs > 0 && (Date.now() - ultimoCargaServidorMs) < cooldownMs) return;
-      if (mostrarAnimacion) iniciarAnimacionEstado('Cargando...');
-
-      try {
-        const docDrive = await leerDocumentoDesdeDrive();
-        documentoDriveActual = docDrive;
-        ultimoCargaServidorMs = Date.now();
-        aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(docDrive, perfilActivo));
-        actualizarUiCuentaGoogle();
-        if (mostrarAnimacion) finalizarAnimacionEstado('Carga Completada');
-      } catch (err) {
-        cargandoInicialActivo = false;
-        if (mostrarAnimacion) finalizarAnimacionEstado('Error Al Cargar');
-        if (!silenciosa) mostrarToast((err && err.message) ? err.message : 'Error al sincronizar con Google Drive');
-      }
-    }
-
-    function enviarAccionServidor(payload, opciones = {}) {
-      const conIndicadorGuardado = Boolean(opciones.mostrarGuardando);
-      const docParaGuardar = sincronizarEstadoActualEnDocumento();
-
-      if (conIndicadorGuardado) {
-        mostrarIndicadorGuardando(opciones.textoGuardando || 'Guardando...');
-      }
-
-      if (!navigator.onLine) {
-        if (conIndicadorGuardado) {
-          completarIndicadorGuardando(true, opciones.textoGuardado || 'Guardado local');
-        }
-        mostrarToast('Guardado en caché local (sin internet)');
-        return Promise.resolve(null);
-      }
-
-      escriturasActivasCount += 1;
-
-      const tarea = colaSyncRed.then(async () => {
-        try {
-          const guardado = await escribirDocumentoEnDrive(docParaGuardar);
-          ultimoCargaServidorMs = Date.now();
-          if (typeof opciones.onSuccess === 'function') {
-            opciones.onSuccess({ ok: true, ...construirEstadoVistaDesdeDocumento(guardado, perfilActivo) });
-          }
-          if (conIndicadorGuardado) {
-            completarIndicadorGuardando(true, opciones.textoGuardado || 'Guardado');
-          }
-          return guardado;
-        } catch (err) {
-          if (conIndicadorGuardado) {
-            completarIndicadorGuardando(false, 'No se pudo guardar');
-          }
-          mostrarToast((err && err.message) ? err.message : 'Error al guardar en Google Drive');
-          return null;
-        } finally {
-          escriturasActivasCount = Math.max(0, escriturasActivasCount - 1);
-          if (escriturasActivasCount === 0) {
-            limpiarTodosEliminadosRecientes();
-          }
-        }
-      });
-
-      colaSyncRed = tarea.catch(() => {});
-      return tarea;
-    }
-
-function capitalizarPalabras(texto) {
-      return String(texto || '').replace(/(^|\s+)([a-záéíóúñü])/gi, (match, espacio, letra) => espacio + letra.toUpperCase());
-    }
-
-    function formatearFechaTexto(fechaStr) {
-      if (!fechaStr) return '-';
-      const dt = parsearFechaAFechaObj(fechaStr);
-      if (dt) {
-        return `${dt.getDate()}, ${MESES_ES[dt.getMonth()]}, ${dt.getFullYear()}`;
-      }
-      if (/^\d{4}-\d{2}-\d{2}/.test(fechaStr)) {
-        const [anio, mes, dia] = fechaStr.slice(0, 10).split('-');
-        return `${parseInt(dia, 10)}, ${MESES_ES[parseInt(mes, 10) - 1] || mes}, ${anio}`;
-      }
-      return fechaStr;
-    }
-
-    function mostrarToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('visible');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => { el.classList.remove('visible'); }, 2000);
-    }
-
-    function cerrarMenuHamburguesa() {
-      const menu = document.getElementById('menuHamburguesa');
-      const backdrop = document.getElementById('sheetBackdrop');
-      const btn = document.getElementById('btnMasMenu');
-      if (menu) menu.classList.remove('open');
-      if (backdrop) backdrop.classList.remove('open');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-      document.documentElement.classList.remove('menu-abierto');
-      document.body.classList.remove('menu-abierto');
-    }
-
-    function toggleMenuHamburguesa(e) {
-      if (e) e.stopPropagation();
-      cerrarPickers();
-      actualizarVisibilidadOpcionInstalar();
-      const menu = document.getElementById('menuHamburguesa');
-      const backdrop = document.getElementById('sheetBackdrop');
-      const btn = document.getElementById('btnMasMenu');
-      const estaAbierto = menu.classList.toggle('open');
-      if (backdrop) backdrop.classList.toggle('open', estaAbierto);
-      if (btn) btn.setAttribute('aria-expanded', estaAbierto ? 'true' : 'false');
-      document.documentElement.classList.toggle('menu-abierto', estaAbierto);
-      document.body.classList.toggle('menu-abierto', estaAbierto);
-    }
-
-    function actualizarEncabezadoSegunVista(destino) {
-      const esBuses = destino === 'autobuses';
-      const iconBox = document.getElementById('brandIconBox');
-      const logoImg = document.getElementById('brandLogoImg');
-      const busIcon = document.getElementById('brandBusIcon');
-      const tituloEl = document.getElementById('headerTituloTexto');
-      const subBusesEl = document.getElementById('headerSubBuses');
-
-      const mapaSecciones = {
-        bienvenida: { titulo: 'Bienvenido', icono: document.getElementById('brandSecBienvenidaIcon') },
-        avisos: { titulo: 'Avisos', icono: document.getElementById('brandSecAvisosIcon') },
-        despensa: { titulo: 'Despensa', icono: document.getElementById('brandSecDespensaIcon') },
-        pendientes: { titulo: 'Pendientes', icono: document.getElementById('brandSecPendientesIcon') },
-        notas: { titulo: 'Notas', icono: document.getElementById('brandSecNotasIcon') },
-        wifi: { titulo: 'Wi-Fi', icono: document.getElementById('brandSecWifiIcon') },
-        comidas: { titulo: 'Menú Semanal', icono: document.getElementById('brandSecComidasIcon') },
-        reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
-        papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
-        perfil: { titulo: 'Perfil', icono: document.getElementById('brandSecPerfilIcon') },
-        tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
-        'actualizar-app': { titulo: 'Actualizar App', icono: document.getElementById('brandSecActualizarAppIcon') },
-        instalar: { titulo: 'Instalar App', icono: document.getElementById('brandSecInstalarIcon') }
-      };
-
-      const confSeccion = mapaSecciones[destino] || null;
-      const iconoSeccionActivo = confSeccion ? confSeccion.icono : null;
-
-      iconBox.classList.toggle('modo-bus', esBuses);
-      iconBox.classList.toggle('modo-seccion', Boolean(iconoSeccionActivo));
-      tituloEl.textContent = esBuses ? 'Horarios Autobuses' : (confSeccion ? confSeccion.titulo : 'HogarApp');
-      subBusesEl.classList.toggle('hidden', !esBuses);
-
-      Object.values(mapaSecciones).forEach(({ icono }) => {
-        if (icono) icono.style.display = 'none';
-      });
-
-      if (esBuses) {
-        logoImg.style.display = 'none';
-        busIcon.style.display = 'block';
-      } else if (iconoSeccionActivo) {
-        busIcon.style.display = 'none';
-        logoImg.style.display = 'none';
-        iconoSeccionActivo.style.display = 'block';
-      } else {
-        busIcon.style.display = 'none';
-        logoImg.style.display = 'block';
-      }
-    }
-
-    const SECCIONES_BARRA_INFERIOR = ['avisos', 'despensa', 'pendientes', 'reglas'];
-
-    function cambiarTab(tab = null, persistir = true) {
-      cerrarPickers();
-      const destino = SECCIONES.includes(tab) ? tab : obtenerUltimaSeccion();
-
-      SECCIONES.forEach(t => {
-        const el = document.getElementById('vista-' + t);
-        if (!el) return;
-        const ocultar = t !== destino;
-        el.classList.toggle('hidden', ocultar);
-        if (!ocultar) {
-          el.classList.remove('vista-animada');
-          requestAnimationFrame(() => {
-            el.classList.add('vista-animada');
-          });
-        }
-        const menuBtn = document.getElementById('menu-' + t);
-        if (menuBtn) menuBtn.classList.toggle('active', t === destino);
-        const navBtn = document.getElementById('nav-' + t);
-        if (navBtn) navBtn.classList.toggle('active', t === destino);
-      });
-
-      const btnMas = document.getElementById('btnMasMenu');
-      if (btnMas) {
-        btnMas.classList.toggle('active', !SECCIONES_BARRA_INFERIOR.includes(destino));
-      }
-      document.body.style.overflowY = destino === 'bienvenida' ? 'hidden' : '';
-      actualizarEncabezadoSegunVista(destino);
-      actualizarVisibilidadOpcionInstalar();
-
-      if (destino === 'despensa') {
-        renderPantry();
-        if (escriturasActivasCount === 0) {
-          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
-        }
-      }
-      if (destino === 'pendientes') {
-        renderPendientes();
-        if (escriturasActivasCount === 0) {
-          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
-        }
-      }
-      if (destino === 'reglas') {
-        renderReglas();
-        if (escriturasActivasCount === 0) {
-          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
-        }
-      }
-      if (destino === 'notas') {
-        renderNotas();
-        if (escriturasActivasCount === 0) {
-          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
-        }
-      }
-      if (destino === 'wifi') {
-        renderWifi();
-        if (escriturasActivasCount === 0) {
-          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
-        }
-      }
-      if (destino === 'avisos') renderMovimientos();
-      if (destino === 'autobuses') renderHorariosAutobuses(true);
-      if (destino === 'papelera') renderPapelera();
-      if (destino === 'instalar') prepararVistaInstalarOpciones();
-      if (persistir) guardarUltimaSeccion(destino);
-      cerrarMenuHamburguesa();
-    }
-
-    function irASeccionDesdeMenu(tab) {
-      cambiarTab(tab, true);
-    }
-
-    function obtenerBotonGuardarDeSeccion(seccionEl) {
-      if (!seccionEl) return null;
-      const candidatos = Array.from(seccionEl.querySelectorAll('button')).filter(btn => {
-        if (btn.disabled || btn.classList.contains('hidden') || btn.offsetParent === null) return false;
-        const txt = (btn.textContent || '').trim().toLowerCase();
-        return txt.includes('guardar') || txt.includes('agregar') || txt.includes('entrar');
-      });
-      return candidatos[candidatos.length - 1] || null;
-    }
-
-    function enfocarSiguienteCampoOBoton(campoActual) {
-      if (!campoActual) return;
-      const seccionEl = campoActual.closest('section');
-      if (!seccionEl) return;
-
-      const campos = Array.from(seccionEl.querySelectorAll('input, textarea')).filter(el => {
-        if (el.disabled || el.readOnly || el.type === 'hidden' || el.type === 'checkbox') return false;
-        if (el.classList.contains('hidden') || el.offsetParent === null) return false;
-        const boxOculto = el.closest('.hidden');
-        if (boxOculto && seccionEl.contains(boxOculto)) return false;
-        return true;
-      });
-
-      const idx = campos.indexOf(campoActual);
-      if (idx >= 0 && idx + 1 < campos.length) {
-        const siguiente = campos[idx + 1];
-        siguiente.focus();
-        siguiente.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-
-      const btnGuardar = obtenerBotonGuardarDeSeccion(seccionEl);
-      if (btnGuardar) {
-        btnGuardar.focus();
-        btnGuardar.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        btnGuardar.click();
-      }
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        cerrarMenuHamburguesa();
-        cerrarModalConfirmacion();
-        cerrarPickers();
-        return;
-      }
-
-
-    });
-
-    document.addEventListener('click', e => {
-      const btnMas = document.getElementById('btnMasMenu');
-      const menu = document.getElementById('menuHamburguesa');
-      if (menu && menu.classList.contains('open')) {
-        const clicEnMas = btnMas && btnMas.contains(e.target);
-        if (!clicEnMas && !menu.contains(e.target)) {
-          cerrarMenuHamburguesa();
-        }
-      }
-
-      if (Date.now() - relojRecienAbiertoTimestamp < 120) return;
-
-      const calPop = document.getElementById('calendarPopover');
-      const clkPop = document.getElementById('clockPopover');
-      const btnCal = document.getElementById('btnAbrirCalendario');
-      const btnClk = document.getElementById('btnAbrirReloj');
-
-      const clicEnCal = (calPop && calPop.contains(e.target)) || (btnCal && btnCal.contains(e.target));
-      const clicEnClk = (clkPop && clkPop.contains(e.target)) || (btnClk && btnClk.contains(e.target));
-
-      if (!clicEnCal && calPop && calPop.classList.contains('open')) {
-        calPop.classList.remove('open');
-      }
-      if (!clicEnClk && clkPop && clkPop.classList.contains('open')) {
-        clkPop.classList.remove('open');
-      }
-    });
-
-    function setFiltroBuses(modo) {
-      filtroBuses = modo === 'proximos' ? 'proximos' : 'todos';
-      document.getElementById('filtroBusTodos').classList.toggle('perfil-activo', filtroBuses === 'todos');
-      document.getElementById('filtroBusProximos').classList.toggle('perfil-activo', filtroBuses === 'proximos');
-      renderHorariosAutobuses(true);
-    }
-
-    function horaAMinutos(horaStr) {
-      const texto = String(horaStr || '').toLowerCase().trim();
-      const matchHora = texto.match(/(\d{1,2}):(\d{2})/);
-      if (!matchHora) return 0;
-      let horas = parseInt(matchHora[1], 10);
-      const minutos = parseInt(matchHora[2], 10) || 0;
-      const esPm = texto.includes('p. m.') || texto.includes('p.m.') || texto.includes('pm');
-      const esAm = texto.includes('a. m.') || texto.includes('a.m.') || texto.includes('am');
-      if (esPm && horas !== 12) horas += 12;
-      if (esAm && horas === 12) horas = 0;
-      return horas * 60 + minutos;
-    }
-
-    function formatearHoraAmPmMayus(horaStr) {
-      return String(horaStr || '').replace(/a\.\s*m\./i, 'A. M.').replace(/p\.\s*m\./i, 'P. M.');
-    }
-
-    function formatearFechaHoraHeaderBuses(fecha = new Date()) {
-      const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-      const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-      let h = fecha.getHours();
-      const m = String(fecha.getMinutes()).padStart(2, '0');
-      const periodo = h >= 12 ? 'P.m.' : 'A.m.';
-      h = String(h % 12 || 12).padStart(2, '0');
-      return `${dias[fecha.getDay()]} ${fecha.getDate()} ${meses[fecha.getMonth()]} · ${h}:${m} ${periodo}`;
-    }
-
-    function enfocarProximoBus(ul, hacerScroll = true) {
-      if (!hacerScroll || !ul) return;
-      const target = ul.querySelector('li.hora-proxima') || ul.querySelector('li:not(.hora-pasada)') || ul.querySelector('li');
-      if (!target) return;
-      const centrar = () => {
-        const ulRect = ul.getBoundingClientRect();
-        const liRect = target.getBoundingClientRect();
-        ul.scrollTop = Math.max(0, ul.scrollTop + (liRect.top - ulRect.top) - Math.max(0, (ul.clientHeight - target.offsetHeight) * 0.25));
-      };
-      centrar();
-      requestAnimationFrame(() => { centrar(); setTimeout(centrar, 60); });
-    }
-
-    function programarReenfoqueTrasDesenfocar(ulId) {
-      const ul = document.getElementById(ulId);
-      if (!ul) return;
-      clearTimeout(timersReenfoqueBus[ulId]);
-      timersReenfoqueBus[ulId] = setTimeout(() => {
-        const vistaBuses = document.getElementById('vista-autobuses');
-        if (vistaBuses && !vistaBuses.classList.contains('hidden')) enfocarProximoBus(ul, true);
-      }, 5000);
-    }
-
-    ['listaTecoman', 'listaMadrid'].forEach(ulId => {
-      const ul = document.getElementById(ulId);
-      if (!ul) return;
-      const disparar = () => programarReenfoqueTrasDesenfocar(ulId);
-      ul.addEventListener('scroll', disparar, { passive: true });
-      ul.addEventListener('touchstart', disparar, { passive: true });
-      ul.addEventListener('wheel', disparar, { passive: true });
-    });
-
-    function renderColumnaBus(horas, ulId, sigId, cuentaId, hacerScroll = false) {
-      const ul = document.getElementById(ulId);
-      const sigEl = document.getElementById(sigId);
-      const cuentaEl = document.getElementById(cuentaId);
-      const scrollPrevio = ul.scrollTop;
-      const ahora = new Date();
-      const minsAhora = ahora.getHours() * 60 + ahora.getMinutes();
-      const pendientesHoy = horas.map(h => ({ hora: h, mins: horaAMinutos(h) })).filter(item => item.mins >= minsAhora);
-      const listaMostrar = filtroBuses === 'proximos' ? pendientesHoy : horas.map(h => ({ hora: h, mins: horaAMinutos(h) }));
-
-      if (pendientesHoy.length > 0) {
-        const diffPrimero = pendientesHoy[0].mins - minsAhora;
-        sigEl.textContent = `Siguiente: ${formatearHoraAmPmMayus(pendientesHoy[0].hora)}`;
-        cuentaEl.textContent = diffPrimero === 0 ? 'Sale Ahora' : `En ${diffPrimero} Min`;
-      } else {
-        sigEl.textContent = `Mañana: ${formatearHoraAmPmMayus(horas[0])}`;
-        cuentaEl.textContent = 'Sin Salidas Hoy';
-      }
-
-      if (!listaMostrar.length) {
-        ul.innerHTML = `<li class="hora-pasada"><span>No quedan salidas hoy</span></li>`;
-      } else {
-        const proximoMins = pendientesHoy.length > 0 ? pendientesHoy[0].mins : null;
-        ul.innerHTML = listaMostrar.map(item => {
-          const esPasada = item.mins < minsAhora;
-          const esProximo = proximoMins !== null && item.mins === proximoMins;
-          const clase = esPasada ? 'hora-pasada' : (esProximo ? 'hora-proxima' : '');
-          const badge = esProximo ? `<span class="bus-tag">Próx.</span>` : '';
-          return `<li class="${clase}"><span>${item.hora}</span>${badge}</li>`;
-        }).join('');
-      }
-
-      if (hacerScroll) enfocarProximoBus(ul, true);
-      else ul.scrollTop = scrollPrevio;
-    }
-
-    function renderHorariosAutobuses(hacerScroll = true) {
-      const vistaBuses = document.getElementById('vista-autobuses');
-      const debeEnfocar = hacerScroll && Boolean(vistaBuses && !vistaBuses.classList.contains('hidden'));
-      renderColumnaBus(HORARIOS_AUTOBUSES.tecoman, 'listaTecoman', 'sigTecoman', 'cuentaTecoman', debeEnfocar);
-      renderColumnaBus(HORARIOS_AUTOBUSES.madrid, 'listaMadrid', 'sigMadrid', 'cuentaMadrid', debeEnfocar);
-      document.getElementById('headerSubBuses').textContent = formatearFechaHoraHeaderBuses(new Date());
-    }
-
-    function confirmarLimpiar(tipo, btnEl) {
-      const mapa = {
-        despensa: { fn: limpiarTodaDespensa, count: () => (estadoApp.despensa || []).length },
-        pendientes: { fn: limpiarTodosPendientes, count: () => (estadoApp.pendientes || []).length },
-        notas: { fn: limpiarTodasNotas, count: () => (estadoApp.notas || []).length }
-      };
-      const conf = mapa[tipo];
-      if (!conf || conf.count() === 0) return mostrarToast('La lista ya está vacía');
-
-      if (confirmacionesLimpiar[tipo]) {
-        clearTimeout(confirmacionesLimpiar[tipo]);
-        delete confirmacionesLimpiar[tipo];
-        btnEl.textContent = 'Limpiar Todo';
-        btnEl.className = 'btn danger sm';
-        conf.fn();
-        return;
-      }
-
-      btnEl.textContent = '¿Confirmar?';
-      btnEl.className = 'btn warn sm';
-      confirmacionesLimpiar[tipo] = setTimeout(() => {
-        delete confirmacionesLimpiar[tipo];
-        btnEl.textContent = 'Limpiar Todo';
-        btnEl.className = 'btn danger sm';
-      }, 3000);
-    }
-
-    function restaurarBotonVaciarPapelera() {
-      const btn = document.getElementById('btnVaciarPapelera');
-      if (!btn) return;
-      btn.innerHTML = `
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-          <path d="M10 11v6M14 11v6"></path>
-        </svg>
-        <span>Vaciar Papelera</span>
-      `;
-      btn.className = 'btn danger sm';
-    }
-
-    function confirmarVaciarPapelera(btnEl) {
-      const total = (estadoApp.papelera || []).length;
-      if (!total) return mostrarToast('La papelera ya está vacía');
-
-      if (confirmacionesLimpiar.papelera) {
-        clearTimeout(confirmacionesLimpiar.papelera);
-        delete confirmacionesLimpiar.papelera;
-        restaurarBotonVaciarPapelera();
-        vaciarTodaPapelera();
-        return;
-      }
-
-      btnEl.textContent = '¿Vaciar Todo?';
-      btnEl.className = 'btn warn sm';
-      confirmacionesLimpiar.papelera = setTimeout(() => {
-        delete confirmacionesLimpiar.papelera;
-        restaurarBotonVaciarPapelera();
-      }, 3000);
-    }
-
-    function vaciarTodaPapelera() {
-      estadoApp.papelera = [];
-      renderPapelera();
-      actualizarContadoresNavegacion();
-      mostrarToast('Papelera vaciada');
-      enviarAccionServidor({ action: 'vaciarPapelera', categoria: '' });
-    }
-
-    function calcularFechaAvisoAutomatica(fechaEventoStr) {
-      const dt = parsearFechaAFechaObj(fechaEventoStr);
-      if (!dt) return '';
-      const aviso = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - 3);
-      return `${aviso.getFullYear()}-${String(aviso.getMonth() + 1).padStart(2, '0')}-${String(aviso.getDate()).padStart(2, '0')}`;
-    }
-
-    async function apiGet(params = {}) {
-      const clave = obtenerClaveGuardada();
-      const correo = obtenerCorreoGuardado();
-      const qs = new URLSearchParams({ perfil: perfilActivo, clave, correo, ...params }).toString();
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-      try {
-        const res = await fetch(`${CONFIG_APP.apiUrl}?${qs}`, { cache: 'no-store', signal: controller.signal });
-        const data = await res.json();
-        if (!data.ok) {
-          if (data.authError) {
-            limpiarClaveGuardada();
-            mostrarModalAuth(data.error || 'Correo o contraseña incorrectos');
-          }
-          throw new Error(data.error || 'Error de API');
-        }
-        return data;
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    }
-
-    async function apiPost(payload) {
-      const clave = obtenerClaveGuardada();
-      const correo = obtenerCorreoGuardado();
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
-      try {
-        const res = await fetch(CONFIG_APP.apiUrl, {
-          method: 'POST',
-          cache: 'no-store',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ perfil: perfilActivo, clave, correo, ...payload }),
-          signal: controller.signal
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          if (data.authError) {
-            limpiarClaveGuardada();
-            mostrarModalAuth(data.error || 'Correo o contraseña incorrectos');
-          }
-          throw new Error(data.error || 'Error al guardar');
-        }
-        return data;
-      } finally {
-        clearTimeout(timeoutId);
-      }
     }
 
     let ultimoCargaServidorMs = 0;
@@ -5860,7 +4799,7 @@ function capitalizarPalabras(texto) {
         return;
       }
 
-      if (!navigator.onLine) {
+      if (!navigator.onLine || !googleAccessToken || !cuentaGoogle) {
         cargandoInicialActivo = false;
         if (!silenciosa) {
           mostrarToast('Se requiere conexión a internet');
@@ -5996,6 +4935,7 @@ function renderMovimientos() {
         `"${capitalizarPalabras(target.concepto)}" se enviará a la papelera (30 días).`,
         () => {
           marcarEliminado('movimientos', target.fila);
+          agregarAPapeleraLocal('avisos', target);
           animarSalidaYQuitar(btnEl, () => {
             if (idx >= 0) estadoApp.movimientos.splice(idx, 1);
             renderMovimientos();
@@ -6125,6 +5065,7 @@ function renderMovimientos() {
         `"${capitalizarPalabras(item.producto)}" se enviará a la papelera (30 días).`,
         () => {
           marcarEliminado('despensa', item.fila);
+          agregarAPapeleraLocal('despensa', item);
           animarSalidaYQuitar(btnEl, () => {
             if (idx >= 0) estadoApp.despensa.splice(idx, 1);
             renderPantry();
@@ -6141,7 +5082,10 @@ function renderMovimientos() {
     function limpiarTodaDespensa() {
       const items = normalizarListaDespensa(estadoApp.despensa);
       if (!items.length) return;
-      items.forEach(i => marcarEliminado('despensa', i.fila));
+      items.forEach(i => {
+        marcarEliminado('despensa', i.fila);
+        agregarAPapeleraLocal('despensa', i);
+      });
       estadoApp.despensa = [];
       renderPantry();
       actualizarContadoresNavegacion();
@@ -6152,7 +5096,7 @@ function renderMovimientos() {
 
     function renderPendientes() {
       const cont = document.getElementById('listaPendientes');
-      const lista = filtrarListaPorPerfilActivo(estadoApp.pendientes || [], perfilActivo).filter(p => !estaEliminado('pendientes', p));
+      const lista = normalizarListaCuenta(estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p));
 
       if (cargandoInicialActivo && !lista.length) {
         cont.innerHTML = renderEsqueletosCarga(3);
@@ -6162,7 +5106,7 @@ function renderMovimientos() {
       if (!lista.length) {
         cont.innerHTML = crearEstadoVacio(
           'Sin Pendientes',
-          `Agrega tareas o recordatorios rápidos de ${perfilActivo} arriba.`,
+          'Agrega tareas o recordatorios rápidos aquí arriba.',
           `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
             <path d="M8 12l2.2 2.2L16 9"></path>
@@ -6223,16 +5167,14 @@ function renderMovimientos() {
         const p = estadoApp.pendientes.find(item => item.fila === fila);
         if (p) {
           p.texto = texto;
-          p.perfil = perfilActivo;
         }
         cancelarEdicionPendiente();
-        guardarDatosPrivadosLocales(perfilActivo);
         renderPendientes();
         actualizarContadoresNavegacion();
 
         if (fila > 0) {
           enviarAccionServidor(
-            { action: 'editarPendiente', fila, texto, perfil: perfilActivo },
+            { action: 'editarPendiente', fila, texto },
             {
               mostrarGuardando: true,
               textoGuardando: 'Guardando...',
@@ -6255,11 +5197,8 @@ function renderMovimientos() {
         fila: tempFila,
         texto,
         estado: 'Pendiente',
-        perfil: perfilActivo
       };
       estadoApp.pendientes.push(nuevoPendiente);
-      guardarDatosPrivadosLocales(perfilActivo);
-
       document.getElementById('pendienteTexto').value = '';
       renderPendientes();
       actualizarContadoresNavegacion();
@@ -6269,8 +5208,7 @@ function renderMovimientos() {
         {
           action: 'agregarPendiente',
           texto,
-          perfil: perfilActivo,
-          pendiente: { texto, perfil: perfilActivo }
+          pendiente: { texto }
         },
         {
           mostrarGuardando: true,
@@ -6281,7 +5219,6 @@ function renderMovimientos() {
               aplicarRespuestaUnificada(data);
             } else if (data && data.fila) {
               nuevoPendiente.fila = Number(data.fila);
-              guardarDatosPrivadosLocales(perfilActivo);
               renderPendientes();
             } else {
               cargarEstado(true, false);
@@ -6299,43 +5236,43 @@ function renderMovimientos() {
       if (completado) {
         marcarEliminado('pendientes', fila);
         estadoApp.pendientes.splice(idx, 1);
-        guardarDatosPrivadosLocales(perfilActivo);
         renderPendientes();
         actualizarContadoresNavegacion();
         mostrarToast('✓ Pendiente completado');
         if (fila > 0) {
-          enviarAccionServidor({ action: 'eliminarPendiente', fila, moverAPapelera: false, perfil: perfilActivo });
+          enviarAccionServidor({ action: 'eliminarPendiente', fila, moverAPapelera: false });
         }
         return;
       }
 
       p.estado = 'Pendiente';
-      guardarDatosPrivadosLocales(perfilActivo);
       renderPendientes();
       actualizarContadoresNavegacion();
 
       if (fila > 0) {
-        enviarAccionServidor({ action: 'togglePendiente', fila, completado: false, perfil: perfilActivo });
+        enviarAccionServidor({ action: 'togglePendiente', fila, completado: false });
       }
     }
 
     function limpiarTodosPendientes() {
-      const items = filtrarListaPorPerfilActivo(estadoApp.pendientes || [], perfilActivo);
+      const items = normalizarListaCuenta(estadoApp.pendientes || []);
       if (!items.length) return;
-      items.forEach(p => marcarEliminado('pendientes', p.fila));
+      items.forEach(p => {
+        marcarEliminado('pendientes', p.fila);
+        agregarAPapeleraLocal('pendientes', p);
+      });
       estadoApp.pendientes = [];
       cancelarEdicionPendiente();
-      guardarDatosPrivadosLocales(perfilActivo);
       renderPendientes();
       actualizarContadoresNavegacion();
       mostrarToast('Pendientes movidos a papelera');
 
-      enviarAccionServidor({ action: 'vaciarPendientes', moverAPapelera: true, perfil: perfilActivo });
+      enviarAccionServidor({ action: 'vaciarPendientes', moverAPapelera: true });
     }
 
     function renderNotas() {
       const cont = document.getElementById('listaNotas');
-      const lista = filtrarListaPorPerfilActivo(estadoApp.notas || [], perfilActivo).filter(n => !estaEliminado('notas', n));
+      const lista = normalizarListaCuenta(estadoApp.notas || []).filter(n => !estaEliminado('notas', n));
 
       if (cargandoInicialActivo && !lista.length) {
         cont.innerHTML = renderEsqueletosCarga(3);
@@ -6345,7 +5282,7 @@ function renderMovimientos() {
       if (!lista.length) {
         cont.innerHTML = crearEstadoVacio(
           'Sin Notas Guardadas',
-          `Escribe una nota rápida de ${perfilActivo} arriba y fíjala si deseas tenerla siempre al inicio.`,
+          'Escribe una nota rápida arriba y fíjala si deseas tenerla siempre al inicio.',
           `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
             <path d="M14 3v6h6"></path>
@@ -6405,13 +5342,12 @@ function renderMovimientos() {
       if (!n) return;
 
       n.fijada = Boolean(fijada);
-      guardarDatosPrivadosLocales(perfilActivo);
       renderNotas();
       actualizarContadoresNavegacion();
       mostrarToast(fijada ? 'Nota fijada arriba' : 'Nota desfijada');
 
       if (fila > 0) {
-        enviarAccionServidor({ action: 'toggleFijarNota', fila, fijada: Boolean(fijada), perfil: perfilActivo });
+        enviarAccionServidor({ action: 'toggleFijarNota', fila, fijada: Boolean(fijada) });
       }
     }
 
@@ -6426,16 +5362,14 @@ function renderMovimientos() {
         const n = estadoApp.notas.find(item => item.fila === fila);
         if (n) {
           n.texto = texto;
-          n.perfil = perfilActivo;
         }
         cancelarEdicionNota();
-        guardarDatosPrivadosLocales(perfilActivo);
         renderNotas();
         actualizarContadoresNavegacion();
 
         if (fila > 0) {
           enviarAccionServidor(
-            { action: 'editarNota', fila, texto, perfil: perfilActivo },
+            { action: 'editarNota', fila, texto },
             {
               mostrarGuardando: true,
               textoGuardando: 'Guardando...',
@@ -6460,11 +5394,8 @@ function renderMovimientos() {
         texto,
         fecha: hoyIso,
         fijada: false,
-        perfil: perfilActivo
       };
       estadoApp.notas.unshift(nuevaNota);
-      guardarDatosPrivadosLocales(perfilActivo);
-
       document.getElementById('notaTexto').value = '';
       renderNotas();
       actualizarContadoresNavegacion();
@@ -6475,8 +5406,7 @@ function renderMovimientos() {
           action: 'agregarNota',
           texto,
           fijada: false,
-          perfil: perfilActivo,
-          nota: { texto, fijada: false, perfil: perfilActivo }
+          nota: { texto, fijada: false }
         },
         {
           mostrarGuardando: true,
@@ -6487,7 +5417,6 @@ function renderMovimientos() {
               aplicarRespuestaUnificada(data);
             } else if (data && data.fila) {
               nuevaNota.fila = Number(data.fila);
-              guardarDatosPrivadosLocales(perfilActivo);
               renderNotas();
             } else {
               cargarEstado(true, false);
@@ -6507,15 +5436,15 @@ function renderMovimientos() {
         'Esta nota se enviará a la papelera (30 días).',
         () => {
           marcarEliminado('notas', n.fila);
+          agregarAPapeleraLocal('notas', n);
           animarSalidaYQuitar(btnEl, () => {
             if (idx >= 0) estadoApp.notas.splice(idx, 1);
             if (notaEditandoFila === fila) cancelarEdicionNota();
-            guardarDatosPrivadosLocales(perfilActivo);
             renderNotas();
             actualizarContadoresNavegacion();
             mostrarToast('Nota movida a papelera');
             if (n.fila > 0) {
-              enviarAccionServidor({ action: 'eliminarNota', fila: n.fila, moverAPapelera: true, perfil: perfilActivo });
+              enviarAccionServidor({ action: 'eliminarNota', fila: n.fila, moverAPapelera: true });
             }
           });
         }
@@ -6523,17 +5452,19 @@ function renderMovimientos() {
     }
 
     function limpiarTodasNotas() {
-      const items = filtrarListaPorPerfilActivo(estadoApp.notas || [], perfilActivo);
+      const items = normalizarListaCuenta(estadoApp.notas || []);
       if (!items.length) return;
-      items.forEach(n => marcarEliminado('notas', n.fila));
+      items.forEach(n => {
+        marcarEliminado('notas', n.fila);
+        agregarAPapeleraLocal('notas', n);
+      });
       estadoApp.notas = [];
       cancelarEdicionNota();
-      guardarDatosPrivadosLocales(perfilActivo);
       renderNotas();
       actualizarContadoresNavegacion();
       mostrarToast('Notas movidas a papelera');
 
-      enviarAccionServidor({ action: 'vaciarNotas', moverAPapelera: true, perfil: perfilActivo });
+      enviarAccionServidor({ action: 'vaciarNotas', moverAPapelera: true });
     }
 
     /* --- SECCIÓN WI-FI --- */
@@ -6712,6 +5643,7 @@ function renderMovimientos() {
         `"${w.nombre}" se enviará a la papelera (30 días).`,
         () => {
           marcarEliminado('wifi', w.fila);
+          agregarAPapeleraLocal('wifi', w);
           animarSalidaYQuitar(btnEl, () => {
             if (idx >= 0) estadoApp.wifi.splice(idx, 1);
             if (wifiEditandoFila === fila) cancelarEdicionWifi();
@@ -6794,8 +5726,8 @@ function renderMovimientos() {
       modoVistaComidas = modo === 'top10' ? 'top10' : 'semana';
       const btnSem = document.getElementById('btnModoSemana');
       const btnTop = document.getElementById('btnModoTop10');
-      if (btnSem) btnSem.classList.toggle('perfil-activo', modoVistaComidas === 'semana');
-      if (btnTop) btnTop.classList.toggle('perfil-activo', modoVistaComidas === 'top10');
+      if (btnSem) btnSem.classList.toggle('filtro-activo', modoVistaComidas === 'semana');
+      if (btnTop) btnTop.classList.toggle('filtro-activo', modoVistaComidas === 'top10');
       generarMenuSemanalAleatorio(false);
     }
 
@@ -7070,6 +6002,7 @@ function renderMovimientos() {
         `"${capitalizarPalabras(nombreEvento)}" se eliminará de tu Agenda y de Avisos (se guardará en papelera 30 días).`,
         () => {
           marcarEliminado('reglas', r.fila);
+          agregarAPapeleraLocal('reglas', r);
           animarSalidaYQuitar(btnEl, () => {
             if (idx >= 0) estadoApp.reglas.splice(idx, 1);
             if (reglaEditandoFila === fila) limpiarCamposAgenda();
@@ -7101,9 +6034,21 @@ function renderMovimientos() {
     function setFiltroPapelera(categoria) {
       filtroPapelera = categoria;
       document.querySelectorAll('#filtrosPapelera button').forEach(btn => {
-        btn.classList.toggle('perfil-activo', btn.dataset.cat === categoria);
+        btn.classList.toggle('filtro-activo', btn.dataset.cat === categoria);
       });
       renderPapelera();
+    }
+
+    function agregarAPapeleraLocal(categoria, elemento) {
+      if (!elemento || !Array.isArray(estadoApp.papelera)) estadoApp.papelera = [];
+      const copia = quitarCamposPerfil(JSON.parse(JSON.stringify(elemento)));
+      estadoApp.papelera.unshift({
+        fila: tempIdCounter--,
+        categoria,
+        titulo: copia.concepto || copia.producto || copia.texto || copia.nombre || 'Elemento',
+        datos: copia,
+        fechaEliminacion: new Date().toISOString()
+      });
     }
 
     function obtenerEtiquetaCategoriaPapelera(cat) {
@@ -7135,13 +6080,13 @@ function renderMovimientos() {
       if (item.categoria === 'pendientes') {
         return {
           titulo: capitalizarPalabras(d.texto || item.titulo || 'Pendiente'),
-          sub: d.perfil ? `Perfil: ${d.perfil}` : 'Pendiente eliminado'
+          sub: 'Pendiente eliminado'
         };
       }
       if (item.categoria === 'notas') {
         return {
           titulo: capitalizarPalabras(d.texto || item.titulo || 'Nota'),
-          sub: d.perfil ? `Perfil: ${d.perfil}` : (d.fecha ? `Fecha: ${capitalizarPalabras(formatearFechaTexto(d.fecha))}` : 'Nota eliminada')
+          sub: d.fecha ? `Fecha: ${capitalizarPalabras(formatearFechaTexto(d.fecha))}` : 'Nota eliminada'
         };
       }
       if (item.categoria === 'wifi') {
@@ -7164,7 +6109,12 @@ function renderMovimientos() {
       const resumen = document.getElementById('resumenPapelera');
       const estadoCatEl = document.getElementById('estadoCategoriaPapelera');
       const btnVaciar = document.getElementById('btnVaciarPapelera');
-      const todos = estadoApp.papelera || [];
+      const ahoraMs = Date.now();
+      const todos = (estadoApp.papelera || []).filter(item => {
+        const fecha = Date.parse(item.fechaEliminacion || item.eliminadoEn || '');
+        return !Number.isFinite(fecha) || (ahoraMs - fecha) < DIAS_RETENCION_PAPELERA * 86400000;
+      });
+      estadoApp.papelera = todos;
 
       if (resumen) {
         resumen.textContent = todos.length ? `${todos.length} En Papelera` : 'Vacía';
@@ -7198,7 +6148,10 @@ function renderMovimientos() {
 
       cont.innerHTML = filtrados.map((item, idx) => {
         const info = obtenerDetalleItemPapelera(item);
-        const dias = typeof item.diasRestantes === 'number' ? item.diasRestantes : DIAS_RETENCION_PAPELERA;
+        const fechaEliminacion = Date.parse(item.fechaEliminacion || item.eliminadoEn || '');
+        const dias = Number.isFinite(fechaEliminacion)
+          ? Math.max(0, DIAS_RETENCION_PAPELERA - Math.floor((Date.now() - fechaEliminacion) / 86400000))
+          : (typeof item.diasRestantes === 'number' ? item.diasRestantes : DIAS_RETENCION_PAPELERA);
         return `
           <div class="card compacta" data-item-idx="${idx}">
             <div class="row" style="align-items:flex-start; flex-wrap:nowrap;">
@@ -7238,18 +6191,10 @@ function renderMovimientos() {
         });
       } else if (item.categoria === 'pendientes' && datos.texto) {
         if (!Array.isArray(estadoApp.pendientes)) estadoApp.pendientes = [];
-        const perfilItem = normalizarNombrePerfil(datos.perfil || perfilActivo) || perfilActivo;
-        if (perfilItem === perfilActivo) {
-          estadoApp.pendientes.push({ fila: tempIdCounter--, texto: datos.texto, estado: datos.estado || 'Pendiente', perfil: perfilActivo });
-          guardarDatosPrivadosLocales(perfilActivo);
-        }
+        estadoApp.pendientes.push({ fila: tempIdCounter--, texto: datos.texto, estado: datos.estado || 'Pendiente' });
       } else if (item.categoria === 'notas' && datos.texto) {
         if (!Array.isArray(estadoApp.notas)) estadoApp.notas = [];
-        const perfilItem = normalizarNombrePerfil(datos.perfil || perfilActivo) || perfilActivo;
-        if (perfilItem === perfilActivo) {
-          estadoApp.notas.unshift({ fila: tempIdCounter--, texto: datos.texto, fecha: datos.fecha || '', fijada: Boolean(datos.fijada), perfil: perfilActivo });
-          guardarDatosPrivadosLocales(perfilActivo);
-        }
+        estadoApp.notas.unshift({ fila: tempIdCounter--, texto: datos.texto, fecha: datos.fecha || '', fijada: Boolean(datos.fijada) });
       } else if (item.categoria === 'wifi' && datos.nombre) {
         if (!Array.isArray(estadoApp.wifi)) estadoApp.wifi = [];
         estadoApp.wifi.push({ fila: tempIdCounter--, nombre: datos.nombre, contrasena: datos.contrasena || '', nota: datos.nota || '' });
@@ -7341,7 +6286,8 @@ function renderMovimientos() {
     }
 
     window.addEventListener('online', () => {
-      cargarEstado(true, false);
+      actualizarEstadoConexionUI();
+      if (googleAccessToken && cuentaGoogle) cargarEstado(true, false);
     });
     window.addEventListener('offline', actualizarEstadoConexionUI);
 
@@ -7351,7 +6297,7 @@ function renderMovimientos() {
         renderHorariosAutobuses(true);
         renderMovimientos();
         actualizarContadoresNavegacion();
-        if (escriturasActivasCount === 0) {
+        if (googleAccessToken && cuentaGoogle && escriturasActivasCount === 0) {
           cargarEstado(false, false, { silenciosa: true, cooldownMs: 12000 });
         }
       }
@@ -7359,9 +6305,7 @@ function renderMovimientos() {
 
     function abrirBienvenidaModalSiCorresponde() {
       if (estaAppInstalada() || esModoVentanaInstalada()) return;
-      try {
-        if (localStorage.getItem(WELCOME_SEEN_KEY) === '1') return;
-      } catch (_) {}
+      if (bienvenidaVista) return;
       const overlay = document.getElementById('welcomeOverlay');
       if (!overlay) return;
       overlay.setAttribute('aria-hidden', 'false');
@@ -7373,9 +6317,7 @@ function renderMovimientos() {
       if (!overlay) return;
       overlay.classList.remove('visible');
       overlay.setAttribute('aria-hidden', 'true');
-      if (marcarVista) {
-        try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
-      }
+      if (marcarVista) bienvenidaVista = true;
     }
 
     function usarEnNavegadorDesdeBienvenida() {
@@ -7405,120 +6347,8 @@ function renderMovimientos() {
     }
 
     function entrarDesdeSeccionBienvenida() {
-      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
+      bienvenidaVista = true;
       cambiarTab('avisos', true);
-    }
-
-    /* --- GESTIÓN DE PERFILES (DAITO / BRENDA) --- */
-    function actualizarUIPerfilActivo() {
-      const esBrenda = perfilActivo === 'Brenda';
-      const pill = document.getElementById('headerPerfilPill');
-      const card = document.getElementById('cardPerfilActual');
-      const avatar = document.getElementById('avatarPerfilActual');
-      const badgeNum = document.getElementById('badgeNumeroPerfilActual');
-      const tituloNombre = document.getElementById('nombrePerfilActualTitulo');
-      const inputNombre = document.getElementById('inputNombrePerfil');
-
-      if (pill) {
-        pill.textContent = perfilActivo;
-        pill.classList.toggle('daito', !esBrenda);
-        pill.classList.toggle('brenda', esBrenda);
-      }
-
-      if (card) card.classList.toggle('brenda', esBrenda);
-      if (avatar) avatar.textContent = esBrenda ? 'B' : 'D';
-      if (badgeNum) {
-        badgeNum.textContent = esBrenda ? 'Perfil 2' : 'Perfil 1';
-        badgeNum.className = esBrenda ? 'badge b-warn' : 'badge b-info';
-      }
-      if (tituloNombre) tituloNombre.textContent = perfilActivo;
-      if (inputNombre && !inputNombre.value) {
-        inputNombre.value = perfilActivo;
-      }
-      actualizarChipsPerfilDesdeInput(perfilActivo);
-    }
-
-    function actualizarChipsPerfilDesdeInput(valor) {
-      const norm = normalizarNombrePerfil(valor);
-      const chipD = document.getElementById('chipPerfilDaito');
-      const chipB = document.getElementById('chipPerfilBrenda');
-      if (chipD) chipD.classList.toggle('seleccionado-daito', norm === 'Daito');
-      if (chipB) chipB.classList.toggle('seleccionado-brenda', norm === 'Brenda');
-    }
-
-    async function seleccionarYEntrarPerfil(nombre) {
-      const nombreNormalizado = normalizarNombrePerfil(nombre);
-      if (!nombreNormalizado) return;
-      actualizarChipsPerfilDesdeInput(nombreNormalizado);
-      await entrarAPerfilConNombre(nombreNormalizado);
-    }
-
-    let timerAnimacionEntradaPerfil = null;
-
-    function mostrarAnimacionEntradaPerfil(nombrePerfil) {
-      clearTimeout(timerAnimacionEntradaPerfil);
-      const overlay = document.getElementById('perfilEntradaOverlay');
-      const card = document.getElementById('perfilEntradaCard');
-      const inicial = document.getElementById('perfilEntradaInicial');
-      const badge = document.getElementById('perfilEntradaNumBadge');
-      const titulo = document.getElementById('perfilEntradaTitulo');
-      const sub = document.getElementById('perfilEntradaSub');
-      const appCont = document.getElementById('appContenido');
-
-      const esBrenda = nombrePerfil === 'Brenda';
-      if (card) card.classList.toggle('brenda', esBrenda);
-      if (inicial) inicial.textContent = esBrenda ? 'B' : 'D';
-      if (badge) {
-        badge.textContent = esBrenda ? 'Perfil 2' : 'Perfil 1';
-        badge.className = esBrenda ? 'badge b-warn' : 'badge b-info';
-      }
-      if (titulo) titulo.textContent = `Bienvenido, ${nombrePerfil}`;
-      if (sub) sub.textContent = 'Cargando tus Pendientes y Notas independientes...';
-
-      if (overlay) {
-        overlay.setAttribute('aria-hidden', 'false');
-        requestAnimationFrame(() => overlay.classList.add('visible'));
-      }
-
-      timerAnimacionEntradaPerfil = setTimeout(() => {
-        if (overlay) {
-          overlay.classList.remove('visible');
-          overlay.setAttribute('aria-hidden', 'true');
-        }
-        if (appCont) {
-          appCont.classList.remove('contenido-perfil-entrando');
-          requestAnimationFrame(() => appCont.classList.add('contenido-perfil-entrando'));
-        }
-      }, 950);
-    }
-
-    async function entrarAPerfilConNombre(nombreNormalizado) {
-      if (!nombreNormalizado) return;
-
-      const cambioDePerfil = nombreNormalizado !== perfilActivo;
-      perfilActivo = nombreNormalizado;
-
-      try {
-        localStorage.setItem(PERFIL_ACTIVO_KEY, perfilActivo);
-      } catch (_) {}
-
-      cancelarEdicionPendiente();
-      cancelarEdicionNota();
-      actualizarUIPerfilActivo();
-
-      mostrarAnimacionEntradaPerfil(perfilActivo);
-
-      if (cambioDePerfil) {
-        const datosPrivados = leerDatosPrivadosLocales(perfilActivo);
-        estadoApp.pendientes = datosPrivados ? datosPrivados.pendientes : [];
-        estadoApp.notas = datosPrivados ? datosPrivados.notas : [];
-        cargandoInicialActivo = true;
-        renderPendientes();
-        renderNotas();
-        actualizarContadoresNavegacion();
-      }
-
-      await cargarEstado(true, false);
     }
 
     (function gestionarTecladoMovil() {
@@ -7554,59 +6384,36 @@ function renderMovimientos() {
       }
     })();
 
-    
     (async function init() {
       limpiarAlmacenamientoObsoleto();
       limpiarParametroActualizacionUrl();
       actualizarEstadoConexionUI();
-      actualizarUIPerfilActivo();
       await verificarEstadoInstalacionSistema();
       generarMenuSemanalAleatorio(false);
 
-      const datosPrivadosIniciales = leerDatosPrivadosLocales(perfilActivo);
-      if (datosPrivadosIniciales) {
-        estadoApp.pendientes = datosPrivadosIniciales.pendientes;
-        estadoApp.notas = datosPrivadosIniciales.notas;
+      // La app comienza bloqueada hasta que el usuario autorice una cuenta Google.
+      cargandoInicialActivo = false;
+      cambiarTab('avisos', false);
+      renderTodo(false);
+      mostrarModalAuth('');
+
+      if (CONFIG_APP.googleClientId && !CONFIG_APP.googleClientId.startsWith('PON_AQUI')) {
+        try {
+          await prepararClienteGoogle();
+        } catch (error) {
+          mostrarModalAuth(error && error.message ? error.message : 'No se pudo preparar el inicio de sesión de Google.');
+        }
+      } else {
+        mostrarModalAuth('Pega tu ID de cliente OAuth 2.0 en CONFIG_APP.googleClientId para habilitar el acceso.');
       }
 
-      let primeraVez = false;
-      try {
-        primeraVez = localStorage.getItem(WELCOME_SEEN_KEY) !== '1';
-      } catch (_) {}
-
-      const tabInicial = primeraVez ? 'bienvenida' : obtenerUltimaSeccion();
-      cambiarTab(tabInicial, false);
-      renderTodo(true);
       setInterval(() => {
+        if (!googleAccessToken || !cuentaGoogle || !navigator.onLine) return;
         renderHorariosAutobuses(false);
         renderMovimientos();
         actualizarContadoresNavegacion();
       }, 30000);
-
-      const sesion = leerSesionLocal();
-      if (sesion && sesion.accessToken && Date.now() < Number(sesion.expiresAt || 0)) {
-        googleAccessToken = sesion.accessToken;
-        googleTokenExpiryMs = Number(sesion.expiresAt || 0);
-        googleUserInfo = sesion.user || { sub: '', name: '', email: '', picture: '' };
-        driveFileId = sesion.fileId || '';
-        actualizarUiCuentaGoogle();
-        const cached = leerCacheUsuarioLocal(googleUserInfo.sub || googleUserInfo.email);
-        if (cached && cached.data) {
-          documentoDriveActual = normalizarDocumentoUsuario(cached.data);
-          aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(documentoDriveActual, perfilActivo));
-        }
-        await cargarEstado(true, false);
-        abrirBienvenidaModalSiCorresponde();
-        return;
-      }
-
-      limpiarSesionLocal();
-      actualizarUiCuentaGoogle();
-      cargandoInicialActivo = false;
-      renderTodo(false);
-      mostrarModalAuth('');
     })();
-
   </script>
 </body>
 </html>
