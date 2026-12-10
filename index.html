@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <title>HogarApp</title>
-
+<script src="https://accounts.google.com/gsi/client" async defer></script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="HogarApp" />
   <meta property="og:title" content="HogarApp" />
@@ -2628,54 +2628,25 @@
 
   <div id="authOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="auth-box">
-      <div class="auth-lock-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-      </div>
-      <h2 class="welcome-title" style="margin:0;">Acceso Protegido</h2>
+      <img
+        src="https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg"
+        alt="HogarApp"
+        class="welcome-logo"
+        onerror="this.style.display='none';"
+      />
+      <h2 class="welcome-title" style="margin:0;">Iniciar Sesión En HogarApp</h2>
       <p class="welcome-desc" style="margin:0;">
-        Ingresa la contraseña de HogarApp
+        Conecta <b>cualquier cuenta de Google</b>. Tu información se guardará de forma privada en un archivo oculto (<code>hogarapp_data.json</code>) dentro de tu <b>Google Drive</b>.
       </p>
-      <div class="field full" style="width:100%; text-align:left;">
-        <label for="inputAuthEmail">Correo Electrónico</label>
-        <input
-          id="inputAuthEmail"
-          type="email"
-          autocomplete="email"
-          enterkeyhint="next"
-          placeholder="Escribe tu correo..."
-          onkeydown="if(event.key==='Enter'){ event.preventDefault(); event.stopPropagation(); document.getElementById('inputAuthPassword').focus(); }"
-        />
-      </div>
-      <div class="field full" style="width:100%; text-align:left;">
-        <label for="inputAuthPassword">Contraseña</label>
-        <div class="input-icon-wrap">
-          <input
-            id="inputAuthPassword"
-            type="password"
-            autocomplete="current-password"
-            enterkeyhint="done"
-            placeholder="Escribe la contraseña..."
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); event.stopPropagation(); verificarYGuardarClave(); }"
-          />
-          <button
-            type="button"
-            class="input-icon-btn"
-            aria-label="Mostrar u ocultar contraseña"
-            onclick="toggleVisibilidadAuthPassword()"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </button>
-        </div>
-      </div>
       <div id="authErrorMsg" class="auth-error-msg"></div>
-      <button id="btnValidarAuth" type="button" class="btn full" onclick="verificarYGuardarClave()">
-        Entrar A HogarApp
+      <button id="btnGoogleSignIn" type="button" class="btn full" style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; font-weight:700;" onclick="iniciarSesionGoogleDrive('select_account')">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Continuar Con Google</span>
       </button>
     </div>
   </div>
@@ -3009,6 +2980,34 @@
       </section>
 
       <section id="vista-perfil" class="hidden">
+        <div id="cardCuentaGoogle" class="perfil-hero-card" style="margin-bottom:10px; border-color:rgba(74,222,128,0.4);">
+          <div class="row no-wrap" style="align-items:center; gap:12px;">
+            <img
+              id="googleAvatarImg"
+              src=""
+              alt="Avatar Google"
+              style="width:48px; height:48px; border-radius:999px; object-fit:cover; border:1px solid rgba(74,222,128,0.5); display:none; flex-shrink:0;"
+            />
+            <div id="googleAvatarFallback" class="perfil-avatar-badge" style="background:rgba(34,197,94,0.18); border-color:rgba(74,222,128,0.5); color:#4ade80;">G</div>
+            <div style="flex:1; min-width:0;">
+              <div class="row" style="justify-content:flex-start; gap:6px; margin-bottom:2px;">
+                <span class="badge b-ok">Google Drive</span>
+                <span class="badge b-info">hogarapp_data.json</span>
+              </div>
+              <strong id="googleUsuarioNombre" class="card-title" style="font-size:1.05rem;">Cuenta de Google</strong>
+              <div id="googleUsuarioCorreo" class="sub">Sin sesión iniciada</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border);">
+            <button type="button" class="btn secondary sm" style="flex:1;" onclick="cambiarCuentaGoogleDrive()">
+              Cambiar Cuenta
+            </button>
+            <button type="button" class="btn danger sm" style="flex:1;" onclick="cerrarSesionGoogleDrive()">
+              Cerrar Sesión
+            </button>
+          </div>
+        </div>
+
         <div id="cardPerfilActual" class="perfil-hero-card">
           <div class="row no-wrap" style="align-items:center;">
             <div id="avatarPerfilActual" class="perfil-avatar-badge">D</div>
@@ -3018,7 +3017,7 @@
                 <span class="badge b-ok">Activo</span>
               </div>
               <strong id="nombrePerfilActualTitulo" class="card-title" style="font-size:1.15rem;">Daito</strong>
-              <span class="sub">Pendientes y Notas son privados de este perfil.</span>
+              <span class="sub">Pendientes y Notas son privados de este perfil dentro de tu Drive.</span>
             </div>
           </div>
 
@@ -3041,15 +3040,15 @@
 
         <div class="card compacta" style="margin-top:10px;">
           <div class="row" style="margin-bottom:6px;">
-            <strong class="card-title">¿Cómo Funcionan Los Perfiles?</strong>
-            <span class="badge b-info">Privacidad</span>
+            <strong class="card-title">¿Cómo Funciona El Guardado?</strong>
+            <span class="badge b-info">appDataFolder</span>
           </div>
           <div class="tutorial-list" style="gap:6px;">
             <div class="tutorial-item" style="padding:8px 10px;">
-              <strong>Secciones Independientes:</strong> <b>Pendientes</b> y <b>Notas</b> pertenecen únicamente al perfil que tenga sesión activa (<b>Daito</b> o <b>Brenda</b>).
+              <strong>JSON Oculto En Tu Drive:</strong> Cada cuenta de Google guarda sus datos en <b><code>hogarapp_data.json</code></b> dentro de su espacio oculto (<code>appDataFolder</code>) de Google Drive.
             </div>
             <div class="tutorial-item" style="padding:8px 10px;">
-              <strong>Secciones Compartidas:</strong> <b>Avisos, Despensa, Agenda, Wi-Fi, Comidas y Autobuses</b> se comparten entre ambos perfiles.
+              <strong>Perfiles Internos:</strong> Dentro de tu archivo JSON puedes alternar entre <b>Daito</b> y <b>Brenda</b> para separar notas y pendientes si lo deseas.
             </div>
           </div>
         </div>
@@ -3249,21 +3248,30 @@
   </main>
 
   <script>
-    const CONFIG_APP = {
-      scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbwS8D2ar2ar24ZoNpFKKumAARbD8F0bqTaJbim9mbndCrFCmMLBRWimXC63wg2fYaEPhw/exec'
+
+    const CONFIG_GOOGLE = {
+      clientId: '791045450148-nvf1o4o21s8dgk1llh4hv2cj8m59gdvu.apps.googleusercontent.com',
+      scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+      fileName: 'hogarapp_data.json'
     };
 
+    const CONFIG_APP = {
+      scopeId: 'drive_appdata_v1'
+    };
+
+    const SESSION_KEY = `pwa_hogar_google_session_${CONFIG_APP.scopeId}`;
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
     const INSTALLED_KEY = `pwa_hogar_instalada_${CONFIG_APP.scopeId}`;
     const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
     const PERFIL_ACTIVO_KEY = `pwa_hogar_perfil_activo_${CONFIG_APP.scopeId}`;
-    const AUTH_PASS_KEY = `pwa_hogar_auth_pass_${CONFIG_APP.scopeId}`;
-    const AUTH_EMAIL_KEY = `pwa_hogar_auth_email_${CONFIG_APP.scopeId}`;
-    const CORREOS_PERMITIDOS = [
-      'kevinarrezola80@gmail.com',
-      'brendajimenez182002@gmail.com'
-    ];
+
+    let googleTokenClient = null;
+    let googleAccessToken = '';
+    let googleTokenExpiryMs = 0;
+    let googleUserInfo = { sub: '', name: '', email: '', picture: '' };
+    let driveFileId = '';
+    let pendienteTokenResolver = null;
+    let documentoDriveActual = null;
 
     /* --- INDICADOR SUAVE GUARDANDO -> PALOMITA --- */
     let savePillHideTimer = null;
@@ -3309,50 +3317,148 @@
       }, exito ? 1150 : 1800);
     }
 
-    function obtenerClaveGuardada() {
-      try {
-        return localStorage.getItem(AUTH_PASS_KEY) || '';
-      } catch (_) {
-        return '';
-      }
+    function crearEstructuraInicialUsuario(owner = '') {
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        owner: owner || '',
+        movimientos: [],
+        reglas: [],
+        despensa: [],
+        perfiles: {
+          Daito: { pendientes: [], notas: [] },
+          Brenda: { pendientes: [], notas: [] }
+        },
+        wifi: [],
+        recetas: [],
+        papelera: []
+      };
     }
 
-    function obtenerCorreoGuardado() {
-      try {
-        return (localStorage.getItem(AUTH_EMAIL_KEY) || '').trim().toLowerCase();
-      } catch (_) {
-        return '';
-      }
+    function normalizarDocumentoUsuario(raw) {
+      const base = crearEstructuraInicialUsuario(googleUserInfo.email || '');
+      if (!raw || typeof raw !== 'object') return base;
+      const perfilesRaw = raw.perfiles && typeof raw.perfiles === 'object' ? raw.perfiles : {};
+      const daitoRaw = perfilesRaw.Daito && typeof perfilesRaw.Daito === 'object' ? perfilesRaw.Daito : {};
+      const brendaRaw = perfilesRaw.Brenda && typeof perfilesRaw.Brenda === 'object' ? perfilesRaw.Brenda : {};
+
+      return {
+        version: 1,
+        updatedAt: raw.updatedAt || new Date().toISOString(),
+        owner: raw.owner || googleUserInfo.email || '',
+        movimientos: Array.isArray(raw.movimientos) ? raw.movimientos : [],
+        reglas: Array.isArray(raw.reglas) ? raw.reglas : [],
+        despensa: Array.isArray(raw.despensa) ? raw.despensa : [],
+        perfiles: {
+          Daito: {
+            pendientes: Array.isArray(daitoRaw.pendientes) ? daitoRaw.pendientes : [],
+            notas: Array.isArray(daitoRaw.notas) ? daitoRaw.notas : []
+          },
+          Brenda: {
+            pendientes: Array.isArray(brendaRaw.pendientes) ? brendaRaw.pendientes : [],
+            notas: Array.isArray(brendaRaw.notas) ? brendaRaw.notas : []
+          }
+        },
+        wifi: Array.isArray(raw.wifi) ? raw.wifi : [],
+        recetas: Array.isArray(raw.recetas) ? raw.recetas : [],
+        papelera: Array.isArray(raw.papelera) ? raw.papelera : []
+      };
     }
 
-    function guardarCredencialesEnNavegador(clave, correo) {
+    function obtenerCacheUsuarioKey(identificador) {
+      const safe = String(identificador || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return `pwa_hogar_drive_json_${safe}`;
+    }
+
+    function guardarCacheUsuarioLocal(doc) {
       try {
-        localStorage.setItem(AUTH_PASS_KEY, String(clave || ''));
-        localStorage.setItem(AUTH_EMAIL_KEY, String(correo || '').trim().toLowerCase());
+        const id = googleUserInfo.sub || googleUserInfo.email;
+        if (!id) return;
+        localStorage.setItem(obtenerCacheUsuarioKey(id), JSON.stringify({
+          fileId: driveFileId || '',
+          user: googleUserInfo,
+          data: doc
+        }));
       } catch (_) {}
     }
 
-    function limpiarClaveGuardada() {
+    function leerCacheUsuarioLocal(identificador) {
       try {
-        localStorage.removeItem(AUTH_PASS_KEY);
-        localStorage.removeItem(AUTH_EMAIL_KEY);
+        const id = identificador || googleUserInfo.sub || googleUserInfo.email;
+        if (!id) return null;
+        const raw = localStorage.getItem(obtenerCacheUsuarioKey(id));
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function guardarSesionLocal(token, expiresInSec, userInfo, fileId) {
+      try {
+        const expiresAt = Date.now() + Math.max(60, Number(expiresInSec || 3600) - 60) * 1000;
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          accessToken: token || '',
+          expiresAt,
+          user: userInfo || googleUserInfo,
+          fileId: fileId || driveFileId || ''
+        }));
       } catch (_) {}
+    }
+
+    function leerSesionLocal() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function limpiarSesionLocal() {
+      googleAccessToken = '';
+      googleTokenExpiryMs = 0;
+      driveFileId = '';
+      googleUserInfo = { sub: '', name: '', email: '', picture: '' };
+      documentoDriveActual = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    }
+
+    function actualizarUiCuentaGoogle() {
+      const nombreEl = document.getElementById('googleUsuarioNombre');
+      const correoEl = document.getElementById('googleUsuarioCorreo');
+      const avatarImg = document.getElementById('googleAvatarImg');
+      const avatarFallback = document.getElementById('googleAvatarFallback');
+      const tiene = Boolean(googleUserInfo && (googleUserInfo.email || googleUserInfo.name));
+
+      if (nombreEl) nombreEl.textContent = tiene ? (googleUserInfo.name || googleUserInfo.email) : 'Cuenta de Google';
+      if (correoEl) {
+        correoEl.textContent = tiene
+          ? `${googleUserInfo.email || ''}${driveFileId ? ' · JSON vinculado en Drive' : ' · appDataFolder'}`
+          : 'Sin sesión iniciada';
+      }
+
+      if (avatarImg && avatarFallback) {
+        if (tiene && googleUserInfo.picture) {
+          avatarImg.src = googleUserInfo.picture;
+          avatarImg.style.display = 'block';
+          avatarFallback.style.display = 'none';
+        } else {
+          avatarImg.style.display = 'none';
+          avatarFallback.style.display = 'grid';
+          avatarFallback.textContent = tiene ? String((googleUserInfo.name || googleUserInfo.email || 'G')[0]).toUpperCase() : 'G';
+        }
+      }
     }
 
     function mostrarModalAuth(mensajeError = '') {
       const overlay = document.getElementById('authOverlay');
       const errEl = document.getElementById('authErrorMsg');
-      const inputEmail = document.getElementById('inputAuthEmail');
-      const inputPass = document.getElementById('inputAuthPassword');
       if (!overlay) return;
-      if (errEl) errEl.textContent = mensajeError;
+      if (errEl) errEl.textContent = mensajeError || '';
       overlay.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => overlay.classList.add('visible'));
-      if (inputEmail && !inputEmail.value) {
-        setTimeout(() => inputEmail.focus(), 120);
-      } else if (inputPass) {
-        setTimeout(() => inputPass.focus(), 120);
-      }
     }
 
     function ocultarModalAuth() {
@@ -3364,78 +3470,263 @@
       overlay.setAttribute('aria-hidden', 'true');
     }
 
-    function toggleVisibilidadAuthPassword() {
-      const input = document.getElementById('inputAuthPassword');
-      if (!input) return;
-      input.type = input.type === 'password' ? 'text' : 'password';
+    function solicitarTokenGoogle(promptMode = 'select_account') {
+      return new Promise((resolve, reject) => {
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          reject(new Error('No se cargó Google Identity Services. Verifica tu conexión.'));
+          return;
+        }
+        googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: CONFIG_GOOGLE.clientId,
+          scope: CONFIG_GOOGLE.scope,
+          prompt: promptMode,
+          callback: async (tokenResponse) => {
+            const resolver = pendienteTokenResolver;
+            pendienteTokenResolver = null;
+            if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+              resolver?.reject(new Error(tokenResponse?.error_description || 'No se completó el inicio de sesión con Google.'));
+              return;
+            }
+            googleAccessToken = tokenResponse.access_token;
+            const expSec = Number(tokenResponse.expires_in || 3600);
+            googleTokenExpiryMs = Date.now() + Math.max(60, expSec - 60) * 1000;
+
+            try {
+              const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${googleAccessToken}` }
+              });
+              if (uRes.ok) {
+                const p = await uRes.json();
+                googleUserInfo = {
+                  sub: p.sub || '',
+                  name: p.name || '',
+                  email: p.email || '',
+                  picture: p.picture || ''
+                };
+              }
+            } catch (_) {}
+
+            guardarSesionLocal(googleAccessToken, expSec, googleUserInfo, driveFileId);
+            actualizarUiCuentaGoogle();
+            resolver?.resolve(googleAccessToken);
+          },
+          error_callback: (err) => {
+            const resolver = pendienteTokenResolver;
+            pendienteTokenResolver = null;
+            resolver?.reject(new Error((err && err.message) || 'Error de autenticación de Google.'));
+          }
+        });
+        pendienteTokenResolver = { resolve, reject };
+        googleTokenClient.requestAccessToken({ prompt: promptMode });
+      });
     }
 
-    async function verificarYGuardarClave() {
-      const inputEmail = document.getElementById('inputAuthEmail');
-      const input = document.getElementById('inputAuthPassword');
-      const errEl = document.getElementById('authErrorMsg');
-      const btn = document.getElementById('btnValidarAuth');
-      const correoIngresado = inputEmail ? inputEmail.value.trim().toLowerCase() : '';
-      const claveIngresada = input ? input.value : '';
-
-      if (!correoIngresado) {
-        if (errEl) errEl.textContent = 'Escribe tu correo electrónico.';
-        if (inputEmail) inputEmail.focus();
-        return;
+    async function driveFetch(url, options = {}, reintentar = true) {
+      if (!googleAccessToken || Date.now() >= googleTokenExpiryMs) {
+        await solicitarTokenGoogle('consent');
       }
-
-      if (!CORREOS_PERMITIDOS.includes(correoIngresado)) {
-        if (errEl) errEl.textContent = 'Correo electrónico no autorizado.';
-        if (inputEmail) {
-          inputEmail.focus();
-          inputEmail.select();
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${googleAccessToken}`,
+          ...(options.headers || {})
         }
-        return;
+      });
+      if (res.status === 401 && reintentar) {
+        googleTokenExpiryMs = 0;
+        await solicitarTokenGoogle('consent');
+        const retryRes = await fetch(url, {
+          ...options,
+          headers: {
+            Authorization: `Bearer ${googleAccessToken}`,
+            ...(options.headers || {})
+          }
+        });
+        if (!retryRes.ok) throw new Error(`Error de Google Drive (${retryRes.status})`);
+        return retryRes;
+      }
+      if (!res.ok) {
+        throw new Error(`Error de Google Drive (${res.status})`);
+      }
+      return res;
+    }
+
+    async function buscarOcrearJsonOcultoDrive(docInicial) {
+      const q = encodeURIComponent(`name = '${CONFIG_GOOGLE.fileName}' and trashed = false`);
+      const listRes = await driveFetch(
+        `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name)&q=${q}`,
+        { method: 'GET' }
+      );
+      const listData = await listRes.json();
+      if (Array.isArray(listData.files) && listData.files.length > 0) {
+        driveFileId = listData.files[0].id;
+        guardarSesionLocal(googleAccessToken, Math.max(60, Math.floor((googleTokenExpiryMs - Date.now()) / 1000)), googleUserInfo, driveFileId);
+        return driveFileId;
       }
 
-      if (!claveIngresada) {
-        if (errEl) errEl.textContent = 'Escribe la contraseña para continuar.';
-        if (input) input.focus();
-        return;
-      }
+      const boundary = '-------HogarAppDriveBoundary' + Date.now();
+      const metadata = {
+        name: CONFIG_GOOGLE.fileName,
+        parents: ['appDataFolder'],
+        mimeType: 'application/json'
+      };
+      const contenido = JSON.stringify(normalizarDocumentoUsuario(docInicial || crearEstructuraInicialUsuario(googleUserInfo.email)), null, 2);
+      const body =
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\n` +
+        `Content-Type: application/json\r\n\r\n` +
+        `${contenido}\r\n` +
+        `--${boundary}--`;
 
-      if (!navigator.onLine) {
-        if (errEl) errEl.textContent = 'Se requiere conexión a internet para validar.';
-        return;
-      }
+      const createRes = await driveFetch(
+        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+          body
+        }
+      );
+      const created = await createRes.json();
+      driveFileId = created.id;
+      guardarSesionLocal(googleAccessToken, Math.max(60, Math.floor((googleTokenExpiryMs - Date.now()) / 1000)), googleUserInfo, driveFileId);
+      return driveFileId;
+    }
 
+    async function leerDocumentoDesdeDrive() {
+      const fileId = await buscarOcrearJsonOcultoDrive();
+      const res = await driveFetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
+        { method: 'GET', cache: 'no-store' }
+      );
+      const txt = await res.text();
+      if (!txt || !txt.trim()) {
+        const inicial = crearEstructuraInicialUsuario(googleUserInfo.email);
+        await escribirDocumentoEnDrive(inicial);
+        return inicial;
+      }
+      try {
+        return normalizarDocumentoUsuario(JSON.parse(txt));
+      } catch (_) {
+        return crearEstructuraInicialUsuario(googleUserInfo.email);
+      }
+    }
+
+    async function escribirDocumentoEnDrive(doc) {
+      const fileId = driveFileId || await buscarOcrearJsonOcultoDrive(doc);
+      const normalizado = normalizarDocumentoUsuario({
+        ...doc,
+        updatedAt: new Date().toISOString(),
+        owner: googleUserInfo.email || doc.owner || ''
+      });
+      await driveFetch(
+        `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+          body: JSON.stringify(normalizado, null, 2)
+        }
+      );
+      documentoDriveActual = normalizado;
+      guardarCacheUsuarioLocal(normalizado);
+      return normalizado;
+    }
+
+    function construirEstadoVistaDesdeDocumento(doc, perfilNombre) {
+      const norm = normalizarDocumentoUsuario(doc);
+      const pKey = normalizarNombrePerfil(perfilNombre) || 'Daito';
+      const pData = norm.perfiles[pKey] || { pendientes: [], notas: [] };
+      return {
+        movimientos: norm.movimientos,
+        reglas: norm.reglas,
+        despensa: norm.despensa,
+        pendientes: pData.pendientes,
+        notas: pData.notas,
+        wifi: norm.wifi,
+        recetas: norm.recetas,
+        papelera: norm.papelera,
+        semanaActual: ''
+      };
+    }
+
+    function sincronizarEstadoActualEnDocumento() {
+      const pKey = normalizarNombrePerfil(perfilActivo) || 'Daito';
+      documentoDriveActual = normalizarDocumentoUsuario(documentoDriveActual || crearEstructuraInicialUsuario(googleUserInfo.email));
+      documentoDriveActual.movimientos = Array.isArray(estadoApp.movimientos) ? estadoApp.movimientos : [];
+      documentoDriveActual.reglas = Array.isArray(estadoApp.reglas) ? estadoApp.reglas : [];
+      documentoDriveActual.despensa = normalizarListaDespensa(estadoApp.despensa);
+      documentoDriveActual.perfiles[pKey] = {
+        pendientes: Array.isArray(estadoApp.pendientes) ? estadoApp.pendientes : [],
+        notas: Array.isArray(estadoApp.notas) ? estadoApp.notas : []
+      };
+      documentoDriveActual.wifi = Array.isArray(estadoApp.wifi) ? estadoApp.wifi : [];
+      documentoDriveActual.recetas = Array.isArray(estadoApp.recetas) ? estadoApp.recetas : [];
+      documentoDriveActual.papelera = Array.isArray(estadoApp.papelera) ? estadoApp.papelera : [];
+      guardarCacheUsuarioLocal(documentoDriveActual);
+      return documentoDriveActual;
+    }
+
+    async function iniciarSesionGoogleDrive(promptMode = 'select_account') {
+      const errEl = document.getElementById('authErrorMsg');
+      const btn = document.getElementById('btnGoogleSignIn');
+      if (errEl) errEl.textContent = '';
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Verificando...';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = 'Conectando con Google...';
       }
-      if (errEl) errEl.textContent = '';
 
       try {
-        guardarCredencialesEnNavegador(claveIngresada, correoIngresado);
-        const data = await apiGet({ action: 'estado', _t: Date.now() });
+        await solicitarTokenGoogle(promptMode);
+        iniciarAnimacionEstado('Cargando Drive...');
+        const cached = leerCacheUsuarioLocal(googleUserInfo.sub || googleUserInfo.email);
+        if (cached && cached.data) {
+          if (cached.fileId) driveFileId = cached.fileId;
+          documentoDriveActual = normalizarDocumentoUsuario(cached.data);
+          aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(documentoDriveActual, perfilActivo));
+        }
+        const docDrive = await leerDocumentoDesdeDrive();
+        documentoDriveActual = docDrive;
         ocultarModalAuth();
-        if (inputEmail) inputEmail.value = '';
-        if (input) input.value = '';
-        aplicarRespuestaUnificada(data);
+        aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(docDrive, perfilActivo));
+        actualizarUiCuentaGoogle();
+        finalizarAnimacionEstado('Drive Sincronizado');
         abrirBienvenidaModalSiCorresponde();
       } catch (err) {
-        limpiarClaveGuardada();
+        ocultarAnimacionEstadoInmediato();
         if (errEl) {
-          errEl.textContent = (err && err.message) ? err.message : 'Correo o contraseña incorrectos.';
-        }
-        if (input) {
-          input.focus();
-          input.select();
+          errEl.textContent = (err && err.message) ? err.message : 'No se pudo iniciar sesión con Google.';
         }
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Entrar A HogarApp';
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Continuar Con Google';
         }
       }
     }
 
-    function normalizarNombrePerfil(valor) {
+    async function cambiarCuentaGoogleDrive() {
+      cerrarMenuHamburguesa();
+      limpiarSesionLocal();
+      estadoApp = construirEstadoVistaDesdeDocumento(crearEstructuraInicialUsuario(''), perfilActivo);
+      actualizarUiCuentaGoogle();
+      renderTodo(false);
+      await iniciarSesionGoogleDrive('select_account');
+    }
+
+    function cerrarSesionGoogleDrive() {
+      cerrarMenuHamburguesa();
+      limpiarSesionLocal();
+      estadoApp = construirEstadoVistaDesdeDocumento(crearEstructuraInicialUsuario(''), perfilActivo);
+      actualizarUiCuentaGoogle();
+      renderTodo(false);
+      mostrarModalAuth('Sesión cerrada. Elige una cuenta de Google para entrar.');
+      mostrarToast('Sesión cerrada');
+    }
+
+function normalizarNombrePerfil(valor) {
       const limpio = String(valor || '').trim().toLowerCase();
       if (limpio === 'daito' || limpio === 'perfil 1' || limpio === '1') return 'Daito';
       if (limpio === 'brenda' || limpio === 'perfil 2' || limpio === '2') return 'Brenda';
@@ -3614,102 +3905,28 @@
     }
 
     function obtenerAvisosElegibles() {
+      const ahora = new Date();
       const movs = (estadoApp.movimientos || []).filter(m => !estaEliminado('movimientos', m, 'concepto'));
-      return movs.map(m => {
-        const evalRes = evaluarRequisitoAviso(m, new Date());
-        const fallback = {
-          cumple: true,
-          motivo: 'aviso',
-          etiqueta: m.motivoAviso || 'Aviso Activo',
-          badgeClass: 'b-warn'
-        };
-        return { ...m, _avisoEval: evalRes.cumple ? evalRes : fallback };
+      const reglas = estadoApp.reglas || [];
+
+      const candidatos = [...movs];
+      reglas.forEach(r => {
+        const yaEsta = candidatos.some(m =>
+          claveNormalizada(m.concepto) === claveNormalizada(r.concepto) &&
+          String(m.fechaEvento || '').trim() === String(r.fechaEvento || '').trim() &&
+          String(m.horaEvento || '').trim() === String(r.horaEvento || '').trim()
+        );
+        if (!yaEsta) {
+          candidatos.push({
+            fila: r.fila,
+            concepto: r.concepto,
+            fechaEvento: r.fechaEvento,
+            horaEvento: r.horaEvento,
+            fechaAviso: r.fechaAviso,
+            estado: 'Pendiente'
+          });
+        }
       });
-    }
-
-    function normalizarItemDespensa(it, idx = 0) {
-      const filaNum = Number(it && (it.fila ?? it.row ?? it.id));
-      const fila = Number.isFinite(filaNum) && filaNum !== 0 ? filaNum : (idx + 1);
-      const producto = String((it && (it.nombre ?? it.producto ?? it.item ?? it.texto)) || '').trim();
-      const cantidad = String((it && (it.cantidad ?? it.cant ?? it.unidad ?? '')) || '').trim();
-      const estadoRaw = String((it && (it.estado ?? it.status ?? 'Pendiente')) || 'Pendiente').trim().toLowerCase();
-      const estado = (estadoRaw === 'comprado' || estadoRaw === 'completado' || estadoRaw === 'true' || estadoRaw === 'si')
-        ? 'Comprado'
-        : 'Pendiente';
-      return { ...it, fila, nombre: producto, producto, cantidad, estado };
-    }
-
-    function guardarRegla() {
-      const concepto = capitalizarPalabras(document.getElementById('reglaConcepto').value.trim());
-      const fechaRaw = document.getElementById('reglaFecha').value.trim();
-      const dtParsed = fechaSeleccionadaIso ? parsearFechaAFechaObj(fechaSeleccionadaIso) : parsearFechaAFechaObj(fechaRaw);
-      const fechaEvento = dtParsed ? fechaObjAIso(dtParsed) : '';
-      const horaEvento = capitalizarPalabras(document.getElementById('reglaHora').value.trim());
-
-      if (!concepto) return mostrarToast('Escribe el nombre del evento');
-      if (!fechaEvento) return mostrarToast('Selecciona o escribe una fecha válida');
-
-      const esEdicion = reglaEditandoFila !== null;
-      const filaActual = esEdicion ? reglaEditandoFila : tempIdCounter--;
-      const candidato = { fila: filaActual, concepto, fechaEvento, horaEvento };
-      const evalAhora = evaluarRequisitoAviso(candidato, new Date());
-
-      if (esEdicion) {
-        const idx = (estadoApp.reglas || []).findIndex(item => item.fila === filaActual);
-        if (idx >= 0) {
-          if (evalAhora.cumple) {
-            estadoApp.reglas.splice(idx, 1);
-            if (!Array.isArray(estadoApp.movimientos)) estadoApp.movimientos = [];
-            estadoApp.movimientos.push({ ...candidato, motivoAviso: evalAhora.etiqueta, estado: 'Pendiente' });
-          } else {
-            estadoApp.reglas[idx] = candidato;
-          }
-        }
-      } else {
-        if (evalAhora.cumple) {
-          // Cumple 3, 1 o 0 días: pasa directo a Avisos y no queda en Agenda
-          if (!Array.isArray(estadoApp.movimientos)) estadoApp.movimientos = [];
-          estadoApp.movimientos.push({ ...candidato, motivoAviso: evalAhora.etiqueta, estado: 'Pendiente' });
-        } else {
-          if (!Array.isArray(estadoApp.reglas)) estadoApp.reglas = [];
-          estadoApp.reglas.push(candidato);
-        }
-      }
-
-      const reglaPayload = {
-        fila: esEdicion && filaActual > 0 ? filaActual : undefined,
-        concepto,
-        fechaEvento,
-        horaEvento
-      };
-
-      limpiarCamposAgenda();
-      renderTodo();
-
-      enviarAccionServidor(
-        { action: 'guardarRegla', regla: reglaPayload },
-        {
-          mostrarGuardando: true,
-          textoGuardando: 'Guardando...',
-          textoGuardado: 'Guardado',
-          onSuccess: (data) => {
-            if (data && Array.isArray(data.reglas)) {
-              aplicarRespuestaUnificada(data);
-            } else {
-              cargarEstado(true, false);
-            }
-          }
-        }
-      );
-    }
-
-      return candidatos
-        .map(m => {
-          const evalRes = evaluarRequisitoAviso(m, ahora);
-          return { ...m, _avisoEval: evalRes };
-        })
-        .filter(m => m._avisoEval && m._avisoEval.cumple);
-    }
 
       return candidatos
         .map(m => {
@@ -4627,6 +4844,528 @@
     }
 
     function capitalizarPalabras(texto) {
+      return String(texto || '').replace(/(^|\s+)([a-záéíóúñü])/gi, (match, espacio, letra) => espacio + letra.toUpperCase());
+    }
+
+    function formatearFechaTexto(fechaStr) {
+      if (!fechaStr) return '-';
+      const dt = parsearFechaAFechaObj(fechaStr);
+      if (dt) {
+        return `${dt.getDate()}, ${MESES_ES[dt.getMonth()]}, ${dt.getFullYear()}`;
+      }
+      if (/^\d{4}-\d{2}-\d{2}/.test(fechaStr)) {
+        const [anio, mes, dia] = fechaStr.slice(0, 10).split('-');
+        return `${parseInt(dia, 10)}, ${MESES_ES[parseInt(mes, 10) - 1] || mes}, ${anio}`;
+      }
+      return fechaStr;
+    }
+
+    function mostrarToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('visible');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.classList.remove('visible'); }, 2000);
+    }
+
+    function cerrarMenuHamburguesa() {
+      const menu = document.getElementById('menuHamburguesa');
+      const backdrop = document.getElementById('sheetBackdrop');
+      const btn = document.getElementById('btnMasMenu');
+      if (menu) menu.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('menu-abierto');
+      document.body.classList.remove('menu-abierto');
+    }
+
+    function toggleMenuHamburguesa(e) {
+      if (e) e.stopPropagation();
+      cerrarPickers();
+      actualizarVisibilidadOpcionInstalar();
+      const menu = document.getElementById('menuHamburguesa');
+      const backdrop = document.getElementById('sheetBackdrop');
+      const btn = document.getElementById('btnMasMenu');
+      const estaAbierto = menu.classList.toggle('open');
+      if (backdrop) backdrop.classList.toggle('open', estaAbierto);
+      if (btn) btn.setAttribute('aria-expanded', estaAbierto ? 'true' : 'false');
+      document.documentElement.classList.toggle('menu-abierto', estaAbierto);
+      document.body.classList.toggle('menu-abierto', estaAbierto);
+    }
+
+    function actualizarEncabezadoSegunVista(destino) {
+      const esBuses = destino === 'autobuses';
+      const iconBox = document.getElementById('brandIconBox');
+      const logoImg = document.getElementById('brandLogoImg');
+      const busIcon = document.getElementById('brandBusIcon');
+      const tituloEl = document.getElementById('headerTituloTexto');
+      const subBusesEl = document.getElementById('headerSubBuses');
+
+      const mapaSecciones = {
+        bienvenida: { titulo: 'Bienvenido', icono: document.getElementById('brandSecBienvenidaIcon') },
+        avisos: { titulo: 'Avisos', icono: document.getElementById('brandSecAvisosIcon') },
+        despensa: { titulo: 'Despensa', icono: document.getElementById('brandSecDespensaIcon') },
+        pendientes: { titulo: 'Pendientes', icono: document.getElementById('brandSecPendientesIcon') },
+        notas: { titulo: 'Notas', icono: document.getElementById('brandSecNotasIcon') },
+        wifi: { titulo: 'Wi-Fi', icono: document.getElementById('brandSecWifiIcon') },
+        comidas: { titulo: 'Menú Semanal', icono: document.getElementById('brandSecComidasIcon') },
+        reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
+        papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
+        perfil: { titulo: 'Perfil', icono: document.getElementById('brandSecPerfilIcon') },
+        tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
+        'actualizar-app': { titulo: 'Actualizar App', icono: document.getElementById('brandSecActualizarAppIcon') },
+        instalar: { titulo: 'Instalar App', icono: document.getElementById('brandSecInstalarIcon') }
+      };
+
+      const confSeccion = mapaSecciones[destino] || null;
+      const iconoSeccionActivo = confSeccion ? confSeccion.icono : null;
+
+      iconBox.classList.toggle('modo-bus', esBuses);
+      iconBox.classList.toggle('modo-seccion', Boolean(iconoSeccionActivo));
+      tituloEl.textContent = esBuses ? 'Horarios Autobuses' : (confSeccion ? confSeccion.titulo : 'HogarApp');
+      subBusesEl.classList.toggle('hidden', !esBuses);
+
+      Object.values(mapaSecciones).forEach(({ icono }) => {
+        if (icono) icono.style.display = 'none';
+      });
+
+      if (esBuses) {
+        logoImg.style.display = 'none';
+        busIcon.style.display = 'block';
+      } else if (iconoSeccionActivo) {
+        busIcon.style.display = 'none';
+        logoImg.style.display = 'none';
+        iconoSeccionActivo.style.display = 'block';
+      } else {
+        busIcon.style.display = 'none';
+        logoImg.style.display = 'block';
+      }
+    }
+
+    const SECCIONES_BARRA_INFERIOR = ['avisos', 'despensa', 'pendientes', 'reglas'];
+
+    function cambiarTab(tab = null, persistir = true) {
+      cerrarPickers();
+      const destino = SECCIONES.includes(tab) ? tab : obtenerUltimaSeccion();
+
+      SECCIONES.forEach(t => {
+        const el = document.getElementById('vista-' + t);
+        if (!el) return;
+        const ocultar = t !== destino;
+        el.classList.toggle('hidden', ocultar);
+        if (!ocultar) {
+          el.classList.remove('vista-animada');
+          requestAnimationFrame(() => {
+            el.classList.add('vista-animada');
+          });
+        }
+        const menuBtn = document.getElementById('menu-' + t);
+        if (menuBtn) menuBtn.classList.toggle('active', t === destino);
+        const navBtn = document.getElementById('nav-' + t);
+        if (navBtn) navBtn.classList.toggle('active', t === destino);
+      });
+
+      const btnMas = document.getElementById('btnMasMenu');
+      if (btnMas) {
+        btnMas.classList.toggle('active', !SECCIONES_BARRA_INFERIOR.includes(destino));
+      }
+      document.body.style.overflowY = destino === 'bienvenida' ? 'hidden' : '';
+      actualizarEncabezadoSegunVista(destino);
+      actualizarVisibilidadOpcionInstalar();
+
+      if (destino === 'despensa') {
+        renderPantry();
+        if (escriturasActivasCount === 0) {
+          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
+        }
+      }
+      if (destino === 'pendientes') {
+        renderPendientes();
+        if (escriturasActivasCount === 0) {
+          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
+        }
+      }
+      if (destino === 'reglas') {
+        renderReglas();
+        if (escriturasActivasCount === 0) {
+          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
+        }
+      }
+      if (destino === 'notas') {
+        renderNotas();
+        if (escriturasActivasCount === 0) {
+          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
+        }
+      }
+      if (destino === 'wifi') {
+        renderWifi();
+        if (escriturasActivasCount === 0) {
+          cargarEstado(false, false, { silenciosa: true, cooldownMs: 8000 });
+        }
+      }
+      if (destino === 'avisos') renderMovimientos();
+      if (destino === 'autobuses') renderHorariosAutobuses(true);
+      if (destino === 'papelera') renderPapelera();
+      if (destino === 'instalar') prepararVistaInstalarOpciones();
+      if (persistir) guardarUltimaSeccion(destino);
+      cerrarMenuHamburguesa();
+    }
+
+    function irASeccionDesdeMenu(tab) {
+      cambiarTab(tab, true);
+    }
+
+    function obtenerBotonGuardarDeSeccion(seccionEl) {
+      if (!seccionEl) return null;
+      const candidatos = Array.from(seccionEl.querySelectorAll('button')).filter(btn => {
+        if (btn.disabled || btn.classList.contains('hidden') || btn.offsetParent === null) return false;
+        const txt = (btn.textContent || '').trim().toLowerCase();
+        return txt.includes('guardar') || txt.includes('agregar') || txt.includes('entrar');
+      });
+      return candidatos[candidatos.length - 1] || null;
+    }
+
+    function enfocarSiguienteCampoOBoton(campoActual) {
+      if (!campoActual) return;
+      const seccionEl = campoActual.closest('section');
+      if (!seccionEl) return;
+
+      const campos = Array.from(seccionEl.querySelectorAll('input, textarea')).filter(el => {
+        if (el.disabled || el.readOnly || el.type === 'hidden' || el.type === 'checkbox') return false;
+        if (el.classList.contains('hidden') || el.offsetParent === null) return false;
+        const boxOculto = el.closest('.hidden');
+        if (boxOculto && seccionEl.contains(boxOculto)) return false;
+        return true;
+      });
+
+      const idx = campos.indexOf(campoActual);
+      if (idx >= 0 && idx + 1 < campos.length) {
+        const siguiente = campos[idx + 1];
+        siguiente.focus();
+        siguiente.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const btnGuardar = obtenerBotonGuardarDeSeccion(seccionEl);
+      if (btnGuardar) {
+        btnGuardar.focus();
+        btnGuardar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        btnGuardar.click();
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        cerrarMenuHamburguesa();
+        cerrarModalConfirmacion();
+        cerrarPickers();
+        return;
+      }
+
+
+    });
+
+    document.addEventListener('click', e => {
+      const btnMas = document.getElementById('btnMasMenu');
+      const menu = document.getElementById('menuHamburguesa');
+      if (menu && menu.classList.contains('open')) {
+        const clicEnMas = btnMas && btnMas.contains(e.target);
+        if (!clicEnMas && !menu.contains(e.target)) {
+          cerrarMenuHamburguesa();
+        }
+      }
+
+      if (Date.now() - relojRecienAbiertoTimestamp < 120) return;
+
+      const calPop = document.getElementById('calendarPopover');
+      const clkPop = document.getElementById('clockPopover');
+      const btnCal = document.getElementById('btnAbrirCalendario');
+      const btnClk = document.getElementById('btnAbrirReloj');
+
+      const clicEnCal = (calPop && calPop.contains(e.target)) || (btnCal && btnCal.contains(e.target));
+      const clicEnClk = (clkPop && clkPop.contains(e.target)) || (btnClk && btnClk.contains(e.target));
+
+      if (!clicEnCal && calPop && calPop.classList.contains('open')) {
+        calPop.classList.remove('open');
+      }
+      if (!clicEnClk && clkPop && clkPop.classList.contains('open')) {
+        clkPop.classList.remove('open');
+      }
+    });
+
+    function setFiltroBuses(modo) {
+      filtroBuses = modo === 'proximos' ? 'proximos' : 'todos';
+      document.getElementById('filtroBusTodos').classList.toggle('perfil-activo', filtroBuses === 'todos');
+      document.getElementById('filtroBusProximos').classList.toggle('perfil-activo', filtroBuses === 'proximos');
+      renderHorariosAutobuses(true);
+    }
+
+    function horaAMinutos(horaStr) {
+      const texto = String(horaStr || '').toLowerCase().trim();
+      const matchHora = texto.match(/(\d{1,2}):(\d{2})/);
+      if (!matchHora) return 0;
+      let horas = parseInt(matchHora[1], 10);
+      const minutos = parseInt(matchHora[2], 10) || 0;
+      const esPm = texto.includes('p. m.') || texto.includes('p.m.') || texto.includes('pm');
+      const esAm = texto.includes('a. m.') || texto.includes('a.m.') || texto.includes('am');
+      if (esPm && horas !== 12) horas += 12;
+      if (esAm && horas === 12) horas = 0;
+      return horas * 60 + minutos;
+    }
+
+    function formatearHoraAmPmMayus(horaStr) {
+      return String(horaStr || '').replace(/a\.\s*m\./i, 'A. M.').replace(/p\.\s*m\./i, 'P. M.');
+    }
+
+    function formatearFechaHoraHeaderBuses(fecha = new Date()) {
+      const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      let h = fecha.getHours();
+      const m = String(fecha.getMinutes()).padStart(2, '0');
+      const periodo = h >= 12 ? 'P.m.' : 'A.m.';
+      h = String(h % 12 || 12).padStart(2, '0');
+      return `${dias[fecha.getDay()]} ${fecha.getDate()} ${meses[fecha.getMonth()]} · ${h}:${m} ${periodo}`;
+    }
+
+    function enfocarProximoBus(ul, hacerScroll = true) {
+      if (!hacerScroll || !ul) return;
+      const target = ul.querySelector('li.hora-proxima') || ul.querySelector('li:not(.hora-pasada)') || ul.querySelector('li');
+      if (!target) return;
+      const centrar = () => {
+        const ulRect = ul.getBoundingClientRect();
+        const liRect = target.getBoundingClientRect();
+        ul.scrollTop = Math.max(0, ul.scrollTop + (liRect.top - ulRect.top) - Math.max(0, (ul.clientHeight - target.offsetHeight) * 0.25));
+      };
+      centrar();
+      requestAnimationFrame(() => { centrar(); setTimeout(centrar, 60); });
+    }
+
+    function programarReenfoqueTrasDesenfocar(ulId) {
+      const ul = document.getElementById(ulId);
+      if (!ul) return;
+      clearTimeout(timersReenfoqueBus[ulId]);
+      timersReenfoqueBus[ulId] = setTimeout(() => {
+        const vistaBuses = document.getElementById('vista-autobuses');
+        if (vistaBuses && !vistaBuses.classList.contains('hidden')) enfocarProximoBus(ul, true);
+      }, 5000);
+    }
+
+    ['listaTecoman', 'listaMadrid'].forEach(ulId => {
+      const ul = document.getElementById(ulId);
+      if (!ul) return;
+      const disparar = () => programarReenfoqueTrasDesenfocar(ulId);
+      ul.addEventListener('scroll', disparar, { passive: true });
+      ul.addEventListener('touchstart', disparar, { passive: true });
+      ul.addEventListener('wheel', disparar, { passive: true });
+    });
+
+    function renderColumnaBus(horas, ulId, sigId, cuentaId, hacerScroll = false) {
+      const ul = document.getElementById(ulId);
+      const sigEl = document.getElementById(sigId);
+      const cuentaEl = document.getElementById(cuentaId);
+      const scrollPrevio = ul.scrollTop;
+      const ahora = new Date();
+      const minsAhora = ahora.getHours() * 60 + ahora.getMinutes();
+      const pendientesHoy = horas.map(h => ({ hora: h, mins: horaAMinutos(h) })).filter(item => item.mins >= minsAhora);
+      const listaMostrar = filtroBuses === 'proximos' ? pendientesHoy : horas.map(h => ({ hora: h, mins: horaAMinutos(h) }));
+
+      if (pendientesHoy.length > 0) {
+        const diffPrimero = pendientesHoy[0].mins - minsAhora;
+        sigEl.textContent = `Siguiente: ${formatearHoraAmPmMayus(pendientesHoy[0].hora)}`;
+        cuentaEl.textContent = diffPrimero === 0 ? 'Sale Ahora' : `En ${diffPrimero} Min`;
+      } else {
+        sigEl.textContent = `Mañana: ${formatearHoraAmPmMayus(horas[0])}`;
+        cuentaEl.textContent = 'Sin Salidas Hoy';
+      }
+
+      if (!listaMostrar.length) {
+        ul.innerHTML = `<li class="hora-pasada"><span>No quedan salidas hoy</span></li>`;
+      } else {
+        const proximoMins = pendientesHoy.length > 0 ? pendientesHoy[0].mins : null;
+        ul.innerHTML = listaMostrar.map(item => {
+          const esPasada = item.mins < minsAhora;
+          const esProximo = proximoMins !== null && item.mins === proximoMins;
+          const clase = esPasada ? 'hora-pasada' : (esProximo ? 'hora-proxima' : '');
+          const badge = esProximo ? `<span class="bus-tag">Próx.</span>` : '';
+          return `<li class="${clase}"><span>${item.hora}</span>${badge}</li>`;
+        }).join('');
+      }
+
+      if (hacerScroll) enfocarProximoBus(ul, true);
+      else ul.scrollTop = scrollPrevio;
+    }
+
+    function renderHorariosAutobuses(hacerScroll = true) {
+      const vistaBuses = document.getElementById('vista-autobuses');
+      const debeEnfocar = hacerScroll && Boolean(vistaBuses && !vistaBuses.classList.contains('hidden'));
+      renderColumnaBus(HORARIOS_AUTOBUSES.tecoman, 'listaTecoman', 'sigTecoman', 'cuentaTecoman', debeEnfocar);
+      renderColumnaBus(HORARIOS_AUTOBUSES.madrid, 'listaMadrid', 'sigMadrid', 'cuentaMadrid', debeEnfocar);
+      document.getElementById('headerSubBuses').textContent = formatearFechaHoraHeaderBuses(new Date());
+    }
+
+    function confirmarLimpiar(tipo, btnEl) {
+      const mapa = {
+        despensa: { fn: limpiarTodaDespensa, count: () => (estadoApp.despensa || []).length },
+        pendientes: { fn: limpiarTodosPendientes, count: () => (estadoApp.pendientes || []).length },
+        notas: { fn: limpiarTodasNotas, count: () => (estadoApp.notas || []).length }
+      };
+      const conf = mapa[tipo];
+      if (!conf || conf.count() === 0) return mostrarToast('La lista ya está vacía');
+
+      if (confirmacionesLimpiar[tipo]) {
+        clearTimeout(confirmacionesLimpiar[tipo]);
+        delete confirmacionesLimpiar[tipo];
+        btnEl.textContent = 'Limpiar Todo';
+        btnEl.className = 'btn danger sm';
+        conf.fn();
+        return;
+      }
+
+      btnEl.textContent = '¿Confirmar?';
+      btnEl.className = 'btn warn sm';
+      confirmacionesLimpiar[tipo] = setTimeout(() => {
+        delete confirmacionesLimpiar[tipo];
+        btnEl.textContent = 'Limpiar Todo';
+        btnEl.className = 'btn danger sm';
+      }, 3000);
+    }
+
+    function restaurarBotonVaciarPapelera() {
+      const btn = document.getElementById('btnVaciarPapelera');
+      if (!btn) return;
+      btn.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6M14 11v6"></path>
+        </svg>
+        <span>Vaciar Papelera</span>
+      `;
+      btn.className = 'btn danger sm';
+    }
+
+    function confirmarVaciarPapelera(btnEl) {
+      const total = (estadoApp.papelera || []).length;
+      if (!total) return mostrarToast('La papelera ya está vacía');
+
+      if (confirmacionesLimpiar.papelera) {
+        clearTimeout(confirmacionesLimpiar.papelera);
+        delete confirmacionesLimpiar.papelera;
+        restaurarBotonVaciarPapelera();
+        vaciarTodaPapelera();
+        return;
+      }
+
+      btnEl.textContent = '¿Vaciar Todo?';
+      btnEl.className = 'btn warn sm';
+      confirmacionesLimpiar.papelera = setTimeout(() => {
+        delete confirmacionesLimpiar.papelera;
+        restaurarBotonVaciarPapelera();
+      }, 3000);
+    }
+
+    function vaciarTodaPapelera() {
+      estadoApp.papelera = [];
+      renderPapelera();
+      actualizarContadoresNavegacion();
+      mostrarToast('Papelera vaciada');
+      enviarAccionServidor({ action: 'vaciarPapelera', categoria: '' });
+    }
+
+    function calcularFechaAvisoAutomatica(fechaEventoStr) {
+      const dt = parsearFechaAFechaObj(fechaEventoStr);
+      if (!dt) return '';
+      const aviso = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - 3);
+      return `${aviso.getFullYear()}-${String(aviso.getMonth() + 1).padStart(2, '0')}-${String(aviso.getDate()).padStart(2, '0')}`;
+    }
+
+    
+
+    
+
+    async function cargarEstado(forzar = false, mostrarAnimacion = false, opciones = {}) {
+      const silenciosa = Boolean(opciones.silenciosa);
+      const cooldownMs = Number(opciones.cooldownMs || 0);
+
+      if (silenciosa && escriturasActivasCount > 0) return;
+      if (!googleAccessToken || Date.now() >= googleTokenExpiryMs) return;
+
+      if (!navigator.onLine) {
+        cargandoInicialActivo = false;
+        const cached = leerCacheUsuarioLocal(googleUserInfo.sub || googleUserInfo.email);
+        if (cached && cached.data) {
+          documentoDriveActual = normalizarDocumentoUsuario(cached.data);
+          aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(documentoDriveActual, perfilActivo));
+        }
+        if (!silenciosa) mostrarToast('Sin conexión · mostrando copia local');
+        return;
+      }
+
+      if (!forzar && cooldownMs > 0 && (Date.now() - ultimoCargaServidorMs) < cooldownMs) return;
+      if (mostrarAnimacion) iniciarAnimacionEstado('Cargando...');
+
+      try {
+        const docDrive = await leerDocumentoDesdeDrive();
+        documentoDriveActual = docDrive;
+        ultimoCargaServidorMs = Date.now();
+        aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(docDrive, perfilActivo));
+        actualizarUiCuentaGoogle();
+        if (mostrarAnimacion) finalizarAnimacionEstado('Carga Completada');
+      } catch (err) {
+        cargandoInicialActivo = false;
+        if (mostrarAnimacion) finalizarAnimacionEstado('Error Al Cargar');
+        if (!silenciosa) mostrarToast((err && err.message) ? err.message : 'Error al sincronizar con Google Drive');
+      }
+    }
+
+    function enviarAccionServidor(payload, opciones = {}) {
+      const conIndicadorGuardado = Boolean(opciones.mostrarGuardando);
+      const docParaGuardar = sincronizarEstadoActualEnDocumento();
+
+      if (conIndicadorGuardado) {
+        mostrarIndicadorGuardando(opciones.textoGuardando || 'Guardando...');
+      }
+
+      if (!navigator.onLine) {
+        if (conIndicadorGuardado) {
+          completarIndicadorGuardando(true, opciones.textoGuardado || 'Guardado local');
+        }
+        mostrarToast('Guardado en caché local (sin internet)');
+        return Promise.resolve(null);
+      }
+
+      escriturasActivasCount += 1;
+
+      const tarea = colaSyncRed.then(async () => {
+        try {
+          const guardado = await escribirDocumentoEnDrive(docParaGuardar);
+          ultimoCargaServidorMs = Date.now();
+          if (typeof opciones.onSuccess === 'function') {
+            opciones.onSuccess({ ok: true, ...construirEstadoVistaDesdeDocumento(guardado, perfilActivo) });
+          }
+          if (conIndicadorGuardado) {
+            completarIndicadorGuardando(true, opciones.textoGuardado || 'Guardado');
+          }
+          return guardado;
+        } catch (err) {
+          if (conIndicadorGuardado) {
+            completarIndicadorGuardando(false, 'No se pudo guardar');
+          }
+          mostrarToast((err && err.message) ? err.message : 'Error al guardar en Google Drive');
+          return null;
+        } finally {
+          escriturasActivasCount = Math.max(0, escriturasActivasCount - 1);
+          if (escriturasActivasCount === 0) {
+            limpiarTodosEliminadosRecientes();
+          }
+        }
+      });
+
+      colaSyncRed = tarea.catch(() => {});
+      return tarea;
+    }
+
+function capitalizarPalabras(texto) {
       return String(texto || '').replace(/(^|\s+)([a-záéíóúñü])/gi, (match, espacio, letra) => espacio + letra.toUpperCase());
     }
 
@@ -6815,6 +7554,7 @@ function renderMovimientos() {
       }
     })();
 
+    
     (async function init() {
       limpiarAlmacenamientoObsoleto();
       limpiarParametroActualizacionUrl();
@@ -6823,7 +7563,6 @@ function renderMovimientos() {
       await verificarEstadoInstalacionSistema();
       generarMenuSemanalAleatorio(false);
 
-      /* Precargar pendientes y notas locales del perfil activo si existen */
       const datosPrivadosIniciales = leerDatosPrivadosLocales(perfilActivo);
       if (datosPrivadosIniciales) {
         estadoApp.pendientes = datosPrivadosIniciales.pendientes;
@@ -6844,19 +7583,30 @@ function renderMovimientos() {
         actualizarContadoresNavegacion();
       }, 30000);
 
-      if (!obtenerClaveGuardada() || !CORREOS_PERMITIDOS.includes(obtenerCorreoGuardado())) {
-        limpiarClaveGuardada();
-        cargandoInicialActivo = false;
-        renderTodo(false);
-        mostrarModalAuth('');
+      const sesion = leerSesionLocal();
+      if (sesion && sesion.accessToken && Date.now() < Number(sesion.expiresAt || 0)) {
+        googleAccessToken = sesion.accessToken;
+        googleTokenExpiryMs = Number(sesion.expiresAt || 0);
+        googleUserInfo = sesion.user || { sub: '', name: '', email: '', picture: '' };
+        driveFileId = sesion.fileId || '';
+        actualizarUiCuentaGoogle();
+        const cached = leerCacheUsuarioLocal(googleUserInfo.sub || googleUserInfo.email);
+        if (cached && cached.data) {
+          documentoDriveActual = normalizarDocumentoUsuario(cached.data);
+          aplicarRespuestaUnificada(construirEstadoVistaDesdeDocumento(documentoDriveActual, perfilActivo));
+        }
+        await cargarEstado(true, false);
+        abrirBienvenidaModalSiCorresponde();
         return;
       }
 
-      await cargarEstado(true, false);
-      if (obtenerClaveGuardada() && CORREOS_PERMITIDOS.includes(obtenerCorreoGuardado())) {
-        abrirBienvenidaModalSiCorresponde();
-      }
+      limpiarSesionLocal();
+      actualizarUiCuentaGoogle();
+      cargandoInicialActivo = false;
+      renderTodo(false);
+      mostrarModalAuth('');
     })();
+
   </script>
 </body>
 </html>
