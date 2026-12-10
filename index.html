@@ -2031,10 +2031,11 @@
     .arranque-logo svg { width: 66px; height: 66px; color: #22e88a; }
     .arranque-marca { font-size: clamp(2rem, 8vw, 2.65rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.1; color: #f8fafc; }
     .arranque-marca span { color: #4ade80; }
-    .arranque-anillo { width: 34px; height: 34px; border: 3px solid #22c55e26; border-top-color: #4ade80; border-right-color: #22c55e; border-radius: 50%; margin-top: 18px; animation: girarCirculo .85s linear infinite; will-change: transform; }
+    .arranque-anillo { width: 34px; height: 34px; border: 3px solid #22c55e26; border-top-color: #4ade80; border-right-color: #22c55e; border-radius: 50%; margin-top: 18px; animation: arranqueGiro .85s linear infinite; will-change: transform; transform: translate3d(0,0,0); }
+    @keyframes arranqueGiro { from { transform: translate3d(0,0,0) rotate(0deg); } to { transform: translate3d(0,0,0) rotate(360deg); } }
     .arranque-estado { color: #cbd5e1; font-size: .84rem; letter-spacing: .025em; }
     @keyframes arranquePulso { 0%,100% { box-shadow: 0 0 18px #22c55e40; transform: scale(1); } 50% { box-shadow: 0 0 38px #22c55e80; transform: scale(1.045); } }
-    @media (prefers-reduced-motion: reduce) { #inicioVerificando, .arranque-contenido { transition: none; } .arranque-logo, .arranque-anillo { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { #inicioVerificando, .arranque-contenido { transition: none; } .arranque-logo { animation: none; } }
 
 </style>
 </head>
