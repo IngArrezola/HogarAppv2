@@ -2093,7 +2093,6 @@
       <div class="brand-meta">
         <h1>
           <span id="headerTituloTexto">HogarApp</span>
-          <span id="headerCuentaEmail" class="header-account"></span>
         </h1>
         <div id="headerSubBuses" class="sub tabular hidden"></div>
       </div>
@@ -2178,14 +2177,14 @@
     <div class="sheet-header">
       <div style="min-width:0; display:flex; flex-direction:column; gap:3px;">
         <strong class="card-title">Más Secciones</strong>
-        <span id="menuCuentaEmail" class="sub" style="overflow-wrap:anywhere;"></span>
       </div>
       <div style="display:flex; gap:6px; flex-shrink:0;">
-        <button type="button" class="btn secondary sm" onclick="cerrarSesionGoogle()">Cerrar sesión</button>
+        
         <button type="button" class="btn secondary sm" onclick="cerrarMenuHamburguesa()">Cerrar</button>
       </div>
     </div>
     <div class="sheet-grid" role="menu">
+      <button id="menu-cuenta" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('cuenta')"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Cuenta</button>
 <button id="menu-notas" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('notas')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="#fbbf24" fill="rgba(251,191,36,0.16)"></path>
@@ -2506,6 +2505,16 @@
 
   <main>
     <div id="appContenido">
+      <section id="vista-cuenta" class="hidden">
+        <div class="card" style="text-align:center;padding:24px;overflow-wrap:anywhere">
+          <img id="cuentaFoto" alt="Foto de Google" referrerpolicy="no-referrer" hidden style="width:88px;height:88px;border-radius:50%;object-fit:cover;margin:0 auto 12px" />
+          <strong id="cuentaNombre" class="card-title"></strong>
+          <p id="cuentaCorreo" class="sub"></p>
+          <p class="sub">Tus datos se guardan en tu Google Drive.</p>
+          <p id="cuentaEstadoDrive" class="sub" role="status"></p>
+          <button type="button" class="btn secondary" onclick="cerrarSesionGoogle()">Cerrar sesión</button>
+        </div>
+      </section>
       <section id="vista-bienvenida" class="hidden">
         <div class="bienvenida-hero">
           <div class="bienvenida-glass">
@@ -3125,6 +3134,9 @@
         if (!respuesta || respuesta.error || !respuesta.access_token) {
           throw new Error(respuesta && respuesta.error_description ? respuesta.error_description : 'Google no autorizó el acceso.');
         }
+        if (!google.accounts.oauth2.hasGrantedAllScopes(respuesta, 'https://www.googleapis.com/auth/drive.file')) {
+          throw new Error('Autoriza el permiso de Google Drive para guardar tus datos.');
+        }
         googleAccessToken = respuesta.access_token;
 
         const perfilResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
@@ -3145,17 +3157,14 @@
         usuarioActivo = cuentaGoogle.email;
         driveDataFileId = null;
 
-        const emailHeader = document.getElementById('headerCuentaEmail');
-        const emailMenu = document.getElementById('menuCuentaEmail');
-        if (emailHeader) emailHeader.textContent = cuentaGoogle.email;
-        if (emailMenu) emailMenu.textContent = cuentaGoogle.email;
+        renderCuentaGoogle();
 
         const datos = await apiGet({ action: 'estado', _t: Date.now() });
         aplicarRespuestaUnificada(datos);
         ocultarModalAuth();
         actualizarEstadoConexionUI();
         abrirBienvenidaModalSiCorresponde();
-        mostrarToast(`Sesión iniciada: ${cuentaGoogle.email}`);
+        mostrarToast('Sesión iniciada');
       } catch (error) {
         googleAccessToken = '';
         cuentaGoogle = null;
@@ -3167,7 +3176,17 @@
       }
     }
 
+    function renderCuentaGoogle() {
+      document.getElementById('cuentaNombre').textContent = cuentaGoogle?.nombre || '';
+      document.getElementById('cuentaCorreo').textContent = cuentaGoogle?.email || '';
+      const foto = document.getElementById('cuentaFoto');
+      foto.hidden = !cuentaGoogle?.foto;
+      if (cuentaGoogle?.foto) foto.src = cuentaGoogle.foto; else foto.removeAttribute('src');
+      document.getElementById('cuentaEstadoDrive').textContent = '';
+    }
+
     async function cerrarSesionGoogle() {
+      await colaSyncRed;
       const tokenAnterior = googleAccessToken;
       googleAccessToken = '';
       cuentaGoogle = null;
@@ -3177,10 +3196,7 @@
       limpiarTodosEliminadosRecientes();
       cargandoInicialActivo = false;
       renderTodo(false);
-      const emailHeader = document.getElementById('headerCuentaEmail');
-      const emailMenu = document.getElementById('menuCuentaEmail');
-      if (emailHeader) emailHeader.textContent = '';
-      if (emailMenu) emailMenu.textContent = '';
+      renderCuentaGoogle();
       cerrarMenuHamburguesa();
       document.body.classList.add('sin-sesion');
       mostrarModalAuth('Sesión cerrada. Inicia sesión para volver a entrar.');
@@ -3297,14 +3313,14 @@
       return normalizarEstadoDrive(documento);
     }
 
-    async function guardarEstadoEnDrive() {
+    async function guardarEstadoEnDrive(snapshot = serializarEstadoDrive()) {
       const archivoId = await buscarOCrearArchivoDrive();
       const documento = {
         app: 'HogarApp',
         schemaVersion: 1,
         ownerEmail: cuentaGoogle ? cuentaGoogle.email : '',
         updatedAt: new Date().toISOString(),
-        state: serializarEstadoDrive()
+        state: snapshot
       };
       await driveFetch(`${GOOGLE_DRIVE_UPLOAD_API}/files/${encodeURIComponent(archivoId)}?uploadType=media`, {
         method: 'PATCH',
@@ -3319,13 +3335,13 @@
       return Object.assign({ ok: true }, datos);
     }
 
-    async function apiPost() {
+    async function apiPost(snapshot) {
       if (!googleAccessToken || !cuentaGoogle) throw new Error('Inicia sesión con Google para guardar tus datos.');
-      await guardarEstadoEnDrive();
-      return Object.assign({ ok: true }, serializarEstadoDrive());
+      await guardarEstadoEnDrive(snapshot);
+      return Object.assign({ ok: true }, snapshot);
     }
 
-    const SECCIONES = ['bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
+    const SECCIONES = ['cuenta', 'bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -3345,6 +3361,7 @@
 
     let colaSyncRed = Promise.resolve();
     let escriturasActivasCount = 0;
+    let revisionEscritura = 0;
 
     function limpiarAlmacenamientoObsoleto() {
       try {
@@ -4321,16 +4338,16 @@
       }
 
       escriturasActivasCount += 1;
+      revisionEscritura += 1;
+      const snapshot = serializarEstadoDrive();
+      const tokenGuardado = googleAccessToken;
 
       const tarea = colaSyncRed.then(async () => {
         try {
-          const data = await apiPost(payload);
+          if (tokenGuardado !== googleAccessToken) throw new Error('La cuenta cambió.');
+          const data = await apiPost(snapshot);
+          document.getElementById('cuentaEstadoDrive').textContent = 'Último guardado: ' + new Date().toLocaleString('es-MX');
           ultimoCargaServidorMs = Date.now();
-          if (typeof opciones.onSuccess === 'function') {
-            opciones.onSuccess(data);
-          } else if (data && data.ok) {
-            aplicarRespuestaUnificada(data);
-          }
           if (conIndicadorGuardado) {
             completarIndicadorGuardando(true, opciones.textoGuardado || 'Guardado');
           }
@@ -4339,8 +4356,10 @@
           if (conIndicadorGuardado) {
             completarIndicadorGuardando(false, 'No se pudo guardar');
           }
-          mostrarToast((err && err.message) ? err.message : 'Error al sincronizar con internet');
-          await cargarEstado(true, false);
+          const detalle = (err && err.message) || 'Error al sincronizar con internet';
+          document.getElementById('cuentaEstadoDrive').textContent = detalle;
+          alert('No se pudo guardar en Google Drive: ' + detalle);
+          console.error('HogarApp guardado:', err);
           return null;
         } finally {
           escriturasActivasCount = Math.max(0, escriturasActivasCount - 1);
@@ -4413,6 +4432,7 @@
       const subBusesEl = document.getElementById('headerSubBuses');
 
       const mapaSecciones = {
+        cuenta: { titulo: 'Cuenta', icono: null },
         bienvenida: { titulo: 'Bienvenido', icono: document.getElementById('brandSecBienvenidaIcon') },
         avisos: { titulo: 'Avisos', icono: document.getElementById('brandSecAvisosIcon') },
         despensa: { titulo: 'Despensa', icono: document.getElementById('brandSecDespensaIcon') },
@@ -4795,7 +4815,7 @@
       const silenciosa = Boolean(opciones.silenciosa);
       const cooldownMs = Number(opciones.cooldownMs || 0);
 
-      if (silenciosa && escriturasActivasCount > 0) {
+      if (escriturasActivasCount > 0) {
         return;
       }
 
@@ -4815,7 +4835,10 @@
       if (mostrarAnimacion) iniciarAnimacionEstado('Cargando...');
 
       try {
+        const revision = revisionEscritura;
+        const tokenCarga = googleAccessToken;
         const data = await apiGet({ action: 'estado', _t: Date.now() });
+        if (revision !== revisionEscritura || escriturasActivasCount || tokenCarga !== googleAccessToken) return;
         ultimoCargaServidorMs = Date.now();
         aplicarRespuestaUnificada(data);
         if (mostrarAnimacion) finalizarAnimacionEstado('Carga Completada');
@@ -6384,6 +6407,13 @@ function renderMovimientos() {
       }
     })();
 
+    window.addEventListener('error', e => {
+      if (e.error && googleAccessToken) {
+        const detalle = e.error.message || e.message;
+        document.getElementById('cuentaEstadoDrive').textContent = detalle;
+        mostrarToast('Error de aplicación: ' + detalle);
+      }
+    });
     (async function init() {
       limpiarAlmacenamientoObsoleto();
       limpiarParametroActualizacionUrl();
