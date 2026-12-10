@@ -2039,6 +2039,7 @@
 </style>
 </head>
 <body class="sin-sesion">
+  <script>const inicioAnimacionArranque = performance.now();</script>
   <div id="inicioVerificando" role="status" aria-live="polite">
     <div class="arranque-contenido">
       <div class="arranque-logo" aria-hidden="true">
@@ -3115,12 +3116,14 @@
 
     function cerrarPantallaArranque() {
       const pantalla = document.getElementById('inicioVerificando');
-      if (!pantalla || pantalla.classList.contains('salida')) return;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!pantalla || pantalla.dataset.cerrando === 'true') return;
+      pantalla.dataset.cerrando = 'true';
+      const restante = Math.max(0, 1000 - (performance.now() - inicioAnimacionArranque));
+      setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
         pantalla.classList.add('salida');
         pantalla.setAttribute('aria-hidden', 'true');
         setTimeout(() => pantalla.remove(), 450);
-      }));
+      })), restante);
     }
 
     function mostrarModalAuth(mensajeError = '') {
@@ -3235,6 +3238,8 @@
 
         const datos = await apiGet({ action: 'estado', _t: Date.now() });
         aplicarRespuestaUnificada(datos);
+        bienvenidaVista = estadoApp.bienvenidaCompletada === 'si';
+        cambiarTab('avisos', false);
         recordarSesionGoogle(respuesta);
         ocultarModalAuth();
         actualizarEstadoConexionUI();
@@ -3331,7 +3336,7 @@
     function crearEstadoDatosVacio() {
       return {
         movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [],
-        wifi: [], recetas: [], papelera: [], semanaActual: ''
+        wifi: [], recetas: [], papelera: [], semanaActual: '', bienvenidaCompletada: ''
       };
     }
 
@@ -4273,6 +4278,7 @@
       }
       if (Array.isArray(data.recetas)) estadoApp.recetas = data.recetas;
       if (Array.isArray(data.papelera)) estadoApp.papelera = data.papelera;
+      if (data.bienvenidaCompletada === 'si') estadoApp.bienvenidaCompletada = 'si';
       if (data.semanaActual) estadoApp.semanaActual = data.semanaActual;
       if (data.hoy) estadoApp.hoy = data.hoy;
 
@@ -6427,8 +6433,11 @@ function renderMovimientos() {
     });
 
     function abrirBienvenidaModalSiCorresponde() {
-      if (estaAppInstalada() || esModoVentanaInstalada()) return;
       if (bienvenidaVista) return;
+      if (estaAppInstalada() || esModoVentanaInstalada() || document.referrer.startsWith('android-app://')) {
+        cambiarTab('bienvenida', false);
+        return;
+      }
       const overlay = document.getElementById('welcomeOverlay');
       if (!overlay) return;
       overlay.setAttribute('aria-hidden', 'false');
@@ -6440,7 +6449,7 @@ function renderMovimientos() {
       if (!overlay) return;
       overlay.classList.remove('visible');
       overlay.setAttribute('aria-hidden', 'true');
-      if (marcarVista) bienvenidaVista = true;
+      if (marcarVista) marcarBienvenidaCompletada();
     }
 
     function usarEnNavegadorDesdeBienvenida() {
@@ -6469,9 +6478,20 @@ function renderMovimientos() {
       cambiarTab('avisos', true);
     }
 
-    function entrarDesdeSeccionBienvenida() {
+    async function marcarBienvenidaCompletada() {
+      if (estadoApp.bienvenidaCompletada === 'si') return true;
+      estadoApp.bienvenidaCompletada = 'si';
+      const resultado = await enviarAccionServidor({}, {mostrarGuardando: false});
+      if (!resultado) { estadoApp.bienvenidaCompletada = ''; return false; }
       bienvenidaVista = true;
-      cambiarTab('avisos', true);
+      return true;
+    }
+
+    async function entrarDesdeSeccionBienvenida() {
+      const boton = document.querySelector('#vista-bienvenida .bienvenida-acciones button');
+      if (boton) boton.disabled = true;
+      try { if (await marcarBienvenidaCompletada()) cambiarTab('avisos', true); }
+      finally { if (boton) boton.disabled = false; }
     }
 
     (function gestionarTecladoMovil() {
