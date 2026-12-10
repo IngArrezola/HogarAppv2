@@ -504,55 +504,64 @@
       border-radius: var(--radius-sm);
     }
 
-    /* --- INDICADOR SUAVE GUARDANDO -> PALOMITA --- */
+    /* --- MODAL GUARDANDO -> PALOMITA --- */
     .save-pill-banner {
       position: fixed;
-      top: calc(64px + env(safe-area-inset-top, 0px));
-      left: 50%;
-      transform: translate3d(-50%, -14px, 0) scale(0.94);
+      inset: 0;
       z-index: 1020;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.48);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
-      color: #f8fafc;
-      font-size: var(--fs-xs);
-      font-weight: 700;
-      letter-spacing: 0.01em;
+      justify-content: center;
+      padding: var(--sp-4);
+      background: rgba(9, 13, 22, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.24s var(--ease-out-expo),
-                  transform 0.3s var(--ease-spring),
-                  border-color 0.28s ease,
-                  background 0.28s ease;
+      transition: opacity 0.26s var(--ease-out-expo);
     }
 
     .save-pill-banner.visible {
       opacity: 1;
-      transform: translate3d(-50%, 0, 0) scale(1);
+      pointer-events: auto;
     }
 
-    .save-pill-banner.saved {
-      border-color: rgba(74, 222, 128, 0.65);
-      background: rgba(15, 34, 25, 0.96);
+    .save-modal-box {
+      width: min(82vw, 290px);
+      padding: 22px var(--sp-5);
+      border-radius: var(--radius-lg);
+      background: rgba(30, 41, 59, 0.98);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-3);
+      color: #f8fafc;
+      font-size: var(--fs-md);
+      font-weight: 650;
+      text-align: center;
+      transform: translate3d(0, 10px, 0) scale(0.95);
+      transition: transform 0.28s var(--ease-out-expo), border-color 0.25s ease;
+    }
+
+    .save-pill-banner.visible .save-modal-box {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .save-pill-banner.saved .save-modal-box {
+      border-color: rgba(74, 222, 128, 0.55);
       color: #4ade80;
     }
 
-    .save-pill-banner.error {
+    .save-pill-banner.error .save-modal-box {
       border-color: rgba(248, 113, 113, 0.65);
-      background: rgba(38, 16, 20, 0.96);
       color: #f87171;
     }
 
     .save-pill-icon {
-      width: 18px;
-      height: 18px;
+      width: 44px;
+      height: 44px;
       position: relative;
       display: grid;
       place-items: center;
@@ -560,27 +569,29 @@
     }
 
     .save-pill-spinner {
-      width: 16px;
-      height: 16px;
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
-      border: 2.2px solid rgba(56, 189, 248, 0.24);
-      border-top-color: #38bdf8;
-      animation: girarCirculo 0.7s linear infinite;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      border: 3.5px solid rgba(148, 163, 184, 0.22);
+      border-top-color: var(--info);
+      animation: girarCirculo 0.75s linear infinite;
     }
 
     .save-pill-check {
-      position: absolute;
-      inset: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1.5px solid rgba(74, 222, 128, 0.65);
+      color: #4ade80;
       display: none;
       align-items: center;
       justify-content: center;
-      color: #4ade80;
     }
 
     .save-pill-check svg {
-      width: 16px;
-      height: 16px;
+      width: 22px;
+      height: 22px;
       stroke-dasharray: 24;
       stroke-dashoffset: 24;
       animation: trazarPalomita 0.36s var(--ease-out-expo) forwards;
@@ -596,7 +607,7 @@
 
     .save-pill-banner.saved .save-pill-check {
       display: flex;
-      animation: popCheck 0.3s var(--ease-spring);
+      animation: popCheck 0.28s var(--ease-spring);
     }
 
     .save-pill-banner.error .save-pill-spinner {
@@ -893,7 +904,7 @@
     }
 
     #vista-notas .lista-scroll {
-      max-height: calc(100dvh - 335px);
+      max-height: calc(100dvh - 390px);
       min-height: 180px;
       padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
       scroll-padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
@@ -1134,7 +1145,10 @@
 
     textarea {
       resize: vertical;
-      min-height: 74px;
+      min-height: 140px;
+      max-height: 320px;
+      overflow-y: auto;
+      line-height: 1.5;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
@@ -2248,17 +2262,19 @@
     </div>
   </header>
 
-  <!-- INDICADOR SUAVE DE GUARDADO -->
-  <div id="savePillBanner" class="save-pill-banner" role="status" aria-live="polite" aria-hidden="true">
-    <div class="save-pill-icon" aria-hidden="true">
-      <div class="save-pill-spinner"></div>
-      <div class="save-pill-check">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
+  <!-- MODAL DE GUARDADO -->
+  <div id="savePillBanner" class="save-pill-banner" role="dialog" aria-modal="true" aria-live="polite" aria-hidden="true">
+    <div class="save-modal-box">
+      <div class="save-pill-icon" aria-hidden="true">
+        <div class="save-pill-spinner"></div>
+        <div class="save-pill-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
       </div>
+      <span id="savePillLabel">Guardando...</span>
     </div>
-    <span id="savePillLabel">Guardando...</span>
   </div>
 
   <nav class="bottom-nav" aria-label="Navegación principal">
@@ -2748,7 +2764,7 @@
 
         <div class="section-toolbar">
           <span id="resumenDespensa" class="section-meta tabular"></span>
-          <button id="btnLimpiarDespensa" type="button" class="btn danger sm" onclick="confirmarLimpiar('despensa', this)">Limpiar Todo</button>
+          
         </div>
 
         <div id="listaDespensa" class="lista-scroll"></div>
@@ -2771,7 +2787,7 @@
 
         <div class="section-toolbar">
           <span id="resumenPendientes" class="section-meta tabular"></span>
-          <button id="btnLimpiarPendientes" type="button" class="btn danger sm" onclick="confirmarLimpiar('pendientes', this)">Limpiar Todo</button>
+          
         </div>
 
         <div id="listaPendientes" class="lista-scroll"></div>
@@ -2786,7 +2802,7 @@
           <div class="form-grid">
             <div class="field full">
               <label for="notaTexto">Nota</label>
-              <textarea id="notaTexto" enterkeyhint="done" placeholder="Escribe una nota..." oninput="this.value = capitalizarPalabras(this.value)"></textarea>
+              <textarea id="notaTexto" rows="5" maxlength="5000" placeholder="Escribe una nota..." oninput="this.value = capitalizarPalabras(this.value)"></textarea>
             </div>
             <button id="btnGuardarNota" type="button" class="btn full" onclick="agregarNota()">Guardar Nota</button>
           </div>
@@ -2794,7 +2810,7 @@
 
         <div class="section-toolbar">
           <span id="resumenNotas" class="section-meta tabular"></span>
-          <button id="btnLimpiarNotas" type="button" class="btn danger sm" onclick="confirmarLimpiar('notas', this)">Limpiar Todo</button>
+          
         </div>
 
         <div id="listaNotas" class="lista-scroll"></div>
@@ -3006,40 +3022,19 @@
             </div>
           </div>
 
-          <button id="btnDesplegarPerfil" type="button" class="btn full" onclick="toggleDesplegablePerfil()">
-            Cambiar Perfil
-          </button>
-
-          <div id="panelDesplegablePerfil" class="perfil-desplegable">
-            <div style="padding-top:10px; border-top:1px solid var(--border);">
-              <div class="sub" style="margin-bottom:8px; font-weight:650; color:var(--text-secondary);">
-                Selecciona o escribe el nombre del perfil:
-              </div>
-              <div class="perfil-chips-rapidos">
-                <button id="chipPerfilDaito" type="button" class="perfil-chip-opcion seleccionado-daito" onclick="prellenarPerfil('Daito')">
-                  <span style="font-size:0.65rem; opacity:0.8;">Perfil 1</span>
-                  <span>Daito</span>
-                </button>
-                <button id="chipPerfilBrenda" type="button" class="perfil-chip-opcion" onclick="prellenarPerfil('Brenda')">
-                  <span style="font-size:0.65rem; opacity:0.8;">Perfil 2</span>
-                  <span>Brenda</span>
-                </button>
-              </div>
-              <div class="form-grid" style="margin-top:0;">
-                <div class="field full">
-                  <label for="inputNombrePerfil">Nombre Del Perfil</label>
-                  <input
-                    id="inputNombrePerfil"
-                    type="text"
-                    enterkeyhint="done"
-                    placeholder="Escribe Daito o Brenda..."
-                    oninput="this.value = capitalizarPalabras(this.value); actualizarChipsPerfilDesdeInput(this.value)"
-                  />
-                </div>
-                <button id="btnEntrarPerfil" type="button" class="btn full" onclick="entrarAPerfil()">
-                  Entrar
-                </button>
-              </div>
+          <div style="padding-top:10px; border-top:1px solid var(--border);">
+            <div class="sub" style="margin-bottom:8px; font-weight:650; color:var(--text-secondary);">
+              Elige el perfil que deseas usar:
+            </div>
+            <div class="perfil-chips-rapidos" style="margin-bottom:0;">
+              <button id="chipPerfilDaito" type="button" class="perfil-chip-opcion seleccionado-daito" onclick="seleccionarYEntrarPerfil('Daito')">
+                <span style="font-size:0.65rem; opacity:0.8;">Perfil 1</span>
+                <span>Daito</span>
+              </button>
+              <button id="chipPerfilBrenda" type="button" class="perfil-chip-opcion" onclick="seleccionarYEntrarPerfil('Brenda')">
+                <span style="font-size:0.65rem; opacity:0.8;">Perfil 2</span>
+                <span>Brenda</span>
+              </button>
             </div>
           </div>
         </div>
@@ -3256,7 +3251,7 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbz6UNtbcP7lfBudFvU6SdfWQj6ABpPlMTbF3GnWeYPKDeiglAzh71Ocu66GCxHzGRt-/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbyY2O8jtolSTO6ohQrDdVNLoXGU6uniRrdUtSyMUMHAO70FtJIG4dtfCs3mdEElcjRnUA/exec'
     };
 
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
@@ -3855,7 +3850,7 @@
         input.value = capitalizarPalabras(formatearFechaTexto(iso));
       }
       cerrarPickers();
-      enfocarSiguienteCampoOBoton(input);
+      
     }
 
     function seleccionarHoyEnCalendario() {
@@ -3968,7 +3963,7 @@
       const input = document.getElementById('reglaHora');
       if (input) input.value = capitalizarPalabras(textoHora);
       cerrarPickers();
-      enfocarSiguienteCampoOBoton(input);
+      
     }
 
     function esModoVentanaInstalada() {
@@ -4776,13 +4771,7 @@
         return;
       }
 
-      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
-        const activo = document.activeElement;
-        if (activo && (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA')) {
-          e.preventDefault();
-          enfocarSiguienteCampoOBoton(activo);
-        }
-      }
+
     });
 
     document.addEventListener('click', e => {
@@ -5381,7 +5370,7 @@
               <div class="item-acciones">
                 <button type="button" class="btn secondary sm" onclick="editarPendiente(${p.fila})">Editar</button>
                 <button type="button" class="btn sm ${completado ? 'completado' : ''}" onclick="togglePendiente(${p.fila}, ${!completado})">
-                  ${completado ? '✓ Hecho' : 'Completar'}
+                  ${completado ? '✓ Hecho' : 'Hecho'}
                 </button>
               </div>
             </div>
@@ -5557,19 +5546,21 @@
         const fijada = Boolean(n.fijada);
         return `
           <div class="card compacta ${fijada ? 'nota-fijada' : ''}" data-item-idx="${idx}">
-            <div class="row" style="align-items:flex-start; flex-wrap:nowrap;">
-              <div style="flex:1; min-width:0;">
-                ${fijada ? '<div style="margin-bottom:4px;"><span class="badge b-warn">📌 Fijada</span></div>' : ''}
-                <div class="nota-texto">${escaparHtml(capitalizarPalabras(n.texto))}</div>
-                ${n.fecha ? `<div class="sub" style="margin-top:4px;">${escaparHtml(capitalizarPalabras(formatearFechaTexto(n.fecha)))}</div>` : ''}
+            <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
+              <div class="row" style="justify-content:space-between; align-items:center; gap:6px;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  ${fijada ? '<span class="badge b-warn">📌 Fijada</span>' : ''}
+                  ${n.fecha ? `<span class="sub">${escaparHtml(capitalizarPalabras(formatearFechaTexto(n.fecha)))}</span>` : ''}
+                </div>
+                <div class="item-acciones" style="flex-wrap:wrap; justify-content:flex-end;">
+                  <button type="button" class="btn secondary sm ${fijada ? 'fijada-activa' : ''}" onclick="toggleFijarNota(${n.fila}, ${!fijada})">
+                    ${fijada ? 'Desfijar' : 'Fijar'}
+                  </button>
+                  <button type="button" class="btn secondary sm" onclick="editarNota(${n.fila})">Editar</button>
+                  <button type="button" class="btn danger sm" onclick="eliminarNota(${n.fila}, this)">Eliminar</button>
+                </div>
               </div>
-              <div class="item-acciones" style="flex-direction:column; align-items:stretch;">
-                <button type="button" class="btn secondary sm ${fijada ? 'fijada-activa' : ''}" onclick="toggleFijarNota(${n.fila}, ${!fijada})">
-                  ${fijada ? 'Desfijar' : 'Fijar'}
-                </button>
-                <button type="button" class="btn secondary sm" onclick="editarNota(${n.fila})">Editar</button>
-                <button type="button" class="btn danger sm" onclick="eliminarNota(${n.fila}, this)">Eliminar</button>
-              </div>
+              <div class="nota-texto" style="width:100%; max-height:260px; overflow-y:auto; padding-right:2px;">${escaparHtml(capitalizarPalabras(n.texto))}</div>
             </div>
           </div>
         `;
@@ -6633,22 +6624,6 @@
       actualizarChipsPerfilDesdeInput(perfilActivo);
     }
 
-    function toggleDesplegablePerfil() {
-      const panel = document.getElementById('panelDesplegablePerfil');
-      const btn = document.getElementById('btnDesplegarPerfil');
-      if (!panel) return;
-      const abierto = panel.classList.toggle('abierto');
-      if (btn) btn.textContent = abierto ? 'Cerrar Opciones' : 'Cambiar Perfil';
-      if (abierto) {
-        const input = document.getElementById('inputNombrePerfil');
-        if (input) {
-          input.value = perfilActivo;
-          actualizarChipsPerfilDesdeInput(perfilActivo);
-          setTimeout(() => input.focus(), 120);
-        }
-      }
-    }
-
     function actualizarChipsPerfilDesdeInput(valor) {
       const norm = normalizarNombrePerfil(valor);
       const chipD = document.getElementById('chipPerfilDaito');
@@ -6657,12 +6632,11 @@
       if (chipB) chipB.classList.toggle('seleccionado-brenda', norm === 'Brenda');
     }
 
-    function prellenarPerfil(nombre) {
-      const input = document.getElementById('inputNombrePerfil');
-      if (input) {
-        input.value = nombre;
-        actualizarChipsPerfilDesdeInput(nombre);
-      }
+    async function seleccionarYEntrarPerfil(nombre) {
+      const nombreNormalizado = normalizarNombrePerfil(nombre);
+      if (!nombreNormalizado) return;
+      actualizarChipsPerfilDesdeInput(nombreNormalizado);
+      await entrarAPerfilConNombre(nombreNormalizado);
     }
 
     let timerAnimacionEntradaPerfil = null;
@@ -6704,15 +6678,8 @@
       }, 950);
     }
 
-    async function entrarAPerfil() {
-      const input = document.getElementById('inputNombrePerfil');
-      const nombreNormalizado = normalizarNombrePerfil(input ? input.value : '');
-
-      if (!nombreNormalizado) {
-        mostrarToast('Escribe Daito o Brenda');
-        if (input) input.focus();
-        return;
-      }
+    async function entrarAPerfilConNombre(nombreNormalizado) {
+      if (!nombreNormalizado) return;
 
       const cambioDePerfil = nombreNormalizado !== perfilActivo;
       perfilActivo = nombreNormalizado;
@@ -6724,11 +6691,6 @@
       cancelarEdicionPendiente();
       cancelarEdicionNota();
       actualizarUIPerfilActivo();
-
-      const panel = document.getElementById('panelDesplegablePerfil');
-      const btn = document.getElementById('btnDesplegarPerfil');
-      if (panel) panel.classList.remove('abierto');
-      if (btn) btn.textContent = 'Cambiar Perfil';
 
       mostrarAnimacionEntradaPerfil(perfilActivo);
 
