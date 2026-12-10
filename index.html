@@ -3711,6 +3711,14 @@
         .filter(m => m._avisoEval && m._avisoEval.cumple);
     }
 
+      return candidatos
+        .map(m => {
+          const evalRes = evaluarRequisitoAviso(m, ahora);
+          return { ...m, _avisoEval: evalRes };
+        })
+        .filter(m => m._avisoEval && m._avisoEval.cumple);
+    }
+
     function actualizarContadoresNavegacion() {
       const despensaPendientes = normalizarListaDespensa(estadoApp.despensa)
         .filter(i => !estaEliminado('despensa', i, 'producto') && i.estado !== 'Comprado').length;
