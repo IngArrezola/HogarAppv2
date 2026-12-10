@@ -2025,13 +2025,13 @@
     #inicioVerificando.salida { opacity: 0; pointer-events: none; }
     .arranque-contenido { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; transition: transform .42s ease; }
     #inicioVerificando.salida .arranque-contenido { transform: scale(1.035); }
-    .arranque-logo { width: 112px; height: 112px; border-radius: 29px; border: 1px solid #4ade80; background: #0b1220; display: grid; place-items: center; overflow: hidden; animation: arranquePulso 2s ease-in-out infinite; }
+    .arranque-logo { width: 112px; height: 112px; border-radius: 29px; border: 1px solid #4ade80; background: #0b1220; display: grid; place-items: center; overflow: hidden; animation: arranquePulso 2s ease-in-out infinite; will-change: transform; }
     .arranque-logo img { width: 100%; height: 100%; object-fit: cover; }
     .arranque-logo [hidden] { display: none !important; }
     .arranque-logo svg { width: 66px; height: 66px; color: #22e88a; }
     .arranque-marca { font-size: clamp(2rem, 8vw, 2.65rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.1; color: #f8fafc; }
     .arranque-marca span { color: #4ade80; }
-    .arranque-anillo { width: 34px; height: 34px; border: 3px solid #22c55e26; border-top-color: #4ade80; border-right-color: #22c55e; border-radius: 50%; margin-top: 18px; animation: girarCirculo .85s linear infinite; }
+    .arranque-anillo { width: 34px; height: 34px; border: 3px solid #22c55e26; border-top-color: #4ade80; border-right-color: #22c55e; border-radius: 50%; margin-top: 18px; animation: girarCirculo .85s linear infinite; will-change: transform; }
     .arranque-estado { color: #cbd5e1; font-size: .84rem; letter-spacing: .025em; }
     @keyframes arranquePulso { 0%,100% { box-shadow: 0 0 18px #22c55e40; transform: scale(1); } 50% { box-shadow: 0 0 38px #22c55e80; transform: scale(1.045); } }
     @media (prefers-reduced-motion: reduce) { #inicioVerificando, .arranque-contenido { transition: none; } .arranque-logo, .arranque-anillo { animation: none; } }
@@ -2039,7 +2039,12 @@
 </style>
 </head>
 <body class="sin-sesion">
-  <script>const inicioAnimacionArranque = performance.now();</script>
+  <script>
+    // Contar desde el primer fotograma visible, no desde el inicio del HTML.
+    const inicioAnimacionArranque = new Promise(resolve => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now())));
+    });
+  </script>
   <div id="inicioVerificando" role="status" aria-live="polite">
     <div class="arranque-contenido">
       <div class="arranque-logo" aria-hidden="true">
@@ -3114,11 +3119,12 @@
       }, exito ? 1150 : 1800);
     }
 
-    function cerrarPantallaArranque() {
+    async function cerrarPantallaArranque() {
       const pantalla = document.getElementById('inicioVerificando');
       if (!pantalla || pantalla.dataset.cerrando === 'true') return;
       pantalla.dataset.cerrando = 'true';
-      const restante = Math.max(0, 1000 - (performance.now() - inicioAnimacionArranque));
+      const inicioVisible = await inicioAnimacionArranque;
+      const restante = Math.max(0, 3000 - (performance.now() - inicioVisible));
       setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
         pantalla.classList.add('salida');
         pantalla.setAttribute('aria-hidden', 'true');
@@ -6535,6 +6541,7 @@ function renderMovimientos() {
       }
     });
     (async function init() {
+      await inicioAnimacionArranque;
       limpiarAlmacenamientoObsoleto();
       limpiarParametroActualizacionUrl();
       actualizarEstadoConexionUI();
