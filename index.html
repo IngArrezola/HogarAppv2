@@ -2015,10 +2015,41 @@
     .login-private {display:flex;align-items:center;justify-content:center;gap:7px;color:#86efac;font-size:.77rem;}
     .login-footer {margin-top:8px!important;font-size:.7rem;}
 
+
+    /* Pantalla de arranque HogarApp */
+    #inicioVerificando {
+      position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center;
+      padding: 24px; background: radial-gradient(ellipse at 50% 38%, #123c36 0%, #0f172a 48%, #0b1220 100%);
+      opacity: 1; transition: opacity .42s ease; overflow: hidden;
+    }
+    #inicioVerificando.salida { opacity: 0; pointer-events: none; }
+    .arranque-contenido { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; transition: transform .42s ease; }
+    #inicioVerificando.salida .arranque-contenido { transform: scale(1.035); }
+    .arranque-logo { width: 112px; height: 112px; border-radius: 29px; border: 1px solid #4ade80; background: #0b1220; display: grid; place-items: center; overflow: hidden; animation: arranquePulso 2s ease-in-out infinite; }
+    .arranque-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .arranque-logo [hidden] { display: none !important; }
+    .arranque-logo svg { width: 66px; height: 66px; color: #22e88a; }
+    .arranque-marca { font-size: clamp(2rem, 8vw, 2.65rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.1; color: #f8fafc; }
+    .arranque-marca span { color: #4ade80; }
+    .arranque-anillo { width: 34px; height: 34px; border: 3px solid #22c55e26; border-top-color: #4ade80; border-right-color: #22c55e; border-radius: 50%; margin-top: 18px; animation: girarCirculo .85s linear infinite; }
+    .arranque-estado { color: #cbd5e1; font-size: .84rem; letter-spacing: .025em; }
+    @keyframes arranquePulso { 0%,100% { box-shadow: 0 0 18px #22c55e40; transform: scale(1); } 50% { box-shadow: 0 0 38px #22c55e80; transform: scale(1.045); } }
+    @media (prefers-reduced-motion: reduce) { #inicioVerificando, .arranque-contenido { transition: none; } .arranque-logo, .arranque-anillo { animation: none; } }
+
 </style>
 </head>
 <body class="sin-sesion">
-  <div id="inicioVerificando" role="status" style="position:fixed;inset:0;z-index:900;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);color:var(--muted);"><div class="save-pill-spinner" aria-hidden="true"></div><span>Verificando sesión...</span></div>
+  <div id="inicioVerificando" role="status" aria-live="polite">
+    <div class="arranque-contenido">
+      <div class="arranque-logo" aria-hidden="true">
+        <img src="./img/HogarApp.jpeg" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+        <svg hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 14h6l-1 4h-4z"/></svg>
+      </div>
+      <div class="arranque-marca">Hogar<span>App</span></div>
+      <div class="arranque-anillo" aria-hidden="true"></div>
+      <span class="arranque-estado">Verificando sesión…</span>
+    </div>
+  </div>
 
   <header>
     <div class="brand">
@@ -3082,8 +3113,18 @@
       }, exito ? 1150 : 1800);
     }
 
+    function cerrarPantallaArranque() {
+      const pantalla = document.getElementById('inicioVerificando');
+      if (!pantalla || pantalla.classList.contains('salida')) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        pantalla.classList.add('salida');
+        pantalla.setAttribute('aria-hidden', 'true');
+        setTimeout(() => pantalla.remove(), 450);
+      }));
+    }
+
     function mostrarModalAuth(mensajeError = '') {
-      document.getElementById('inicioVerificando')?.remove();
+      cerrarPantallaArranque();
       const overlay = document.getElementById('authOverlay');
       const errEl = document.getElementById('authErrorMsg');
       if (errEl) errEl.textContent = mensajeError;
@@ -3094,7 +3135,7 @@
     }
 
     function ocultarModalAuth() {
-      document.getElementById('inicioVerificando')?.remove();
+      cerrarPantallaArranque();
       const overlay = document.getElementById('authOverlay');
       const errEl = document.getElementById('authErrorMsg');
       if (errEl) errEl.textContent = '';
