@@ -504,64 +504,55 @@
       border-radius: var(--radius-sm);
     }
 
-    /* --- MODAL GUARDANDO -> PALOMITA --- */
+    /* --- INDICADOR SUAVE GUARDANDO -> PALOMITA --- */
     .save-pill-banner {
       position: fixed;
-      inset: 0;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate3d(-50%, -14px, 0) scale(0.94);
       z-index: 1020;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: var(--sp-4);
-      background: rgba(9, 13, 22, 0.72);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      gap: 9px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      color: #f8fafc;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: 0.01em;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.26s var(--ease-out-expo);
+      transition: opacity 0.24s var(--ease-out-expo),
+                  transform 0.3s var(--ease-spring),
+                  border-color 0.28s ease,
+                  background 0.28s ease;
     }
 
     .save-pill-banner.visible {
       opacity: 1;
-      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
     }
 
-    .save-modal-box {
-      width: min(82vw, 290px);
-      padding: 22px var(--sp-5);
-      border-radius: var(--radius-lg);
-      background: rgba(30, 41, 59, 0.98);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--sp-3);
-      color: #f8fafc;
-      font-size: var(--fs-md);
-      font-weight: 650;
-      text-align: center;
-      transform: translate3d(0, 10px, 0) scale(0.95);
-      transition: transform 0.28s var(--ease-out-expo), border-color 0.25s ease;
-    }
-
-    .save-pill-banner.visible .save-modal-box {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-
-    .save-pill-banner.saved .save-modal-box {
-      border-color: rgba(74, 222, 128, 0.55);
+    .save-pill-banner.saved {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: rgba(15, 34, 25, 0.96);
       color: #4ade80;
     }
 
-    .save-pill-banner.error .save-modal-box {
+    .save-pill-banner.error {
       border-color: rgba(248, 113, 113, 0.65);
+      background: rgba(38, 16, 20, 0.96);
       color: #f87171;
     }
 
     .save-pill-icon {
-      width: 44px;
-      height: 44px;
+      width: 18px;
+      height: 18px;
       position: relative;
       display: grid;
       place-items: center;
@@ -569,29 +560,27 @@
     }
 
     .save-pill-spinner {
-      width: 44px;
-      height: 44px;
+      width: 16px;
+      height: 16px;
       border-radius: 999px;
-      border: 3.5px solid rgba(148, 163, 184, 0.22);
-      border-top-color: var(--info);
-      animation: girarCirculo 0.75s linear infinite;
+      border: 2.2px solid rgba(56, 189, 248, 0.24);
+      border-top-color: #38bdf8;
+      animation: girarCirculo 0.7s linear infinite;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     .save-pill-check {
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.18);
-      border: 1.5px solid rgba(74, 222, 128, 0.65);
-      color: #4ade80;
+      position: absolute;
+      inset: 0;
       display: none;
       align-items: center;
       justify-content: center;
+      color: #4ade80;
     }
 
     .save-pill-check svg {
-      width: 22px;
-      height: 22px;
+      width: 16px;
+      height: 16px;
       stroke-dasharray: 24;
       stroke-dashoffset: 24;
       animation: trazarPalomita 0.36s var(--ease-out-expo) forwards;
@@ -607,7 +596,7 @@
 
     .save-pill-banner.saved .save-pill-check {
       display: flex;
-      animation: popCheck 0.28s var(--ease-spring);
+      animation: popCheck 0.3s var(--ease-spring);
     }
 
     .save-pill-banner.error .save-pill-spinner {
@@ -904,7 +893,7 @@
     }
 
     #vista-notas .lista-scroll {
-      max-height: calc(100dvh - 390px);
+      max-height: calc(100dvh - 335px);
       min-height: 180px;
       padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
       scroll-padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
@@ -1145,10 +1134,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 140px;
-      max-height: 320px;
-      overflow-y: auto;
-      line-height: 1.5;
+      min-height: 74px;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
@@ -2262,19 +2248,17 @@
     </div>
   </header>
 
-  <!-- MODAL DE GUARDADO -->
-  <div id="savePillBanner" class="save-pill-banner" role="dialog" aria-modal="true" aria-live="polite" aria-hidden="true">
-    <div class="save-modal-box">
-      <div class="save-pill-icon" aria-hidden="true">
-        <div class="save-pill-spinner"></div>
-        <div class="save-pill-check">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
+  <!-- INDICADOR SUAVE DE GUARDADO -->
+  <div id="savePillBanner" class="save-pill-banner" role="status" aria-live="polite" aria-hidden="true">
+    <div class="save-pill-icon" aria-hidden="true">
+      <div class="save-pill-spinner"></div>
+      <div class="save-pill-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
       </div>
-      <span id="savePillLabel">Guardando...</span>
     </div>
+    <span id="savePillLabel">Guardando...</span>
   </div>
 
   <nav class="bottom-nav" aria-label="Navegación principal">
@@ -2764,7 +2748,7 @@
 
         <div class="section-toolbar">
           <span id="resumenDespensa" class="section-meta tabular"></span>
-          
+          <button id="btnLimpiarDespensa" type="button" class="btn danger sm" onclick="confirmarLimpiar('despensa', this)">Limpiar Todo</button>
         </div>
 
         <div id="listaDespensa" class="lista-scroll"></div>
@@ -2787,7 +2771,7 @@
 
         <div class="section-toolbar">
           <span id="resumenPendientes" class="section-meta tabular"></span>
-          
+          <button id="btnLimpiarPendientes" type="button" class="btn danger sm" onclick="confirmarLimpiar('pendientes', this)">Limpiar Todo</button>
         </div>
 
         <div id="listaPendientes" class="lista-scroll"></div>
@@ -2802,7 +2786,7 @@
           <div class="form-grid">
             <div class="field full">
               <label for="notaTexto">Nota</label>
-              <textarea id="notaTexto" rows="5" maxlength="5000" placeholder="Escribe una nota..." oninput="this.value = capitalizarPalabras(this.value)"></textarea>
+              <textarea id="notaTexto" enterkeyhint="done" placeholder="Escribe una nota..." oninput="this.value = capitalizarPalabras(this.value)"></textarea>
             </div>
             <button id="btnGuardarNota" type="button" class="btn full" onclick="agregarNota()">Guardar Nota</button>
           </div>
@@ -2810,7 +2794,7 @@
 
         <div class="section-toolbar">
           <span id="resumenNotas" class="section-meta tabular"></span>
-          
+          <button id="btnLimpiarNotas" type="button" class="btn danger sm" onclick="confirmarLimpiar('notas', this)">Limpiar Todo</button>
         </div>
 
         <div id="listaNotas" class="lista-scroll"></div>
@@ -3022,19 +3006,40 @@
             </div>
           </div>
 
-          <div style="padding-top:10px; border-top:1px solid var(--border);">
-            <div class="sub" style="margin-bottom:8px; font-weight:650; color:var(--text-secondary);">
-              Elige el perfil que deseas usar:
-            </div>
-            <div class="perfil-chips-rapidos" style="margin-bottom:0;">
-              <button id="chipPerfilDaito" type="button" class="perfil-chip-opcion seleccionado-daito" onclick="seleccionarYEntrarPerfil('Daito')">
-                <span style="font-size:0.65rem; opacity:0.8;">Perfil 1</span>
-                <span>Daito</span>
-              </button>
-              <button id="chipPerfilBrenda" type="button" class="perfil-chip-opcion" onclick="seleccionarYEntrarPerfil('Brenda')">
-                <span style="font-size:0.65rem; opacity:0.8;">Perfil 2</span>
-                <span>Brenda</span>
-              </button>
+          <button id="btnDesplegarPerfil" type="button" class="btn full" onclick="toggleDesplegablePerfil()">
+            Cambiar Perfil
+          </button>
+
+          <div id="panelDesplegablePerfil" class="perfil-desplegable">
+            <div style="padding-top:10px; border-top:1px solid var(--border);">
+              <div class="sub" style="margin-bottom:8px; font-weight:650; color:var(--text-secondary);">
+                Selecciona o escribe el nombre del perfil:
+              </div>
+              <div class="perfil-chips-rapidos">
+                <button id="chipPerfilDaito" type="button" class="perfil-chip-opcion seleccionado-daito" onclick="prellenarPerfil('Daito')">
+                  <span style="font-size:0.65rem; opacity:0.8;">Perfil 1</span>
+                  <span>Daito</span>
+                </button>
+                <button id="chipPerfilBrenda" type="button" class="perfil-chip-opcion" onclick="prellenarPerfil('Brenda')">
+                  <span style="font-size:0.65rem; opacity:0.8;">Perfil 2</span>
+                  <span>Brenda</span>
+                </button>
+              </div>
+              <div class="form-grid" style="margin-top:0;">
+                <div class="field full">
+                  <label for="inputNombrePerfil">Nombre Del Perfil</label>
+                  <input
+                    id="inputNombrePerfil"
+                    type="text"
+                    enterkeyhint="done"
+                    placeholder="Escribe Daito o Brenda..."
+                    oninput="this.value = capitalizarPalabras(this.value); actualizarChipsPerfilDesdeInput(this.value)"
+                  />
+                </div>
+                <button id="btnEntrarPerfil" type="button" class="btn full" onclick="entrarAPerfil()">
+                  Entrar
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3251,7 +3256,7 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbyY2O8jtolSTO6ohQrDdVNLoXGU6uniRrdUtSyMUMHAO70FtJIG4dtfCs3mdEElcjRnUA/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbz6UNtbcP7lfBudFvU6SdfWQj6ABpPlMTbF3GnWeYPKDeiglAzh71Ocu66GCxHzGRt-/exec'
     };
 
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
@@ -3453,36 +3458,45 @@
     let perfilActivo = obtenerPerfilGuardado();
 
     /* =========================================================================
-       AISLAMIENTO ESTRICTO POR PERFIL PARA PENDIENTES Y NOTAS
+       AISLAMIENTO ESTRICTO POR PERFIL PARA PENDIENTES Y NOTAS (100% EN LÍNEA)
        ========================================================================= */
-    function obtenerStorageKeyPrivado(nombrePerfil = perfilActivo) {
-      const norm = normalizarNombrePerfil(nombrePerfil) || 'Daito';
-      return `pwa_hogar_privado_${CONFIG_APP.scopeId}_${norm}`;
-    }
+    const BIENVENIDA_IMG_KEY = `pwa_hogar_img_bienvenida_${CONFIG_APP.scopeId}`;
+    const BIENVENIDA_IMG_URL = 'https://ingarrezola.github.io/HogarAppv2/img/pareja.jpg';
 
-    function leerDatosPrivadosLocales(nombrePerfil = perfilActivo) {
+    function aplicarImagenBienvenidaDesdeLocalStorage() {
+      const hero = document.querySelector('.bienvenida-hero');
+      const gradiente = 'linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.72) 55%, rgba(15, 23, 42, 0.94) 100%)';
+      let imgGuardada = '';
       try {
-        const raw = localStorage.getItem(obtenerStorageKeyPrivado(nombrePerfil));
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          return {
-            pendientes: Array.isArray(parsed.pendientes) ? parsed.pendientes : [],
-            notas: Array.isArray(parsed.notas) ? parsed.notas : []
-          };
+        imgGuardada = localStorage.getItem(BIENVENIDA_IMG_KEY) || '';
+      } catch (_) {}
+
+      if (imgGuardada && imgGuardada.startsWith('data:image/')) {
+        if (hero) {
+          hero.style.backgroundImage = `${gradiente}, url('${imgGuardada}')`;
         }
-      } catch (_) {}
-      return null;
-    }
+        return;
+      }
 
-    function guardarDatosPrivadosLocales(nombrePerfil = perfilActivo) {
-      try {
-        const norm = normalizarNombrePerfil(nombrePerfil) || 'Daito';
-        localStorage.setItem(obtenerStorageKeyPrivado(norm), JSON.stringify({
-          pendientes: (estadoApp.pendientes || []).map(p => ({ ...p, perfil: norm })),
-          notas: (estadoApp.notas || []).map(n => ({ ...n, perfil: norm }))
-        }));
-      } catch (_) {}
+      fetch(BIENVENIDA_IMG_URL)
+        .then(res => res.ok ? res.blob() : Promise.reject())
+        .then(blob => new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        }))
+        .then(dataUrl => {
+          if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+            try {
+              localStorage.setItem(BIENVENIDA_IMG_KEY, dataUrl);
+            } catch (_) {}
+            if (hero) {
+              hero.style.backgroundImage = `${gradiente}, url('${dataUrl}')`;
+            }
+          }
+        })
+        .catch(() => {});
     }
 
     function filtrarListaPorPerfilActivo(lista, nombrePerfil = perfilActivo) {
@@ -3527,7 +3541,8 @@
           'pwa_hogar_despensa_',
           'pwa_hogar_outbox_',
           'pwa_hogar_menu_semana_',
-          'pwa_hogar_recetas_custom_'
+          'pwa_hogar_recetas_custom_',
+          'pwa_hogar_privado_'
         ];
         Object.keys(localStorage).forEach(k => {
           if (prefijosObsoletos.some(pref => k.startsWith(pref))) {
@@ -3850,7 +3865,7 @@
         input.value = capitalizarPalabras(formatearFechaTexto(iso));
       }
       cerrarPickers();
-      
+      enfocarSiguienteCampoOBoton(input);
     }
 
     function seleccionarHoyEnCalendario() {
@@ -3963,7 +3978,7 @@
       const input = document.getElementById('reglaHora');
       if (input) input.value = capitalizarPalabras(textoHora);
       cerrarPickers();
-      
+      enfocarSiguienteCampoOBoton(input);
     }
 
     function esModoVentanaInstalada() {
@@ -4354,7 +4369,6 @@
 
       cargandoInicialActivo = false;
       filtrarEliminadosEnEstado();
-      guardarDatosPrivadosLocales(perfilActivo);
 
       renderTodo(true);
       actualizarEstadoConexionUI();
@@ -4771,7 +4785,13 @@
         return;
       }
 
-
+      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        const activo = document.activeElement;
+        if (activo && (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA')) {
+          e.preventDefault();
+          enfocarSiguienteCampoOBoton(activo);
+        }
+      }
     });
 
     document.addEventListener('click', e => {
@@ -5114,8 +5134,7 @@
       return '';
     }
 
-
-function renderMovimientos() {
+    function renderMovimientos() {
       const cont = document.getElementById('listaMovimientos');
       const banner = document.getElementById('bannerRecordatorioAvisos');
       const lista = obtenerAvisosElegibles();
@@ -5142,8 +5161,7 @@ function renderMovimientos() {
 
       cont.innerHTML = lista.map((m, idx) => {
         const evalAviso = m._avisoEval || { etiqueta: 'Aviso Activo', badgeClass: 'b-warn' };
-        const cuentaTxt = obtenerTextoRestanteAviso(m) || evalAviso.etiqueta;
-        const badgeClass = (evalAviso.motivo === '1h' || evalAviso.motivo === '0d') ? 'b-warn' : 'b-ok';
+        const cuentaTxt = obtenerTextoRestanteAviso(m);
         const claveRegla = escaparAttr(m.concepto);
         return `
           <div class="card compacta" data-item-idx="${idx}">
@@ -5151,7 +5169,8 @@ function renderMovimientos() {
               <div style="flex:1; min-width:0;">
                 <div class="row" style="justify-content:flex-start; gap:6px;">
                   <strong class="card-title">${escaparHtml(capitalizarPalabras(m.concepto))}</strong>
-                  ${cuentaTxt ? `<span class="badge ${badgeClass} tabular">${escaparHtml(cuentaTxt)}</span>` : ''}
+                  <span class="badge ${evalAviso.badgeClass}">${escaparHtml(evalAviso.etiqueta)}</span>
+                  ${cuentaTxt ? `<span class="badge b-ok tabular">${escaparHtml(cuentaTxt)}</span>` : ''}
                 </div>
                 <div class="fechas-aviso-linea">
                   <b>Fecha:</b> ${escaparHtml(capitalizarPalabras(formatearFechaTexto(m.fechaEvento)))}${m.horaEvento ? ` · <b>Hora:</b> ${escaparHtml(capitalizarPalabras(m.horaEvento))}` : ''}
@@ -5164,7 +5183,7 @@ function renderMovimientos() {
       }).join('');
     }
 
-       function animarSalidaYQuitar(btnEl, callback) {
+    function animarSalidaYQuitar(btnEl, callback) {
       const card = btnEl ? btnEl.closest('.card') : null;
       if (!card) return callback();
       card.style.maxHeight = card.offsetHeight + 'px';
@@ -5371,7 +5390,7 @@ function renderMovimientos() {
               <div class="item-acciones">
                 <button type="button" class="btn secondary sm" onclick="editarPendiente(${p.fila})">Editar</button>
                 <button type="button" class="btn sm ${completado ? 'completado' : ''}" onclick="togglePendiente(${p.fila}, ${!completado})">
-                  ${completado ? '✓ Hecho' : 'Hecho'}
+                  ${completado ? '✓ Hecho' : 'Completar'}
                 </button>
               </div>
             </div>
@@ -5413,8 +5432,7 @@ function renderMovimientos() {
           p.perfil = perfilActivo;
         }
         cancelarEdicionPendiente();
-        guardarDatosPrivadosLocales(perfilActivo);
-        renderPendientes();
+          renderPendientes();
         actualizarContadoresNavegacion();
 
         if (fila > 0) {
@@ -5445,7 +5463,6 @@ function renderMovimientos() {
         perfil: perfilActivo
       };
       estadoApp.pendientes.push(nuevoPendiente);
-      guardarDatosPrivadosLocales(perfilActivo);
 
       document.getElementById('pendienteTexto').value = '';
       renderPendientes();
@@ -5468,8 +5485,7 @@ function renderMovimientos() {
               aplicarRespuestaUnificada(data);
             } else if (data && data.fila) {
               nuevoPendiente.fila = Number(data.fila);
-              guardarDatosPrivadosLocales(perfilActivo);
-              renderPendientes();
+                      renderPendientes();
             } else {
               cargarEstado(true, false);
             }
@@ -5486,8 +5502,7 @@ function renderMovimientos() {
       if (completado) {
         marcarEliminado('pendientes', fila);
         estadoApp.pendientes.splice(idx, 1);
-        guardarDatosPrivadosLocales(perfilActivo);
-        renderPendientes();
+          renderPendientes();
         actualizarContadoresNavegacion();
         mostrarToast('✓ Pendiente completado');
         if (fila > 0) {
@@ -5497,7 +5512,6 @@ function renderMovimientos() {
       }
 
       p.estado = 'Pendiente';
-      guardarDatosPrivadosLocales(perfilActivo);
       renderPendientes();
       actualizarContadoresNavegacion();
 
@@ -5512,7 +5526,6 @@ function renderMovimientos() {
       items.forEach(p => marcarEliminado('pendientes', p.fila));
       estadoApp.pendientes = [];
       cancelarEdicionPendiente();
-      guardarDatosPrivadosLocales(perfilActivo);
       renderPendientes();
       actualizarContadoresNavegacion();
       mostrarToast('Pendientes movidos a papelera');
@@ -5547,21 +5560,19 @@ function renderMovimientos() {
         const fijada = Boolean(n.fijada);
         return `
           <div class="card compacta ${fijada ? 'nota-fijada' : ''}" data-item-idx="${idx}">
-            <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
-              <div class="row" style="justify-content:space-between; align-items:center; gap:6px;">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  ${fijada ? '<span class="badge b-warn">📌 Fijada</span>' : ''}
-                  ${n.fecha ? `<span class="sub">${escaparHtml(capitalizarPalabras(formatearFechaTexto(n.fecha)))}</span>` : ''}
-                </div>
-                <div class="item-acciones" style="flex-wrap:wrap; justify-content:flex-end;">
-                  <button type="button" class="btn secondary sm ${fijada ? 'fijada-activa' : ''}" onclick="toggleFijarNota(${n.fila}, ${!fijada})">
-                    ${fijada ? 'Desfijar' : 'Fijar'}
-                  </button>
-                  <button type="button" class="btn secondary sm" onclick="editarNota(${n.fila})">Editar</button>
-                  <button type="button" class="btn danger sm" onclick="eliminarNota(${n.fila}, this)">Eliminar</button>
-                </div>
+            <div class="row" style="align-items:flex-start; flex-wrap:nowrap;">
+              <div style="flex:1; min-width:0;">
+                ${fijada ? '<div style="margin-bottom:4px;"><span class="badge b-warn">📌 Fijada</span></div>' : ''}
+                <div class="nota-texto">${escaparHtml(capitalizarPalabras(n.texto))}</div>
+                ${n.fecha ? `<div class="sub" style="margin-top:4px;">${escaparHtml(capitalizarPalabras(formatearFechaTexto(n.fecha)))}</div>` : ''}
               </div>
-              <div class="nota-texto" style="width:100%; max-height:260px; overflow-y:auto; padding-right:2px;">${escaparHtml(capitalizarPalabras(n.texto))}</div>
+              <div class="item-acciones" style="flex-direction:column; align-items:stretch;">
+                <button type="button" class="btn secondary sm ${fijada ? 'fijada-activa' : ''}" onclick="toggleFijarNota(${n.fila}, ${!fijada})">
+                  ${fijada ? 'Desfijar' : 'Fijar'}
+                </button>
+                <button type="button" class="btn secondary sm" onclick="editarNota(${n.fila})">Editar</button>
+                <button type="button" class="btn danger sm" onclick="eliminarNota(${n.fila}, this)">Eliminar</button>
+              </div>
             </div>
           </div>
         `;
@@ -5592,7 +5603,6 @@ function renderMovimientos() {
       if (!n) return;
 
       n.fijada = Boolean(fijada);
-      guardarDatosPrivadosLocales(perfilActivo);
       renderNotas();
       actualizarContadoresNavegacion();
       mostrarToast(fijada ? 'Nota fijada arriba' : 'Nota desfijada');
@@ -5616,8 +5626,7 @@ function renderMovimientos() {
           n.perfil = perfilActivo;
         }
         cancelarEdicionNota();
-        guardarDatosPrivadosLocales(perfilActivo);
-        renderNotas();
+          renderNotas();
         actualizarContadoresNavegacion();
 
         if (fila > 0) {
@@ -5650,7 +5659,6 @@ function renderMovimientos() {
         perfil: perfilActivo
       };
       estadoApp.notas.unshift(nuevaNota);
-      guardarDatosPrivadosLocales(perfilActivo);
 
       document.getElementById('notaTexto').value = '';
       renderNotas();
@@ -5674,8 +5682,7 @@ function renderMovimientos() {
               aplicarRespuestaUnificada(data);
             } else if (data && data.fila) {
               nuevaNota.fila = Number(data.fila);
-              guardarDatosPrivadosLocales(perfilActivo);
-              renderNotas();
+                      renderNotas();
             } else {
               cargarEstado(true, false);
             }
@@ -5697,8 +5704,7 @@ function renderMovimientos() {
           animarSalidaYQuitar(btnEl, () => {
             if (idx >= 0) estadoApp.notas.splice(idx, 1);
             if (notaEditandoFila === fila) cancelarEdicionNota();
-            guardarDatosPrivadosLocales(perfilActivo);
-            renderNotas();
+                  renderNotas();
             actualizarContadoresNavegacion();
             mostrarToast('Nota movida a papelera');
             if (n.fila > 0) {
@@ -5715,7 +5721,6 @@ function renderMovimientos() {
       items.forEach(n => marcarEliminado('notas', n.fila));
       estadoApp.notas = [];
       cancelarEdicionNota();
-      guardarDatosPrivadosLocales(perfilActivo);
       renderNotas();
       actualizarContadoresNavegacion();
       mostrarToast('Notas movidas a papelera');
@@ -6428,15 +6433,13 @@ function renderMovimientos() {
         const perfilItem = normalizarNombrePerfil(datos.perfil || perfilActivo) || perfilActivo;
         if (perfilItem === perfilActivo) {
           estadoApp.pendientes.push({ fila: tempIdCounter--, texto: datos.texto, estado: datos.estado || 'Pendiente', perfil: perfilActivo });
-          guardarDatosPrivadosLocales(perfilActivo);
-        }
+            }
       } else if (item.categoria === 'notas' && datos.texto) {
         if (!Array.isArray(estadoApp.notas)) estadoApp.notas = [];
         const perfilItem = normalizarNombrePerfil(datos.perfil || perfilActivo) || perfilActivo;
         if (perfilItem === perfilActivo) {
           estadoApp.notas.unshift({ fila: tempIdCounter--, texto: datos.texto, fecha: datos.fecha || '', fijada: Boolean(datos.fijada), perfil: perfilActivo });
-          guardarDatosPrivadosLocales(perfilActivo);
-        }
+            }
       } else if (item.categoria === 'wifi' && datos.nombre) {
         if (!Array.isArray(estadoApp.wifi)) estadoApp.wifi = [];
         estadoApp.wifi.push({ fila: tempIdCounter--, nombre: datos.nombre, contrasena: datos.contrasena || '', nota: datos.nota || '' });
@@ -6625,6 +6628,22 @@ function renderMovimientos() {
       actualizarChipsPerfilDesdeInput(perfilActivo);
     }
 
+    function toggleDesplegablePerfil() {
+      const panel = document.getElementById('panelDesplegablePerfil');
+      const btn = document.getElementById('btnDesplegarPerfil');
+      if (!panel) return;
+      const abierto = panel.classList.toggle('abierto');
+      if (btn) btn.textContent = abierto ? 'Cerrar Opciones' : 'Cambiar Perfil';
+      if (abierto) {
+        const input = document.getElementById('inputNombrePerfil');
+        if (input) {
+          input.value = perfilActivo;
+          actualizarChipsPerfilDesdeInput(perfilActivo);
+          setTimeout(() => input.focus(), 120);
+        }
+      }
+    }
+
     function actualizarChipsPerfilDesdeInput(valor) {
       const norm = normalizarNombrePerfil(valor);
       const chipD = document.getElementById('chipPerfilDaito');
@@ -6633,11 +6652,12 @@ function renderMovimientos() {
       if (chipB) chipB.classList.toggle('seleccionado-brenda', norm === 'Brenda');
     }
 
-    async function seleccionarYEntrarPerfil(nombre) {
-      const nombreNormalizado = normalizarNombrePerfil(nombre);
-      if (!nombreNormalizado) return;
-      actualizarChipsPerfilDesdeInput(nombreNormalizado);
-      await entrarAPerfilConNombre(nombreNormalizado);
+    function prellenarPerfil(nombre) {
+      const input = document.getElementById('inputNombrePerfil');
+      if (input) {
+        input.value = nombre;
+        actualizarChipsPerfilDesdeInput(nombre);
+      }
     }
 
     let timerAnimacionEntradaPerfil = null;
@@ -6679,8 +6699,15 @@ function renderMovimientos() {
       }, 950);
     }
 
-    async function entrarAPerfilConNombre(nombreNormalizado) {
-      if (!nombreNormalizado) return;
+    async function entrarAPerfil() {
+      const input = document.getElementById('inputNombrePerfil');
+      const nombreNormalizado = normalizarNombrePerfil(input ? input.value : '');
+
+      if (!nombreNormalizado) {
+        mostrarToast('Escribe Daito o Brenda');
+        if (input) input.focus();
+        return;
+      }
 
       const cambioDePerfil = nombreNormalizado !== perfilActivo;
       perfilActivo = nombreNormalizado;
@@ -6693,12 +6720,16 @@ function renderMovimientos() {
       cancelarEdicionNota();
       actualizarUIPerfilActivo();
 
+      const panel = document.getElementById('panelDesplegablePerfil');
+      const btn = document.getElementById('btnDesplegarPerfil');
+      if (panel) panel.classList.remove('abierto');
+      if (btn) btn.textContent = 'Cambiar Perfil';
+
       mostrarAnimacionEntradaPerfil(perfilActivo);
 
       if (cambioDePerfil) {
-        const datosPrivados = leerDatosPrivadosLocales(perfilActivo);
-        estadoApp.pendientes = datosPrivados ? datosPrivados.pendientes : [];
-        estadoApp.notas = datosPrivados ? datosPrivados.notas : [];
+        estadoApp.pendientes = [];
+        estadoApp.notas = [];
         cargandoInicialActivo = true;
         renderPendientes();
         renderNotas();
@@ -6749,12 +6780,7 @@ function renderMovimientos() {
       await verificarEstadoInstalacionSistema();
       generarMenuSemanalAleatorio(false);
 
-      /* Precargar pendientes y notas locales del perfil activo si existen */
-      const datosPrivadosIniciales = leerDatosPrivadosLocales(perfilActivo);
-      if (datosPrivadosIniciales) {
-        estadoApp.pendientes = datosPrivadosIniciales.pendientes;
-        estadoApp.notas = datosPrivadosIniciales.notas;
-      }
+      aplicarImagenBienvenidaDesdeLocalStorage();
 
       let primeraVez = false;
       try {
