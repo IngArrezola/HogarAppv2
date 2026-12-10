@@ -2463,7 +2463,7 @@
             Recupera elementos eliminados durante 30 días o vacía la papelera.
           </div>
       <div class="tutorial-item"><div class="tutorial-item-head"><strong>Cuenta</strong></div>Consulta tu nombre, correo, foto de Google y estado de guardado. Tus datos se guardan en el espacio oculto de tu Drive.</div>
-          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Descarga la versión reciente y conserva la sesión mientras el permiso de Google siga vigente.</div>
+          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Sincroniza los datos sin recargar. La opción Recargar versión conserva la autorización vigente en la misma ventana.</div>
         </div>
       <div class="tutorial-actions">
         <button type="button" class="btn" onclick="cerrarTutorialYEntrar()">Entendido</button>
@@ -2939,7 +2939,7 @@
             Recupera elementos eliminados durante 30 días o vacía la papelera.
           </div>
         <div class="tutorial-item"><div class="tutorial-item-head"><strong>Cuenta</strong></div>Consulta tu nombre, correo, foto de Google y estado de guardado. Tus datos se guardan en el espacio oculto de tu Drive.</div>
-          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Descarga la versión reciente y conserva la sesión mientras el permiso de Google siga vigente.</div>
+          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Sincroniza los datos sin recargar. La opción Recargar versión conserva la autorización vigente en la misma ventana.</div>
         </div>
       </section>
 
@@ -2956,7 +2956,7 @@
           <div>
             <strong class="card-title" style="margin-bottom:4px;">Actualizar Aplicación</strong>
             <p class="sub" style="margin:0;">
-              Presiona El Botón Para Buscar Actualizaciones Del Sistema.
+              Sincroniza tus datos de Google Drive sin cerrar la sesión. También puedes recargar la versión de la aplicación.
             </p>
           </div>
           <button id="btnEjecutarActualizarApp" type="button" class="btn" onclick="ejecutarActualizarApp()">
@@ -2966,8 +2966,9 @@
               <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"></path>
               <path d="M21 3v5h-5"></path>
             </svg>
-            <span>Actualizar App</span>
+            <span>Actualizar datos</span>
           </button>
+          <button type="button" class="btn secondary" onclick="recargarVersionHogar()">Recargar versión de la app</button>
         </div>
 
         <div class="card compacta" style="margin-top:10px;">
@@ -3022,6 +3023,12 @@
     const GOOGLE_DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
     const GOOGLE_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
 
+    const SESSION_KEY = 'hogar_session_tab_v2';
+    const ACCOUNT_HINT_KEY = 'hogar_google_hint_v2';
+    function recordarSesionGoogle(respuesta) {
+      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({access_token: googleAccessToken, expires_at: googleTokenExpiresAt, scope: respuesta.scope || GOOGLE_SCOPES})); localStorage.setItem(ACCOUNT_HINT_KEY, cuentaGoogle.email); } catch (_) {}
+    }
+    function borrarSesionGuardada() { try { sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem('hogar_update_once'); } catch (_) {} }
     let googleAccessToken = '';
     let googleTokenExpiresAt = 0;
     let googleTokenClient = null;
@@ -3143,7 +3150,8 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Conectando con Google...'; }
       try {
         // requestAccessToken se ejecuta directamente desde el clic del usuario.
-        googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+        let hint = ''; try { hint = localStorage.getItem(ACCOUNT_HINT_KEY) || ''; } catch (_) {}
+        googleTokenClient.requestAccessToken(hint ? { prompt: '', hint } : { prompt: 'select_account' });
       } catch (error) {
         mostrarModalAuth(error && error.message ? error.message : 'No fue posible iniciar sesión con Google.');
         if (btn) { btn.disabled = false; btn.textContent = 'Continuar con Google'; }
@@ -3184,11 +3192,13 @@
 
         const datos = await apiGet({ action: 'estado', _t: Date.now() });
         aplicarRespuestaUnificada(datos);
+        recordarSesionGoogle(respuesta);
         ocultarModalAuth();
         actualizarEstadoConexionUI();
         abrirBienvenidaModalSiCorresponde();
         mostrarToast('Sesión iniciada');
       } catch (error) {
+        borrarSesionGuardada();
         googleAccessToken = '';
         cuentaGoogle = null;
         usuarioActivo = '';
@@ -3210,7 +3220,8 @@
 
     async function cerrarSesionGoogle() {
       await colaSyncRed;
-      sessionStorage.removeItem('hogar_update_once');
+      borrarSesionGuardada();
+      try { localStorage.removeItem(ACCOUNT_HINT_KEY); } catch (_) {}
       const tokenAnterior = googleAccessToken;
       googleAccessToken = '';
       cuentaGoogle = null;
@@ -3253,6 +3264,7 @@
       const headers = Object.assign({}, opciones.headers || {}, { Authorization: `Bearer ${googleAccessToken}` });
       const respuesta = await fetch(url, Object.assign({}, opciones, { headers, cache: 'no-store' }));
       if (respuesta.status === 401) {
+        borrarSesionGuardada();
         googleAccessToken = '';
         cuentaGoogle = null;
         driveDataFileId = null;
@@ -4337,22 +4349,43 @@
 
     async function ejecutarActualizarApp() {
       if (actualizandoEnCurso || !navigator.onLine) return;
-      if (!googleAccessToken || googleTokenExpiresAt <= Date.now() + 30000) return mostrarToast('Renueva tu sesión antes de actualizar.');
+      if (!googleAccessToken || googleTokenExpiresAt <= Date.now() + 30000) return mostrarModalAuth('Renueva tu autorización de Google para sincronizar.');
       actualizandoEnCurso = true;
-      iniciarAnimacionEstado('Actualizando...');
+      iniciarAnimacionEstado('Sincronizando datos...');
       try {
         await colaSyncRed;
-        await limpiarCachesYServiceWorker();
-        sessionStorage.setItem('hogar_update_once', JSON.stringify({access_token: googleAccessToken, expires_at: googleTokenExpiresAt, scope: GOOGLE_SCOPES}));
+        const revision = revisionEscritura;
+        const token = googleAccessToken;
+        const datos = await apiGet({action:'estado', _t:Date.now()});
+        if (revision !== revisionEscritura || escriturasActivasCount || token !== googleAccessToken) throw new Error('Hay cambios en curso. Intenta nuevamente.');
+        aplicarRespuestaUnificada(datos);
+        ultimoCargaServidorMs = Date.now();
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration(location.href);
+          if (reg) await reg.update().catch(() => {});
+        }
+        finalizarAnimacionEstado('Datos actualizados');
+      } catch (error) {
+        finalizarAnimacionEstado('No se pudo actualizar');
+        mostrarToast(error.message);
+      } finally { actualizandoEnCurso = false; }
+    }
+
+    async function recargarVersionHogar() {
+      if (actualizandoEnCurso || !navigator.onLine) return;
+      if (!googleAccessToken || googleTokenExpiresAt <= Date.now() + 30000) return mostrarModalAuth('Renueva tu autorización antes de actualizar la versión.');
+      actualizandoEnCurso = true;
+      try {
+        await colaSyncRed;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({access_token:googleAccessToken, expires_at:googleTokenExpiresAt, scope:GOOGLE_SCOPES}));
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration(location.href);
+          if (reg) await reg.update().catch(() => {});
+        }
         const url = new URL(location.href);
         url.searchParams.set('_upd', Date.now().toString());
         location.replace(url.toString());
-      } catch (error) {
-        sessionStorage.removeItem('hogar_update_once');
-        actualizandoEnCurso = false;
-        finalizarAnimacionEstado('No se pudo actualizar');
-        mostrarToast(error.message);
-      }
+      } catch(error) { actualizandoEnCurso = false; mostrarToast(error.message); }
     }
 
     function enviarAccionServidor(payload, opciones = {}) {
@@ -6470,11 +6503,11 @@ function renderMovimientos() {
       if (CONFIG_APP.googleClientId && !CONFIG_APP.googleClientId.startsWith('PON_AQUI')) {
         try {
           await prepararClienteGoogle();
-          const traslado = sessionStorage.getItem('hogar_update_once');
+          const traslado = sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem('hogar_update_once');
           sessionStorage.removeItem('hogar_update_once');
           if (traslado) {
             const token = JSON.parse(traslado);
-            if (token.expires_at > Date.now()) await procesarRespuestaGoogle({...token, expires_in: (token.expires_at - Date.now()) / 1000});
+            if (token.expires_at > Date.now() + 30000) await procesarRespuestaGoogle({...token, expires_in: (token.expires_at - Date.now()) / 1000}); else borrarSesionGuardada();
           }
         } catch (error) {
           mostrarModalAuth(error && error.message ? error.message : 'No se pudo preparar el inicio de sesión de Google.');
