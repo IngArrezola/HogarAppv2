@@ -1999,7 +1999,23 @@
     body.sin-conexion #sheetBackdrop { visibility: hidden !important; pointer-events: none !important; }
 
     .hidden { display: none !important; }
-  </style>
+  
+    #authOverlay {background: radial-gradient(ellipse at 15% 5%, #164e63 0%, transparent 48%), radial-gradient(ellipse at 95% 95%, #14532d66 0%, transparent 45%), #0b1220; overflow-y:auto;}
+    #authOverlay .login-card {width:min(100%,410px); padding:36px 26px 24px; border-radius:28px; background:linear-gradient(150deg,#1e293bf5,#111827); border:1px solid #47556988; gap:10px; margin:auto; box-shadow:0 28px 90px #0007;}
+    .login-logo {width:84px;height:84px;object-fit:cover;border-radius:24px;box-shadow:0 8px 30px #0005;margin-bottom:10px;}
+    .login-eyebrow {font-size:.64rem;letter-spacing:.14em;font-weight:750;color:#86efac;}
+    .login-card h2 {font-size:2.25rem;letter-spacing:-.05em;margin:0;line-height:1.15;}
+    .login-card h3 {font-size:1.15rem;margin:0;}
+    .login-card p {margin:0;}
+    .login-desc {color:#cbd5e1;max-width:280px;font-size:.9rem;}
+    .login-divider {height:1px;background:#47556966;width:100%;margin:14px 0;}
+    #authErrorMsg:empty {display:none;}
+    #btnValidarAuth {width:100%;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:12px;min-height:52px;margin:12px 0;gap:12px;font-size:.95rem;}
+    #btnValidarAuth::before {content:'';width:20px;height:20px;flex:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%234285F4' d='M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9z'/%3E%3Cpath fill='%2334A853' d='M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20 20 0 0 0 24 44z'/%3E%3Cpath fill='%23FBBC05' d='M12.6 27.9a12 12 0 0 1 0-7.8v-5.2H5.8a20 20 0 0 0 0 18.2z'/%3E%3Cpath fill='%23EA4335' d='M24 11.7c3 0 5.6 1 7.7 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.8 14.9l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4z'/%3E%3C/svg%3E");}
+    .login-private {display:flex;align-items:center;justify-content:center;gap:7px;color:#86efac;font-size:.77rem;}
+    .login-footer {margin-top:8px!important;font-size:.7rem;}
+
+</style>
 </head>
 <body>
 
@@ -2454,17 +2470,18 @@
   </div>
 
   <div id="authOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="auth-box">
-      <div class="auth-lock-icon" aria-hidden="true" style="font-size:1.55rem; font-weight:800; background:#fff; color:#4285f4; border-color:#e2e8f0;">G</div>
-      <h2 class="welcome-title" style="margin:0;">Iniciar Sesión</h2>
-      <p class="welcome-desc" style="margin:0;">
-        Accede con tu cuenta de Google. Tus datos se guardarán en un archivo privado de tu Google Drive.
-      </p>
+    <div class="auth-box login-card">
+      <img class="login-logo" src="./img/HogarApp.jpeg" alt="HogarApp">
+      <span class="login-eyebrow">TU HOGAR, EN UN SOLO LUGAR</span>
+      <h2 id="loginTitulo">HogarApp</h2>
+      <p class="login-desc">Organiza tu día, tus pendientes y todo lo que importa en casa.</p>
+      <div class="login-divider"></div>
+      <h3>Bienvenido</h3>
+      <p class="sub">Inicia sesión para acceder a tu espacio personal.</p>
       <div id="authErrorMsg" class="auth-error-msg" role="alert"></div>
-      <button id="btnValidarAuth" type="button" class="btn full" onclick="iniciarSesionGoogle()">
-        Continuar con Google
-      </button>
-      <p class="sub" style="margin:0; text-align:center;">HogarApp necesita conexión a internet para iniciar sesión y guardar cambios.</p>
+      <button id="btnValidarAuth" type="button" class="btn full" onclick="iniciarSesionGoogle()">Continuar con Google</button>
+      <div class="login-private"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Datos privados en tu Google Drive</div>
+      <p class="sub login-footer">Conexión a internet necesaria</p>
     </div>
   </div>
 
@@ -2999,7 +3016,7 @@
 
     const GOOGLE_DRIVE_API = 'https://www.googleapis.com/drive/v3';
     const GOOGLE_DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
-    const GOOGLE_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file';
+    const GOOGLE_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata';
 
     let googleAccessToken = '';
     let googleTokenClient = null;
@@ -3134,8 +3151,8 @@
         if (!respuesta || respuesta.error || !respuesta.access_token) {
           throw new Error(respuesta && respuesta.error_description ? respuesta.error_description : 'Google no autorizó el acceso.');
         }
-        if (!google.accounts.oauth2.hasGrantedAllScopes(respuesta, 'https://www.googleapis.com/auth/drive.file')) {
-          throw new Error('Autoriza el permiso de Google Drive para guardar tus datos.');
+        if (!google.accounts.oauth2.hasGrantedAllScopes(respuesta, 'https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/drive.appdata')) {
+          throw new Error('Autoriza los permisos de Google Drive y datos de aplicación para guardar tus datos.');
         }
         googleAccessToken = respuesta.access_token;
 
@@ -3277,25 +3294,37 @@
     async function buscarOCrearArchivoDrive() {
       if (driveDataFileId) return driveDataFileId;
       const consulta = `name = '${CONFIG_APP.driveFileName}' and trashed = false`;
-      const urlLista = `${GOOGLE_DRIVE_API}/files?q=${encodeURIComponent(consulta)}&spaces=drive&pageSize=10&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)`;
-      const listaResponse = await driveFetch(urlLista);
-      const listaDatos = await listaResponse.json();
-      const archivos = Array.isArray(listaDatos.files) ? listaDatos.files : [];
-
-      if (archivos.length) {
-        driveDataFileId = archivos[0].id;
+      async function listar(espacio) {
+        const respuesta = await driveFetch(`${GOOGLE_DRIVE_API}/files?q=${encodeURIComponent(consulta)}&spaces=${espacio}&pageSize=10&fields=files(id,name,modifiedTime)`);
+        const datos = await respuesta.json();
+        return (datos.files || []).sort((a,b) => String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
+      }
+      const ocultos = await listar('appDataFolder');
+      if (ocultos.length) {
+        driveDataFileId = ocultos[0].id;
         return driveDataFileId;
       }
-
-      const crearResponse = await driveFetch(`${GOOGLE_DRIVE_API}/files?fields=id,name,mimeType`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: CONFIG_APP.driveFileName, mimeType: 'application/json' })
-      });
-      const archivoCreado = await crearResponse.json();
-      if (!archivoCreado.id) throw new Error('Google Drive no devolvió el identificador del archivo de datos.');
-      driveDataFileId = archivoCreado.id;
-      await guardarEstadoEnDrive();
+      // Migración: leer el archivo anterior sin modificarlo ni eliminarlo.
+      const anteriores = await listar('drive');
+      let estadoInicial = crearEstadoDatosVacio();
+      if (anteriores.length) {
+        const respuesta = await driveFetch(`${GOOGLE_DRIVE_API}/files/${encodeURIComponent(anteriores[0].id)}?alt=media`);
+        const texto = await respuesta.text();
+        if (texto.trim()) {
+          const documento = JSON.parse(texto);
+          if (documento.ownerEmail && String(documento.ownerEmail).toLowerCase() !== cuentaGoogle.email) throw new Error('El archivo anterior no corresponde a esta cuenta.');
+          estadoInicial = normalizarEstadoDrive(documento);
+        }
+      }
+      // Crear metadatos y contenido en una sola petición, evitando archivos vacíos.
+      const limite = 'hogarapp_' + crypto.randomUUID();
+      const metadata = {name: CONFIG_APP.driveFileName, mimeType: 'application/json', parents: ['appDataFolder']};
+      const documento = {app:'HogarApp', schemaVersion:1, ownerEmail:cuentaGoogle.email, updatedAt:new Date().toISOString(), state:estadoInicial};
+      const cuerpo = `--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(documento)}\r\n--${limite}--\r\n`;
+      const respuesta = await driveFetch(`${GOOGLE_DRIVE_UPLOAD_API}/files?uploadType=multipart&fields=id`, {method:'POST', headers:{'Content-Type':`multipart/related; boundary=${limite}`}, body:cuerpo});
+      const creado = await respuesta.json();
+      if (!creado.id) throw new Error('No se pudo crear el almacenamiento privado.');
+      driveDataFileId = creado.id;
       return driveDataFileId;
     }
 
