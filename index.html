@@ -2023,6 +2023,67 @@
       display: inline-flex;
     }
 
+
+    /* --- PANTALLA DE BLOQUEO POR CONTRASEÑA --- */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-4);
+      background: rgba(9, 13, 22, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .auth-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .auth-box {
+      width: min(92vw, 350px);
+      background: #1e293b;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      transform: scale(0.94);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .auth-overlay.visible .auth-box {
+      transform: scale(1);
+    }
+
+    .auth-lock-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #38bdf8;
+      display: grid;
+      place-items: center;
+    }
+
+    .auth-error-msg {
+      font-size: var(--fs-xs);
+      color: #f87171;
+      font-weight: 650;
+      min-height: 16px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -2478,6 +2539,60 @@
     </div>
   </div>
 
+  <div id="authOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="auth-box">
+      <div class="auth-lock-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 class="welcome-title" style="margin:0;">Acceso Protegido</h2>
+      <p class="welcome-desc" style="margin:0;">
+        Ingresa la contraseña de HogarApp
+      </p>
+      <div class="field full" style="width:100%; text-align:left;">
+        <label for="inputAuthEmail">Correo Electrónico</label>
+        <input
+          id="inputAuthEmail"
+          type="email"
+          autocomplete="email"
+          enterkeyhint="next"
+          placeholder="Escribe tu correo..."
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); event.stopPropagation(); document.getElementById('inputAuthPassword').focus(); }"
+        />
+      </div>
+      <div class="field full" style="width:100%; text-align:left;">
+        <label for="inputAuthPassword">Contraseña</label>
+        <div class="input-icon-wrap">
+          <input
+            id="inputAuthPassword"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            placeholder="Escribe la contraseña..."
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); event.stopPropagation(); verificarYGuardarClave(); }"
+          />
+          <button
+            type="button"
+            class="input-icon-btn"
+            aria-label="Mostrar u ocultar contraseña"
+            onclick="toggleVisibilidadAuthPassword()"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="authErrorMsg" class="auth-error-msg"></div>
+      <button id="btnValidarAuth" type="button" class="btn full" onclick="verificarYGuardarClave()">
+        Entrar A HogarApp
+      </button>
+    </div>
+  </div>
+
   <div id="welcomeOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="welcome-box">
       <img
@@ -2621,6 +2736,12 @@
         <div class="section-toolbar">
           <span id="resumenNotas" class="section-meta tabular"></span>
           <button id="btnLimpiarNotas" class="btn danger sm" onclick="confirmarLimpiar('notas', this)">Limpiar Todo</button>
+        </div>
+
+        <div id="estadoCargaNotas" class="seccion-estado-carga oculto" aria-live="polite">
+          <span class="mini-spinner-ring" aria-hidden="true"></span>
+          <span class="mini-check-badge" aria-hidden="true">✓</span>
+          <span id="textoCargaNotas">Cargando Notas...</span>
         </div>
 
         <div id="listaNotas" class="lista-scroll"></div>
@@ -3104,13 +3225,145 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbw2S9ldpsYOjRn6cAl1eyOnU_qVoYflBQLOPxlGBoxvePRGa9VqONWNQ4iGVePwF0Y37g/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbw3p4BJAFwdH9wxTDnoC_eJEadUGsRbMte_GeheKt54LlITGl2bQZw7fTGYSl8eSDQUuA/exec'
     };
 
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
     const INSTALLED_KEY = `pwa_hogar_instalada_${CONFIG_APP.scopeId}`;
     const WELCOME_SEEN_KEY = `pwa_hogar_bienvenida_vista_${CONFIG_APP.scopeId}`;
     const PERFIL_ACTIVO_KEY = `pwa_hogar_perfil_activo_${CONFIG_APP.scopeId}`;
+    const AUTH_PASS_KEY = `pwa_hogar_auth_pass_${CONFIG_APP.scopeId}`;
+    const AUTH_EMAIL_KEY = `pwa_hogar_auth_email_${CONFIG_APP.scopeId}`;
+    const CORREOS_PERMITIDOS = [
+      'kevinarrezola80@gmail.com',
+      'brendajimenez182002@gmail.com'
+    ];
+
+    function obtenerClaveGuardada() {
+      try {
+        return localStorage.getItem(AUTH_PASS_KEY) || '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function obtenerCorreoGuardado() {
+      try {
+        return (localStorage.getItem(AUTH_EMAIL_KEY) || '').trim().toLowerCase();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function guardarCredencialesEnNavegador(clave, correo) {
+      try {
+        localStorage.setItem(AUTH_PASS_KEY, String(clave || ''));
+        localStorage.setItem(AUTH_EMAIL_KEY, String(correo || '').trim().toLowerCase());
+      } catch (_) {}
+    }
+
+    function limpiarClaveGuardada() {
+      try {
+        localStorage.removeItem(AUTH_PASS_KEY);
+        localStorage.removeItem(AUTH_EMAIL_KEY);
+      } catch (_) {}
+    }
+
+    function mostrarModalAuth(mensajeError = '') {
+      const overlay = document.getElementById('authOverlay');
+      const errEl = document.getElementById('authErrorMsg');
+      const inputEmail = document.getElementById('inputAuthEmail');
+      const inputPass = document.getElementById('inputAuthPassword');
+      if (!overlay) return;
+      if (errEl) errEl.textContent = mensajeError;
+      overlay.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => overlay.classList.add('visible'));
+      if (inputEmail && !inputEmail.value) {
+        setTimeout(() => inputEmail.focus(), 120);
+      } else if (inputPass) {
+        setTimeout(() => inputPass.focus(), 120);
+      }
+    }
+
+    function ocultarModalAuth() {
+      const overlay = document.getElementById('authOverlay');
+      const errEl = document.getElementById('authErrorMsg');
+      if (!overlay) return;
+      if (errEl) errEl.textContent = '';
+      overlay.classList.remove('visible');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function toggleVisibilidadAuthPassword() {
+      const input = document.getElementById('inputAuthPassword');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    async function verificarYGuardarClave() {
+      const inputEmail = document.getElementById('inputAuthEmail');
+      const input = document.getElementById('inputAuthPassword');
+      const errEl = document.getElementById('authErrorMsg');
+      const btn = document.getElementById('btnValidarAuth');
+      const correoIngresado = inputEmail ? inputEmail.value.trim().toLowerCase() : '';
+      const claveIngresada = input ? input.value : '';
+
+      if (!correoIngresado) {
+        if (errEl) errEl.textContent = 'Escribe tu correo electrónico.';
+        if (inputEmail) inputEmail.focus();
+        return;
+      }
+
+      if (!CORREOS_PERMITIDOS.includes(correoIngresado)) {
+        if (errEl) errEl.textContent = 'Correo electrónico no autorizado.';
+        if (inputEmail) {
+          inputEmail.focus();
+          inputEmail.select();
+        }
+        return;
+      }
+
+      if (!claveIngresada) {
+        if (errEl) errEl.textContent = 'Escribe la contraseña para continuar.';
+        if (input) input.focus();
+        return;
+      }
+
+      if (!navigator.onLine) {
+        if (errEl) errEl.textContent = 'Se requiere conexión a internet para validar.';
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Verificando...';
+      }
+      if (errEl) errEl.textContent = '';
+
+      try {
+        guardarCredencialesEnNavegador(claveIngresada, correoIngresado);
+        const data = await apiGet({ action: 'estado', _t: Date.now() });
+        ocultarModalAuth();
+        if (inputEmail) inputEmail.value = '';
+        if (input) input.value = '';
+        aplicarRespuestaUnificada(data);
+        abrirBienvenidaModalSiCorresponde();
+      } catch (err) {
+        limpiarClaveGuardada();
+        if (errEl) {
+          errEl.textContent = (err && err.message) ? err.message : 'Correo o contraseña incorrectos.';
+        }
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Entrar A HogarApp';
+        }
+      }
+    }
 
     function normalizarNombrePerfil(valor) {
       const limpio = String(valor || '').trim().toLowerCase();
@@ -3973,6 +4226,7 @@
       renderPantry();
       completarAnimacionCargaSeccion('despensa');
       completarAnimacionCargaSeccion('pendientes');
+      completarAnimacionCargaSeccion('notas');
       actualizarEstadoConexionUI();
     }
 
@@ -4257,14 +4511,37 @@
     const SECCIONES_BARRA_INFERIOR = ['avisos', 'despensa', 'pendientes', 'reglas'];
 
 
-    const timersCargaSeccion = { despensa: null, pendientes: null };
-    const timersOcultarSeccion = { despensa: null, pendientes: null };
+    const timersCargaSeccion = { despensa: null, pendientes: null, notas: null };
+    const timersOcultarSeccion = { despensa: null, pendientes: null, notas: null };
     let datosInicialesCargados = false;
 
+    function obtenerElementosCargaSeccion(seccion) {
+      if (seccion === 'despensa') {
+        return {
+          box: document.getElementById('estadoCargaDespensa'),
+          texto: document.getElementById('textoCargaDespensa'),
+          cargandoTxt: 'Cargando Despensa...',
+          completadoTxt: 'Despensa Cargada'
+        };
+      }
+      if (seccion === 'notas') {
+        return {
+          box: document.getElementById('estadoCargaNotas'),
+          texto: document.getElementById('textoCargaNotas'),
+          cargandoTxt: 'Cargando Notas...',
+          completadoTxt: 'Notas Cargadas'
+        };
+      }
+      return {
+        box: document.getElementById('estadoCargaPendientes'),
+        texto: document.getElementById('textoCargaPendientes'),
+        cargandoTxt: 'Cargando Pendientes...',
+        completadoTxt: 'Pendientes Cargados'
+      };
+    }
+
     function iniciarAnimacionCargaSeccion(seccion) {
-      const esDespensa = seccion === 'despensa';
-      const box = document.getElementById(esDespensa ? 'estadoCargaDespensa' : 'estadoCargaPendientes');
-      const texto = document.getElementById(esDespensa ? 'textoCargaDespensa' : 'textoCargaPendientes');
+      const { box, texto, cargandoTxt } = obtenerElementosCargaSeccion(seccion);
       if (!box || !texto) return;
 
       clearTimeout(timersCargaSeccion[seccion]);
@@ -4278,7 +4555,7 @@
       }
 
       box.classList.remove('completado', 'oculto');
-      texto.textContent = esDespensa ? 'Cargando Despensa...' : 'Cargando Pendientes...';
+      texto.textContent = cargandoTxt;
 
       // Watchdog garantizado: nunca queda trabado
       const tiempoMaximo = cargandoInicialActivo ? 4000 : 450;
@@ -4288,9 +4565,7 @@
     }
 
     function completarAnimacionCargaSeccion(seccion) {
-      const esDespensa = seccion === 'despensa';
-      const box = document.getElementById(esDespensa ? 'estadoCargaDespensa' : 'estadoCargaPendientes');
-      const texto = document.getElementById(esDespensa ? 'textoCargaDespensa' : 'textoCargaPendientes');
+      const { box, texto, completadoTxt } = obtenerElementosCargaSeccion(seccion);
       if (!box || !texto) return;
 
       clearTimeout(timersCargaSeccion[seccion]);
@@ -4303,7 +4578,7 @@
       }
 
       box.classList.add('completado');
-      texto.textContent = esDespensa ? 'Despensa Cargada' : 'Pendientes Cargados';
+      texto.textContent = completadoTxt;
 
       // Ocultar automáticamente tras mostrar brevemente la confirmación
       timersOcultarSeccion[seccion] = setTimeout(() => {
@@ -4339,7 +4614,10 @@
         iniciarAnimacionCargaSeccion('pendientes');
         renderPendientes();
       }
-      if (destino === 'notas') renderNotas();
+      if (destino === 'notas') {
+        iniciarAnimacionCargaSeccion('notas');
+        renderNotas();
+      }
       if (destino === 'avisos') renderMovimientos();
       if (destino === 'reglas') renderReglas();
       if (destino === 'autobuses') renderHorariosAutobuses(true);
@@ -4634,13 +4912,21 @@
     }
 
     async function apiGet(params = {}) {
-      const qs = new URLSearchParams({ perfil: perfilActivo, ...params }).toString();
+      const clave = obtenerClaveGuardada();
+      const correo = obtenerCorreoGuardado();
+      const qs = new URLSearchParams({ perfil: perfilActivo, clave, correo, ...params }).toString();
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 12000);
       try {
         const res = await fetch(`${CONFIG_APP.apiUrl}?${qs}`, { cache: 'no-store', signal: controller.signal });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Error de API');
+        if (!data.ok) {
+          if (data.authError) {
+            limpiarClaveGuardada();
+            mostrarModalAuth(data.error || 'Correo o contraseña incorrectos');
+          }
+          throw new Error(data.error || 'Error de API');
+        }
         return data;
       } finally {
         clearTimeout(timeoutId);
@@ -4648,6 +4934,8 @@
     }
 
     async function apiPost(payload) {
+      const clave = obtenerClaveGuardada();
+      const correo = obtenerCorreoGuardado();
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 12000);
       try {
@@ -4655,11 +4943,17 @@
           method: 'POST',
           cache: 'no-store',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ perfil: perfilActivo, ...payload }),
+          body: JSON.stringify({ perfil: perfilActivo, clave, correo, ...payload }),
           signal: controller.signal
         });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Error al guardar');
+        if (!data.ok) {
+          if (data.authError) {
+            limpiarClaveGuardada();
+            mostrarModalAuth(data.error || 'Correo o contraseña incorrectos');
+          }
+          throw new Error(data.error || 'Error al guardar');
+        }
         return data;
       } finally {
         clearTimeout(timeoutId);
@@ -5325,6 +5619,11 @@
           </div>
         `;
       }).join('');
+
+      _firmasRender.notas = JSON.stringify({ n: estadoApp.notas || [], c: cargandoInicialActivo });
+      if (!cargandoInicialActivo) {
+        completarAnimacionCargaSeccion('notas');
+      }
     }
 
     function agregarNota() {
@@ -6641,8 +6940,13 @@ function entrarDesdeSeccionBienvenida() {
     actualizarEstadoConexionUI();
     actualizarUIPerfilActivo();
     renderTodo(true);
-    abrirBienvenidaModalSiCorresponde();
-    cargarEstado(true, false);
+    if (!obtenerClaveGuardada() || !CORREOS_PERMITIDOS.includes(obtenerCorreoGuardado())) {
+      limpiarClaveGuardada();
+      mostrarModalAuth();
+    } else {
+      abrirBienvenidaModalSiCorresponde();
+      cargarEstado(true, false);
+    }
     setInterval(() => {
       renderHorariosAutobuses(false);
       renderMovimientos();
