@@ -3251,7 +3251,7 @@
   <script>
     const CONFIG_APP = {
       scopeId: 'db_kevin',
-      apiUrl: 'https://script.google.com/macros/s/AKfycbzGrT8ObFAx-xt9sREAMYEiyPHEEAlUsI78rqgaogZQiAWErMV-KUc2gzuNpGAsnSew/exec'
+      apiUrl: 'https://script.google.com/macros/s/AKfycbwS8D2ar2ar24ZoNpFKKumAARbD8F0bqTaJbim9mbndCrFCmMLBRWimXC63wg2fYaEPhw/exec'
     };
 
     const LAST_TAB_KEY = `pwa_hogar_ultima_seccion_${CONFIG_APP.scopeId}`;
@@ -3614,28 +3614,94 @@
     }
 
     function obtenerAvisosElegibles() {
-      const ahora = new Date();
       const movs = (estadoApp.movimientos || []).filter(m => !estaEliminado('movimientos', m, 'concepto'));
-      const reglas = estadoApp.reglas || [];
-
-      const candidatos = [...movs];
-      reglas.forEach(r => {
-        const yaEsta = candidatos.some(m =>
-          claveNormalizada(m.concepto) === claveNormalizada(r.concepto) &&
-          String(m.fechaEvento || '').trim() === String(r.fechaEvento || '').trim() &&
-          String(m.horaEvento || '').trim() === String(r.horaEvento || '').trim()
-        );
-        if (!yaEsta) {
-          candidatos.push({
-            fila: r.fila,
-            concepto: r.concepto,
-            fechaEvento: r.fechaEvento,
-            horaEvento: r.horaEvento,
-            fechaAviso: r.fechaAviso,
-            estado: 'Pendiente'
-          });
-        }
+      return movs.map(m => {
+        const evalRes = evaluarRequisitoAviso(m, new Date());
+        const fallback = {
+          cumple: true,
+          motivo: 'aviso',
+          etiqueta: m.motivoAviso || 'Aviso Activo',
+          badgeClass: 'b-warn'
+        };
+        return { ...m, _avisoEval: evalRes.cumple ? evalRes : fallback };
       });
+    }
+
+    function normalizarItemDespensa(it, idx = 0) {
+      const filaNum = Number(it && (it.fila ?? it.row ?? it.id));
+      const fila = Number.isFinite(filaNum) && filaNum !== 0 ? filaNum : (idx + 1);
+      const producto = String((it && (it.nombre ?? it.producto ?? it.item ?? it.texto)) || '').trim();
+      const cantidad = String((it && (it.cantidad ?? it.cant ?? it.unidad ?? '')) || '').trim();
+      const estadoRaw = String((it && (it.estado ?? it.status ?? 'Pendiente')) || 'Pendiente').trim().toLowerCase();
+      const estado = (estadoRaw === 'comprado' || estadoRaw === 'completado' || estadoRaw === 'true' || estadoRaw === 'si')
+        ? 'Comprado'
+        : 'Pendiente';
+      return { ...it, fila, nombre: producto, producto, cantidad, estado };
+    }
+
+    function guardarRegla() {
+      const concepto = capitalizarPalabras(document.getElementById('reglaConcepto').value.trim());
+      const fechaRaw = document.getElementById('reglaFecha').value.trim();
+      const dtParsed = fechaSeleccionadaIso ? parsearFechaAFechaObj(fechaSeleccionadaIso) : parsearFechaAFechaObj(fechaRaw);
+      const fechaEvento = dtParsed ? fechaObjAIso(dtParsed) : '';
+      const horaEvento = capitalizarPalabras(document.getElementById('reglaHora').value.trim());
+
+      if (!concepto) return mostrarToast('Escribe el nombre del evento');
+      if (!fechaEvento) return mostrarToast('Selecciona o escribe una fecha válida');
+
+      const esEdicion = reglaEditandoFila !== null;
+      const filaActual = esEdicion ? reglaEditandoFila : tempIdCounter--;
+      const candidato = { fila: filaActual, concepto, fechaEvento, horaEvento };
+      const evalAhora = evaluarRequisitoAviso(candidato, new Date());
+
+      if (esEdicion) {
+        const idx = (estadoApp.reglas || []).findIndex(item => item.fila === filaActual);
+        if (idx >= 0) {
+          if (evalAhora.cumple) {
+            estadoApp.reglas.splice(idx, 1);
+            if (!Array.isArray(estadoApp.movimientos)) estadoApp.movimientos = [];
+            estadoApp.movimientos.push({ ...candidato, motivoAviso: evalAhora.etiqueta, estado: 'Pendiente' });
+          } else {
+            estadoApp.reglas[idx] = candidato;
+          }
+        }
+      } else {
+        if (evalAhora.cumple) {
+          // Cumple 3, 1 o 0 días: pasa directo a Avisos y no queda en Agenda
+          if (!Array.isArray(estadoApp.movimientos)) estadoApp.movimientos = [];
+          estadoApp.movimientos.push({ ...candidato, motivoAviso: evalAhora.etiqueta, estado: 'Pendiente' });
+        } else {
+          if (!Array.isArray(estadoApp.reglas)) estadoApp.reglas = [];
+          estadoApp.reglas.push(candidato);
+        }
+      }
+
+      const reglaPayload = {
+        fila: esEdicion && filaActual > 0 ? filaActual : undefined,
+        concepto,
+        fechaEvento,
+        horaEvento
+      };
+
+      limpiarCamposAgenda();
+      renderTodo();
+
+      enviarAccionServidor(
+        { action: 'guardarRegla', regla: reglaPayload },
+        {
+          mostrarGuardando: true,
+          textoGuardando: 'Guardando...',
+          textoGuardado: 'Guardado',
+          onSuccess: (data) => {
+            if (data && Array.isArray(data.reglas)) {
+              aplicarRespuestaUnificada(data);
+            } else {
+              cargarEstado(true, false);
+            }
+          }
+        }
+      );
+    }
 
       return candidatos
         .map(m => {
