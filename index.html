@@ -2017,7 +2017,8 @@
 
 </style>
 </head>
-<body>
+<body class="sin-sesion">
+  <div id="inicioVerificando" role="status" style="position:fixed;inset:0;z-index:900;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);color:var(--muted);"><div class="save-pill-spinner" aria-hidden="true"></div><span>Verificando sesión...</span></div>
 
   <header>
     <div class="brand">
@@ -3082,6 +3083,7 @@
     }
 
     function mostrarModalAuth(mensajeError = '') {
+      document.getElementById('inicioVerificando')?.remove();
       const overlay = document.getElementById('authOverlay');
       const errEl = document.getElementById('authErrorMsg');
       if (errEl) errEl.textContent = mensajeError;
@@ -3092,6 +3094,7 @@
     }
 
     function ocultarModalAuth() {
+      document.getElementById('inicioVerificando')?.remove();
       const overlay = document.getElementById('authOverlay');
       const errEl = document.getElementById('authErrorMsg');
       if (errEl) errEl.textContent = '';
@@ -3157,7 +3160,7 @@
       }
     }
 
-    async function procesarRespuestaGoogle(respuesta) {
+    async function procesarRespuestaGoogle(respuesta, restaurando = false) {
       const btn = document.getElementById('btnValidarAuth');
       try {
         if (!respuesta || respuesta.error || !respuesta.access_token) {
@@ -3195,7 +3198,7 @@
         ocultarModalAuth();
         actualizarEstadoConexionUI();
         abrirBienvenidaModalSiCorresponde();
-        mostrarToast('Sesión iniciada');
+        if (!restaurando) mostrarToast('Sesión iniciada');
       } catch (error) {
         borrarSesionGuardada();
         googleAccessToken = '';
@@ -6481,7 +6484,6 @@ function renderMovimientos() {
       cargandoInicialActivo = false;
       cambiarTab('avisos', false);
       renderTodo(false);
-      mostrarModalAuth('');
 
       if (CONFIG_APP.googleClientId && !CONFIG_APP.googleClientId.startsWith('PON_AQUI')) {
         try {
@@ -6490,8 +6492,8 @@ function renderMovimientos() {
           sessionStorage.removeItem('hogar_update_once');
           if (traslado) {
             const token = JSON.parse(traslado);
-            if (token.expires_at > Date.now() + 30000 && navigator.onLine) await procesarRespuestaGoogle({...token, expires_in: (token.expires_at - Date.now()) / 1000}); else if (token.expires_at <= Date.now() + 30000) { borrarSesionGuardada(); mostrarModalAuth('Tu cuenta está recordada. Continúa con Google para renovar el acceso.'); }
-          }
+            if (token.expires_at > Date.now() + 30000 && navigator.onLine) await procesarRespuestaGoogle({...token, expires_in: (token.expires_at - Date.now()) / 1000}, true); else if (token.expires_at <= Date.now() + 30000) { borrarSesionGuardada(); mostrarModalAuth('Tu cuenta está recordada. Continúa con Google para renovar el acceso.'); } else { mostrarModalAuth('Necesitas conexión a internet para iniciar sesión.'); }
+          } else { mostrarModalAuth(''); }
         } catch (error) {
           mostrarModalAuth(error && error.message ? error.message : 'No se pudo preparar el inicio de sesión de Google.');
         }
