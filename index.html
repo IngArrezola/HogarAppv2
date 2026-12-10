@@ -3173,7 +3173,7 @@
       cuentaGoogle = null;
       usuarioActivo = '';
       driveDataFileId = null;
-      estadoApp = crearEstadoVacio();
+      estadoApp = crearEstadoDatosVacio();
       limpiarTodosEliminadosRecientes();
       cargandoInicialActivo = false;
       renderTodo(false);
@@ -3233,7 +3233,7 @@
       return respuesta;
     }
 
-    function crearEstadoVacio() {
+    function crearEstadoDatosVacio() {
       return {
         movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [],
         wifi: [], recetas: [], papelera: [], semanaActual: ''
@@ -3242,7 +3242,7 @@
 
     function normalizarEstadoDrive(datos) {
       const origen = datos && datos.state && typeof datos.state === 'object' ? datos.state : datos;
-      const base = crearEstadoVacio();
+      const base = crearEstadoDatosVacio();
       if (!origen || typeof origen !== 'object') return base;
       Object.keys(base).forEach(clave => {
         if (Array.isArray(base[clave])) {
@@ -3287,7 +3287,7 @@
       const archivoId = await buscarOCrearArchivoDrive();
       const respuesta = await driveFetch(`${GOOGLE_DRIVE_API}/files/${encodeURIComponent(archivoId)}?alt=media`);
       const contenido = await respuesta.text();
-      if (!contenido.trim()) return crearEstadoVacio();
+      if (!contenido.trim()) return crearEstadoDatosVacio();
       let documento;
       try { documento = JSON.parse(contenido); }
       catch (_) { throw new Error('El archivo HogarApp_Datos.json de Drive contiene datos que no se pueden leer.'); }
@@ -4045,7 +4045,7 @@
       ]
     };
 
-    let estadoApp = crearEstadoVacio();
+    let estadoApp = crearEstadoDatosVacio();
     let filtroBuses = 'todos';
     let filtroPapelera = 'avisos';
     let reglaEditandoFila = null;
