@@ -5114,7 +5114,8 @@
       return '';
     }
 
-    function renderMovimientos() {
+
+function renderMovimientos() {
       const cont = document.getElementById('listaMovimientos');
       const banner = document.getElementById('bannerRecordatorioAvisos');
       const lista = obtenerAvisosElegibles();
@@ -5141,7 +5142,8 @@
 
       cont.innerHTML = lista.map((m, idx) => {
         const evalAviso = m._avisoEval || { etiqueta: 'Aviso Activo', badgeClass: 'b-warn' };
-        const cuentaTxt = obtenerTextoRestanteAviso(m);
+        const cuentaTxt = obtenerTextoRestanteAviso(m) || evalAviso.etiqueta;
+        const badgeClass = (evalAviso.motivo === '1h' || evalAviso.motivo === '0d') ? 'b-warn' : 'b-ok';
         const claveRegla = escaparAttr(m.concepto);
         return `
           <div class="card compacta" data-item-idx="${idx}">
@@ -5149,8 +5151,7 @@
               <div style="flex:1; min-width:0;">
                 <div class="row" style="justify-content:flex-start; gap:6px;">
                   <strong class="card-title">${escaparHtml(capitalizarPalabras(m.concepto))}</strong>
-                  <span class="badge ${evalAviso.badgeClass}">${escaparHtml(evalAviso.etiqueta)}</span>
-                  ${cuentaTxt ? `<span class="badge b-ok tabular">${escaparHtml(cuentaTxt)}</span>` : ''}
+                  ${cuentaTxt ? `<span class="badge ${badgeClass} tabular">${escaparHtml(cuentaTxt)}</span>` : ''}
                 </div>
                 <div class="fechas-aviso-linea">
                   <b>Fecha:</b> ${escaparHtml(capitalizarPalabras(formatearFechaTexto(m.fechaEvento)))}${m.horaEvento ? ` · <b>Hora:</b> ${escaparHtml(capitalizarPalabras(m.horaEvento))}` : ''}
@@ -5163,7 +5164,7 @@
       }).join('');
     }
 
-    function animarSalidaYQuitar(btnEl, callback) {
+       function animarSalidaYQuitar(btnEl, callback) {
       const card = btnEl ? btnEl.closest('.card') : null;
       if (!card) return callback();
       card.style.maxHeight = card.offsetHeight + 'px';
