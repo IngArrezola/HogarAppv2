@@ -2414,7 +2414,7 @@ main section.vista-animada {will-change:auto;}
         </svg>
         <span>Comidas</span>
       </button>
-      <button id="menu-autobuses" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('autobuses')">
+      <button id="menu-autobuses" class="sheet-item hidden" data-autobuses-privado disabled type="button" role="menuitem" onclick="irASeccionDesdeMenu('autobuses')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4" y="3" width="16" height="15" rx="3" stroke="#38bdf8" fill="rgba(56,189,248,0.16)"></rect>
           <line x1="4" y1="12" x2="20" y2="12" stroke="#38bdf8"></line>
@@ -2625,7 +2625,7 @@ main section.vista-animada {will-change:auto;}
           </div>
             Explora propuestas para toda la semana o genera diez ideas al azar. Consulta ingredientes, instrucciones y videos de cada receta en YouTube.
           </div>
-        <div class="tutorial-item">
+        <div class="tutorial-item hidden" data-autobuses-privado>
           <div class="tutorial-item-head">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="4" y="3" width="16" height="15" rx="3" stroke="#38bdf8" fill="rgba(56,189,248,0.16)"></rect>
@@ -3152,7 +3152,7 @@ main section.vista-animada {will-change:auto;}
             </div>
             Explora propuestas para toda la semana o genera diez ideas al azar. Consulta ingredientes, instrucciones y videos de cada receta en YouTube.
           </div>
-          <div class="tutorial-item">
+          <div class="tutorial-item hidden" data-autobuses-privado>
             <div class="tutorial-item-head">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="4" y="3" width="16" height="15" rx="3" stroke="#38bdf8" fill="rgba(56,189,248,0.16)"></rect>
@@ -3258,6 +3258,31 @@ main section.vista-animada {will-change:auto;}
     let googleTokenExpiresAt = 0;
     let googleTokenClient = null;
     let cuentaGoogle = null;
+    // Disponibilidad de Autobuses por cuenta activa (también en modo sin conexión).
+    const CUENTAS_AUTOBUSES = new Set([
+      'kevinarrezola80@gmail.com',
+      'brendajimenez182002@gmail.com'
+    ]);
+    function puedeUsarAutobuses() {
+      return CUENTAS_AUTOBUSES.has(String(cuentaGoogle?.email || '').trim().toLowerCase());
+    }
+    function actualizarAccesoAutobuses() {
+      const permitido = puedeUsarAutobuses();
+      document.querySelectorAll('[data-autobuses-privado]').forEach(el => {
+        el.classList.toggle('hidden', !permitido);
+        if (el.tagName === 'BUTTON') el.disabled = !permitido;
+      });
+      if (!permitido) {
+        if (ultimaSeccion === 'autobuses') ultimaSeccion = 'inicio';
+        const vista = document.getElementById('vista-autobuses');
+        if (vista && !vista.classList.contains('hidden')) cambiarTab('inicio', false);
+        ['listaTecoman','listaMadrid','sigTecoman','sigMadrid','cuentaTecoman','cuentaMadrid','headerSubBuses'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '';
+        });
+      }
+      return permitido;
+    }
     let driveDataFileId = null;
     let usuarioActivo = '';
     let ultimaSeccion = 'inicio';
@@ -3433,6 +3458,7 @@ main section.vista-animada {will-change:auto;}
     }
 
     function renderCuentaGoogle() {
+      actualizarAccesoAutobuses();
       document.getElementById('cuentaNombre').textContent = cuentaGoogle?.nombre || '';
       document.getElementById('cuentaCorreo').textContent = cuentaGoogle?.email || '';
       const foto = document.getElementById('cuentaFoto');
@@ -4391,12 +4417,14 @@ main section.vista-animada {will-change:auto;}
     function aplicarRespuestaUnificada(data){if(!data)return;const metaAntes=estadoApp.wifiCrypto;estadoApp=normalizarEstadoDrive(data);estadoApp.despensa=normalizarListaDespensa(estadoApp.despensa);if(metaAntes!==estadoApp.wifiCrypto&&haClaveSalt!==wifiSaltHA())limpiarClaveHA();if(data._haBase)haBase=data._haBase;cargandoInicialActivo=false;limpiarTodosEliminadosRecientes();renderTodo(true);actualizarEstadoConexionUI();actualizarProteccionHA();}
 
     function guardarUltimaSeccion(tab) {
+      if (tab === 'autobuses' && !puedeUsarAutobuses()) return;
       if (SECCIONES.includes(tab) && tab !== 'instalar' && tab !== 'bienvenida' && tab !== 'actualizar-app') {
         ultimaSeccion = tab;
       }
     }
 
     function obtenerUltimaSeccion() {
+      if (ultimaSeccion === 'autobuses' && !puedeUsarAutobuses()) return 'inicio';
       return SECCIONES.includes(ultimaSeccion) && ultimaSeccion !== 'instalar' && ultimaSeccion !== 'bienvenida' && ultimaSeccion !== 'actualizar-app'
         ? ultimaSeccion
         : 'inicio';
@@ -4579,6 +4607,7 @@ main section.vista-animada {will-change:auto;}
 
     function toggleMenuHamburguesa(e) {
       if (e) e.stopPropagation();
+      actualizarAccesoAutobuses();
       cerrarPickers();
       actualizarVisibilidadOpcionInstalar();
       const menu = document.getElementById('menuHamburguesa');
@@ -4592,7 +4621,7 @@ main section.vista-animada {will-change:auto;}
     }
 
     function actualizarEncabezadoSegunVista(destino) {
-      const esBuses = destino === 'autobuses';
+      const esBuses = destino === 'autobuses' && puedeUsarAutobuses();
       const iconBox = document.getElementById('brandIconBox');
       const logoImg = document.getElementById('brandLogoImg');
       const busIcon = document.getElementById('brandBusIcon');
@@ -4649,7 +4678,8 @@ main section.vista-animada {will-change:auto;}
       cerrarPickers();
       cerrarMenuHamburguesa();
       cerrarQrHA();
-      const destino = SECCIONES.includes(tab) ? tab : obtenerUltimaSeccion();
+      let destino = SECCIONES.includes(tab) ? tab : obtenerUltimaSeccion();
+      if (destino === 'autobuses' && !puedeUsarAutobuses()) destino = 'inicio';
       if(destino!=='wifi'){const dialog=haEl('haClaveDialog');if(dialog?.open)dialog.close();if(haEl('wifiContrasena'))cancelarEdicionWifi();renderWifi();}
 
       SECCIONES.forEach(t => {
@@ -4804,6 +4834,7 @@ main section.vista-animada {will-change:auto;}
     });
 
     function setFiltroBuses(modo) {
+      if (!puedeUsarAutobuses()) return;
       filtroBuses = modo === 'proximos' ? 'proximos' : 'todos';
       document.getElementById('filtroBusTodos').classList.toggle('filtro-activo', filtroBuses === 'todos');
       document.getElementById('filtroBusProximos').classList.toggle('filtro-activo', filtroBuses === 'proximos');
@@ -4851,6 +4882,7 @@ main section.vista-animada {will-change:auto;}
     }
 
     function programarReenfoqueTrasDesenfocar(ulId) {
+      if (!puedeUsarAutobuses()) return;
       const ul = document.getElementById(ulId);
       if (!ul) return;
       clearTimeout(timersReenfoqueBus[ulId]);
@@ -4870,6 +4902,7 @@ main section.vista-animada {will-change:auto;}
     });
 
     function renderColumnaBus(horas, ulId, sigId, cuentaId, hacerScroll = false) {
+      if (!puedeUsarAutobuses()) return;
       const ul = document.getElementById(ulId);
       const sigEl = document.getElementById(sigId);
       const cuentaEl = document.getElementById(cuentaId);
@@ -4906,6 +4939,7 @@ main section.vista-animada {will-change:auto;}
     }
 
     function renderHorariosAutobuses(hacerScroll = true) {
+      if (!actualizarAccesoAutobuses()) return;
       const vistaBuses = document.getElementById('vista-autobuses');
       const debeEnfocar = hacerScroll && Boolean(vistaBuses && !vistaBuses.classList.contains('hidden'));
       renderColumnaBus(HORARIOS_AUTOBUSES.tecoman, 'listaTecoman', 'sigTecoman', 'cuentaTecoman', debeEnfocar);
