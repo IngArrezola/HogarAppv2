@@ -1,9 +1,9 @@
-const CACHE_NAME = 'hogarapp-v2-calendar-security-r2';
+const CACHE_NAME = 'hogarapp-v2-cloudflare-r1';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  'https://ingarrezola.github.io/HogarAppv2/img/HogarApp.jpeg'
+  './img/HogarApp.jpeg'
 ];
 
 self.addEventListener('install', event => {
@@ -46,7 +46,7 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(req)
       .then(networkResponse => {
-        if (networkResponse && networkResponse.status === 200 && (url.origin === self.location.origin || url.hostname === 'ingarrezola.github.io')) {
+        if (networkResponse && networkResponse.status === 200 && url.origin === self.location.origin) {
           const copy = networkResponse.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
         }
