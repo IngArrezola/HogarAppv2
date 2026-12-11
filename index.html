@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <title>HogarApp</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -2224,7 +2224,11 @@ main section.vista-animada {will-change:auto;}
     #haCalEstado .ha-cal-status-date span,#haCalEstado .ha-cal-status-date time {white-space:nowrap;}
     @keyframes haChoiceEnter {from {opacity:0;transform:translateY(-4px);}to {opacity:1;transform:translateY(0);}}
     @media (prefers-reduced-motion:reduce) {.ha-choice-panel {animation:none;}.ha-choice-trigger,.ha-choice-option,.ha-choice-chevron {transition:none;}}
-  </style>
+      /* Nuevas vistas y modos visuales. */
+    .ha-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:12px 0}.ha-month-day{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:9px;min-height:43px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}.ha-month-day small{font-size:10px;color:var(--accent);font-weight:800}.ha-month-day.sel{background:var(--accent);color:#0f172a;font-weight:800}.ha-month-day.sel small{color:#0f172a}#haDiaEventos>.row{padding:7px 0;border-bottom:1px solid var(--border)}.ha-note-green{border-left:4px solid #22c55e!important}.ha-note-blue{border-left:4px solid #38bdf8!important}.ha-note-amber{border-left:4px solid #f59e0b!important}.ha-note-rose{border-left:4px solid #fb7185!important}#haCategoriaGrafica,#haMetasLista,#haCatLista{margin-top:12px}#vista-suscripciones input,#vista-suscripciones select{width:100%}#vista-pendientes .item-acciones{flex-wrap:wrap;max-width:55%;justify-content:flex-end}#vista-despensa .row.no-wrap{flex-wrap:wrap}#vista-despensa .item-check{min-width:120px}.vista-animada{animation-duration:.16s;will-change:auto}.btn,.sheet-item,.bottom-nav-btn{transition-duration:.12s;touch-action:manipulation}.lista-scroll{scroll-behavior:auto}html[data-ha-accent="blue"]{--accent:#38bdf8;--accent-soft:rgba(56,189,248,.16)}html[data-ha-accent="purple"]{--accent:#c4b5fd;--accent-soft:rgba(167,139,250,.16)}html[data-ha-accent="blue"] .bottom-nav-btn.active,html[data-ha-accent="purple"] .bottom-nav-btn.active{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+    html[data-ha-theme="light"]{color-scheme:light;--bg:#f1f5f9;--card:#fff;--card-2:#e2e8f0;--text:#0f172a;--text-secondary:#334155;--muted:#526278;--border:#cbd5e1;--border-subtle:#dbe3ed;--accent:#22c55e;--info:#0369a1;--accent-soft:#dcfce7;--warn-soft:#fef3c7;--danger-soft:#fee2e2;--info-soft:#e0f2fe}html[data-ha-theme="light"][data-ha-accent="blue"]{--accent:#38bdf8;--accent-soft:#dbeafe}html[data-ha-theme="light"][data-ha-accent="purple"]{--accent:#c4b5fd;--accent-soft:#ede9fe}
+    html[data-ha-theme="light"] :is(header,.bottom-nav,.bottom-sheet,.picker-popover,.ha-choice-panel,dialog,.account-storage,.account-hero,.account-exit,.ha-hero,.ha-metric,.ha-fin-grid>div,.ui-recipe-detail,.agenda-resumen-card,.empty-state,.wifi-pass-box,.ha-choice-trigger,.ha-choice-option,.sheet-item,.clock-list,.clock-ampm-btn,.cal-nav-btn,.ha-calendar-status){background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important}html[data-ha-theme="light"] :is(input,textarea,select){background:var(--bg)!important;color:var(--text)!important;border-color:var(--border)!important}html[data-ha-theme="light"] :is(.card-title,.ui-list-title,.prod-texto,.nota-texto,.account-name,.account-email,.ha-hero h2,.ha-metric strong,.ha-money){color:var(--text)!important}html[data-ha-theme="light"] :is(.sub,.ui-description,.ha-eyebrow,.ui-kicker,.section-meta,.ha-bar-label,.ha-metric span){color:var(--muted)!important}html[data-ha-theme="light"] :is(.badge,.bottom-nav-btn.active,.sheet-item.active,.account-status,.ha-choice-option[aria-selected="true"]){color:#166534!important;background:#dcfce7!important}html[data-ha-theme="light"] .badge.b-warn{color:#92400e!important;background:#fef3c7!important}html[data-ha-theme="light"] .badge.b-info{color:#075985!important;background:#e0f2fe!important}html[data-ha-theme="light"] :is(.ha-bar,.ha-progress){background:#e2e8f0!important}html[data-ha-theme="light"] .wifi-pass-valor{color:#075985}html[data-ha-theme="light"] .btn.secondary{background:var(--card-2);color:var(--text)}html[data-ha-theme="light"] .btn.danger{color:white}html[data-ha-theme="light"] input::placeholder,html[data-ha-theme="light"] textarea::placeholder{color:#64748b} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body class="sin-sesion">
   <script>
@@ -2420,6 +2424,7 @@ main section.vista-animada {will-change:auto;}
     </div>
     <div class="sheet-grid" role="menu">
       <button id="menu-pendientes" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('pendientes')">✓ Pendientes <span id="badgeCountPendientes" class="badge b-info"></span></button>
+      <button id="menu-suscripciones" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('suscripciones')">◷ Suscripciones</button>
       <button id="menu-finanzas" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('finanzas')">$ Finanzas</button>
       <button id="menu-exportar" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('exportar')">↓ Exportar datos</button>
       <button id="menu-cuenta" class="sheet-item" type="button" role="menuitem" onclick="irASeccionDesdeMenu('cuenta')"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Cuenta</button>
@@ -2758,7 +2763,7 @@ main section.vista-animada {will-change:auto;}
           <div class="ui-heading"><span class="ui-icon cloud"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h11a4 4 0 0 0 .5-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 1 9Z"/><path d="m10 13 2 2 4-4"/></svg></span><div><strong class="card-title">Almacenamiento personal</strong><p class="ui-description">Google Drive</p></div></div>
           <p>Tus datos se guardan en este dispositivo y se sincronizan de forma segura con el espacio privado de HogarApp en Google Drive cuando hay conexión.</p>
           <p id="cuentaEstadoDrive" class="account-status" role="status"></p><button id="haRenovarGoogle" class="btn ha-account-action hidden" onclick="iniciarSesionGoogle()">Renovar acceso a Google</button>
-          <div id="haSyncAcciones" class="grupo-botones hidden"><button class="btn" type="button" onclick="reintentarHA()">Reintentar guardado</button><button class="btn secondary" type="button" onclick="respaldoHA()">Descargar respaldo</button><button class="btn secondary" type="button" onclick="descartarPendienteHA()">Descartar cambios locales</button></div>
+          <div id="haSyncAcciones" class="grupo-botones hidden"><button class="btn" type="button" onclick="reintentarHA()">Reintentar guardado</button><button id="haResolverConflicto" class="btn secondary hidden" type="button" onclick="haResolverConflictos()">Resolver conflicto</button><button class="btn secondary" type="button" onclick="respaldoHA()">Descargar respaldo</button><button class="btn secondary" type="button" onclick="descartarPendienteHA()">Descartar cambios locales</button></div>
         </div>
         <div class="card account-storage">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Recordatorios fuera de HogarApp</p></div></div>
@@ -2768,6 +2773,8 @@ main section.vista-animada {will-change:auto;}
           <div class="grupo-botones"><button type="button" id="haCalConectar" class="btn ha-account-action" onclick="conectarCalendarHA()">Activar y sincronizar</button><button type="button" id="haCalDesactivar" class="btn secondary hidden" onclick="desactivarCalendarHA()">Desactivar avisos</button></div>
           <p class="sub">Los avisos dependen de la configuración de Google Calendar y de los permisos de notificaciones de Android.</p>
         </div>
+        <div class="card account-storage"><strong class="card-title">Apariencia</strong><div class="field"><label>Tema</label><select id="haTema" onchange="haTemaGuardar()"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></div><div class="field"><label>Color principal</label><select id="haAcento" onchange="haTemaGuardar()"><option value="green">Verde</option><option value="blue">Azul</option><option value="purple">Violeta</option></select></div></div>
+        <div class="card account-storage"><strong class="card-title">Versión y novedades</strong><p class="sub">Actualización web · 11/12/2026</p><p>Finanzas, calendario mensual, suscripciones, despensa y personalización.</p></div>
         <div class="card account-exit">
           <strong class="card-title">Sesión de la cuenta</strong>
           <p class="ui-description">Cierra la sesión en este dispositivo cuando lo necesites.</p>
@@ -2794,19 +2801,40 @@ main section.vista-animada {will-change:auto;}
       <section id="vista-inicio" class="hidden">
         <div class="card ha-hero"><span class="ha-eyebrow">Tu hogar, en un solo lugar</span><h2 id="haSaludo">Bienvenido a HogarApp</h2><p id="haFecha"></p></div>
         <div id="haMetricas" class="ha-grid"></div>
+        <div class="card"><strong class="card-title">Accesos rápidos</strong><div class="ha-export-actions"><button class="btn secondary" onclick="haRapido('reglas','reglaConcepto')">+ Evento</button><button class="btn secondary" onclick="haRapido('notas','notaTexto')">+ Nota</button><button class="btn secondary" onclick="haRapido('despensa','prodNombre')">+ Producto</button><button class="btn secondary" onclick="haRapido('finanzas','haFinConcepto')">+ Movimiento</button><button class="btn secondary" onclick="cambiarTab('suscripciones')">Suscripciones</button></div></div>
         <div id="haResumenInicio"></div>
         <div class="card"><div class="row"><strong class="card-title">Organiza tu hogar</strong></div><div class="ha-export-actions"><button class="btn secondary" onclick="cambiarTab('wifi')">Redes Wi-Fi</button><button class="btn secondary" onclick="cambiarTab('comidas')">Menú semanal</button><button class="btn secondary" onclick="cambiarTab('finanzas')">Finanzas</button><button class="btn secondary" onclick="cambiarTab('exportar')">Exportar</button></div></div>
       </section>
       <section id="vista-finanzas" class="hidden">
         <div class="card ha-hero"><span class="ha-eyebrow">Control financiero</span><h2>Finanzas del hogar</h2><p>Consulta tus ingresos, gastos y servicios por mes.</p></div>
         <div class="card"><div class="field"><label for="haMesFin">Periodo de consulta</label><input type="month" id="haMesFin" onchange="renderFinanzas()"></div><div id="haFinResumen" class="ha-fin-grid"></div><div id="haFinPresupuesto"></div><div class="form-grid"><div class="field full"><label for="haPresupuesto">Presupuesto mensual (MXN)</label><input type="number" min="0" step="0.01" id="haPresupuesto" placeholder="0.00"></div><button class="btn secondary full" onclick="guardarPresupuestoHA()">Guardar presupuesto</button></div></div>
-        <div class="card"><strong class="card-title" id="haFinTitulo">Nuevo movimiento</strong><div class="form-grid"><div class="field full"><label for="haFinTipo">Tipo</label><select id="haFinTipo" onchange="ajustarTipoFinHA()"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option><option value="servicio">Pago de servicio</option></select></div><div class="field full"><label for="haFinConcepto">Concepto</label><input id="haFinConcepto" maxlength="160" placeholder="Ej. Internet, supermercado"></div><div class="field"><label for="haFinMonto">Importe (MXN)</label><input id="haFinMonto" type="number" inputmode="decimal" min="0.01" step="0.01"></div><div class="field"><label for="haFinFecha">Fecha</label><input id="haFinFecha" type="date"></div><div class="field full"><label for="haFinCategoria">Categoría</label><select id="haFinCategoria"><option>Hogar</option><option>Alimentación</option><option>Transporte</option><option>Salud</option><option>Servicios</option><option>Trabajo</option><option>Otros</option></select></div><div class="field full hidden" id="haFinEstadoCampo"><label for="haFinEstado">Estado del servicio</label><select id="haFinEstado"><option value="pendiente">Pendiente de pago</option><option value="pagado">Pagado</option></select></div><button class="btn full" onclick="guardarFinHA()">Guardar movimiento</button><button id="haFinCancelar" class="btn secondary full hidden" onclick="limpiarFinHA()">Cancelar edición</button></div></div>
+        <div class="card"><strong class="card-title" id="haFinTitulo">Nuevo movimiento</strong><div class="form-grid"><div class="field full"><label for="haFinTipo">Tipo</label><select id="haFinTipo" onchange="ajustarTipoFinHA()"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option><option value="servicio">Pago de servicio</option></select></div><div class="field full"><label for="haFinConcepto">Concepto</label><input id="haFinConcepto" maxlength="160" placeholder="Ej. Internet, supermercado"></div><div class="field"><label for="haFinMonto">Importe (MXN)</label><input id="haFinMonto" type="number" inputmode="decimal" min="0.01" step="0.01"></div><div class="field"><label for="haFinFecha">Fecha</label><input id="haFinFecha" type="date"></div><div class="field full"><label for="haFinCategoria">Categoría</label><select id="haFinCategoria"><option>Hogar</option><option>Alimentación</option><option>Transporte</option><option>Salud</option><option>Servicios</option><option>Trabajo</option><option>Otros</option></select></div><div class="field full hidden" id="haFinEstadoCampo"><label for="haFinEstado">Estado del servicio</label><select id="haFinEstado"><option value="pendiente">Pendiente de pago</option><option value="pagado">Pagado</option></select></div><button type="button" class="btn secondary full" onclick="haRecordatorioFin()">Crear recordatorio de este movimiento</button><button class="btn full" onclick="guardarFinHA()">Guardar movimiento</button><button id="haFinCancelar" class="btn secondary full hidden" onclick="limpiarFinHA()">Cancelar edición</button></div></div>
         <div class="card"><strong class="card-title">Últimos seis meses</strong><p class="sub">Ingresos y gastos pagados · MXN</p><div id="haFinGrafica" class="ha-bars"></div></div>
+        <div class="card"><strong class="card-title">Gastos por categoría</strong><div id="haCategoriaGrafica"></div><p id="haSaldoAcum" class="sub"></p></div>
+        <div class="card"><strong class="card-title">Metas de ahorro</strong><p class="sub">Registra el ahorro por separado; no modifica tus ingresos ni gastos.</p><div class="form-grid"><input id="haMetaNombre" class="full" placeholder="Nombre de la meta" maxlength="100"><div class="field"><label>Objetivo (MXN)</label><input id="haMetaTotal" type="number" min="0.01" step=".01"></div><div class="field"><label>Ahorrado (MXN)</label><input id="haMetaActual" type="number" min="0" step=".01"></div><button class="btn full" onclick="guardarMetaHA()">Guardar meta</button></div><div id="haMetasLista"></div></div>
+        <div class="card"><strong class="card-title">Pagos e ingresos recurrentes</strong><p class="sub">Administra fechas de cobro, suscripciones y servicios.</p><button class="btn secondary" onclick="cambiarTab('suscripciones')">Administrar recurrentes</button></div>
+        <div class="card"><strong class="card-title">Categorías personalizadas</strong><div class="grupo-botones"><input id="haCatNueva" maxlength="50" placeholder="Nueva categoría" style="flex:1"><button class="btn secondary" onclick="agregarCategoriaHA()">Agregar</button></div><div id="haCatLista"></div></div>
+        <input id="haBuscarFin" type="search" placeholder="Buscar movimientos" oninput="renderFinanzas()" aria-label="Buscar movimientos">
         <div class="ha-section-title">Movimientos del mes</div><div id="haFinLista"></div>
+      </section>
+      <section id="vista-suscripciones" class="hidden">
+        <div class="card ha-hero"><span class="ha-eyebrow">Control de pagos</span><h2>Suscripciones y recurrentes</h2><p>Organiza Netflix, internet, sueldos y otros pagos. Confirma cada movimiento para registrarlo en Finanzas. Las fechas vencidas se conservan aunque pauses un recurrente.</p></div>
+        <div class="card"><div id="haRecResumen" class="ha-fin-grid"></div></div>
+        <div class="card"><strong class="card-title" id="haRecTitulo">Nuevo recurrente</strong><div class="form-grid">
+          <div class="field full"><label>Concepto</label><input id="haRecNombre" maxlength="100" placeholder="Ej. Netflix"></div>
+          <div class="field"><label>Tipo</label><select id="haRecTipo"><option value="servicio">Suscripción / servicio</option><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></div>
+          <div class="field"><label>Importe (MXN)</label><input id="haRecMonto" type="number" min="0.01" step=".01"></div>
+          <div class="field"><label>Primera fecha</label><input id="haRecFecha" type="date"></div>
+          <div class="field"><label>Frecuencia</label><select id="haRecFrecuencia"><option value="mensual">Mensual</option><option value="semanal">Semanal</option><option value="anual">Anual</option></select></div>
+          <label class="item-check full"><input id="haRecAgenda" type="checkbox" checked> Crear recordatorio en Agenda</label>
+          <button class="btn full" onclick="guardarRecurrenteHA()">Guardar recurrente</button><button class="btn secondary full" onclick="limpiarRecurrenteHA()">Cancelar / nuevo</button>
+        </div></div><input id="haBuscarRec" type="search" placeholder="Buscar suscripciones" oninput="renderRecurrentesHA()"><div id="haRecLista"></div>
       </section>
       <section id="vista-exportar" class="hidden">
         <div class="card ha-hero"><span class="ha-eyebrow">Tus datos, bajo tu control</span><h2>Exportar información</h2><p>Descarga tus listas y registros directamente desde HogarApp.</p></div>
-        <div class="card"><strong class="card-title">Seleccionar información</strong><div class="field" style="margin-top:12px"><label for="haExportTipo">Contenido</label><select id="haExportTipo"><option value="todo">Agenda, despensa, notas y pendientes</option><option value="reglas">Agenda</option><option value="despensa">Despensa</option><option value="notas">Notas</option><option value="pendientes">Pendientes</option><option value="finanzas">Finanzas</option></select></div><div class="ha-export-actions"><button class="btn" onclick="exportarHA('pdf')">Descargar PDF</button><button class="btn secondary" onclick="exportarHA('xlsx')">Descargar Excel</button></div><p class="sub">Los documentos se generan en tu dispositivo.</p></div>
+        <div class="card"><strong class="card-title">Seleccionar información</strong><div class="field" style="margin-top:12px"><label for="haExportTipo">Contenido</label><select id="haExportTipo"><option value="todo">Agenda, despensa, notas, pendientes y finanzas</option><option value="reglas">Agenda</option><option value="despensa">Despensa</option><option value="notas">Notas</option><option value="pendientes">Pendientes</option><option value="finanzas">Finanzas</option></select></div><div class="ha-export-actions"><button class="btn" onclick="exportarHA('pdf')">Descargar PDF</button><button class="btn secondary" onclick="exportarHA('xlsx')">Descargar Excel</button></div><p class="sub">Los documentos se generan en tu dispositivo.</p></div>
+        <div class="card"><strong class="card-title">Periodo de exportación</strong><p class="sub">Filtra registros con fecha (Agenda, Notas y Finanzas). Listas sin fecha se exportan completas.</p><div class="form-grid"><div class="field"><label>Desde</label><input type="date" id="haExportDesde"></div><div class="field"><label>Hasta</label><input type="date" id="haExportHasta"></div></div></div>
+        <div class="card"><strong class="card-title">Restaurar respaldo JSON</strong><p class="sub">Solo respaldos de esta misma cuenta. Descarga antes una copia actual.</p><input type="file" id="haImportFile" accept=".json,application/json"><button class="btn secondary" onclick="haImportar()">Revisar y restaurar</button></div>
         <div class="card"><strong class="card-title">Respaldo JSON</strong><p class="sub">Incluye todos tus datos, también las claves Wi-Fi y la papelera. Guarda el archivo en un lugar privado.</p><button class="btn secondary" style="width:100%;margin-top:12px" onclick="respaldoHA()">Descargar respaldo</button></div>
       </section>
       <section id="vista-avisos" class="hidden">
@@ -2836,6 +2864,7 @@ main section.vista-animada {will-change:auto;}
               <label for="prodCantidad">Cantidad</label>
               <input id="prodCantidad" type="text" enterkeyhint="done" value="" placeholder="Ej. 2 L, 1 Kg" />
             </div>
+            <div class="field"><label>Categoría</label><input id="haDespCat" maxlength="60" placeholder="Ej. Alimentos"></div><div class="field"><label>Precio total estimado (MXN)</label><input id="haDespPrecio" type="number" min="0" step=".01" placeholder="0.00"></div>
             <button id="btnAgregarDespensa" type="button" class="btn full" onclick="agregarItem()">Agregar</button>
           </div>
         </div>
@@ -2845,6 +2874,7 @@ main section.vista-animada {will-change:auto;}
           
         </div>
 
+        <div class="card compacta"><div id="haTotalDespensa" class="sub"></div><button class="btn secondary sm" onclick="haCompartirDespensa()">Compartir por WhatsApp</button></div><input id="haBuscarDespensa" type="search" placeholder="Buscar productos" oninput="renderPantry()">
         <div id="listaDespensa" class="lista-scroll"></div>
       </section>
 
@@ -2859,6 +2889,7 @@ main section.vista-animada {will-change:auto;}
               <label for="pendienteTexto">Pendiente</label>
               <input id="pendienteTexto" type="text" enterkeyhint="done" placeholder="Escribe un pendiente..." oninput="this.value = capitalizarPalabras(this.value)" />
             </div>
+            <div class="field"><label>Prioridad</label><select id="haPendPrioridad"><option>Normal</option><option>Alta</option><option>Baja</option></select></div><div class="field"><label>Fecha límite</label><input type="date" id="haPendFecha"></div>
             <button id="btnGuardarPendiente" type="button" class="btn full" onclick="agregarPendiente()">Guardar Pendiente</button>
           </div>
         </div>
@@ -2868,6 +2899,7 @@ main section.vista-animada {will-change:auto;}
           
         </div>
 
+        <input id="haBuscarlistaPendientes" type="search" placeholder="Buscar pendientes" oninput="renderPendientes()">
         <div id="listaPendientes" class="lista-scroll"></div>
       </section>
 
@@ -2882,6 +2914,7 @@ main section.vista-animada {will-change:auto;}
               <label for="notaTexto">Nota</label>
               <textarea id="notaTexto" rows="4" maxlength="5000" placeholder="Escribe aquí tus ideas o recordatorios…" oninput="this.value = capitalizarPalabras(this.value)"></textarea>
             </div>
+            <div class="field"><label>Categoría</label><input id="haNotaCat" maxlength="60" placeholder="Ej. Personal"></div><div class="field"><label>Color</label><select id="haNotaColor"><option value="">Normal</option><option value="green">Verde</option><option value="blue">Azul</option><option value="amber">Amarillo</option><option value="rose">Rosa</option></select></div>
             <button id="btnGuardarNota" type="button" class="btn full" onclick="agregarNota()">Guardar Nota</button>
           </div>
         </div>
@@ -2891,6 +2924,7 @@ main section.vista-animada {will-change:auto;}
           
         </div>
 
+        <input id="haBuscarlistaNotas" type="search" placeholder="Buscar notas" oninput="renderNotas()">
         <div id="listaNotas" class="lista-scroll"></div>
       </section>
 
@@ -2926,6 +2960,7 @@ main section.vista-animada {will-change:auto;}
         </div>
 
         <div class="section-toolbar"><strong class="ui-list-title">Redes guardadas</strong><span id="resumenWifiUI" class="section-meta tabular"></span></div>
+        <input id="haBuscarlistaWifi" type="search" placeholder="Buscar redes Wi-Fi" oninput="renderWifi()">
         <div id="listaWifi" class="lista-scroll"></div></div>
       </section>
 
@@ -2949,6 +2984,7 @@ main section.vista-animada {will-change:auto;}
           </div>
         </div>
 
+        <button class="btn secondary" onclick="haGuardarMenu()">Guardar menú semanal</button><p class="sub" id="haMenuEstado"></p>
         <div id="listaComidas" class="lista-scroll"></div>
       </section>
 
@@ -3016,6 +3052,7 @@ main section.vista-animada {will-change:auto;}
               </div>
             </div>
             <div class="field full"><label for="reglaRepeticion">Repetición</label><select id="reglaRepeticion"><option value="ninguna">No repetir</option><option value="semanal">Cada semana</option><option value="mensual">Cada mes</option><option value="anual">Cada año</option></select></div>
+            <div class="field full"><label for="haAvisoEvento">Recordatorio de Google Calendario</label><select id="haAvisoEvento"><option value="default">Predeterminado</option><option value="1440">1 día antes</option><option value="60">1 hora antes</option><option value="10">10 minutos antes</option><option value="0">Al iniciar</option><option value="none">Sin recordatorio</option></select></div>
             <button id="btnGuardarRegla" type="button" class="btn full" onclick="guardarRegla()">Guardar Agenda</button>
           </div>
         </div>
@@ -3024,6 +3061,9 @@ main section.vista-animada {will-change:auto;}
           <span id="textoResumenAgenda" class="section-meta tabular"></span>
         </div>
 
+        <div class="card"><div class="row no-wrap"><button class="btn secondary sm" onclick="haMesAgenda(-1)" aria-label="Mes anterior">‹</button><strong id="haMesAgendaTitulo" class="card-title"></strong><button class="btn secondary sm" onclick="haMesAgenda(1)" aria-label="Mes siguiente">›</button></div><div id="haCalendarioMes" class="ha-month-grid"></div><div id="haDiaEventos"></div><button class="btn secondary sm" onclick="haMesAgenda(0)">Hoy</button></div>
+        <div class="field"><label for="haFiltroAgenda">Mostrar eventos</label><select id="haFiltroAgenda" onchange="renderReglas()"><option value="todos">Todos</option><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option></select></div>
+        <input id="haBuscarAgenda" type="search" placeholder="Buscar eventos" oninput="renderReglas()">
         <div id="listaReglas" class="lista-scroll"></div>
       </section>
 
@@ -3077,6 +3117,7 @@ main section.vista-animada {will-change:auto;}
             <button type="button" class="btn secondary sm" data-cat="pendientes" onclick="setFiltroPapelera('pendientes')">Pendientes</button>
             <button type="button" class="btn secondary sm" data-cat="notas" onclick="setFiltroPapelera('notas')">Notas</button>
             <button type="button" class="btn secondary sm" data-cat="wifi" onclick="setFiltroPapelera('wifi')">Wi-Fi</button>
+            <button type="button" class="btn secondary sm" data-cat="finanzas" onclick="setFiltroPapelera('finanzas')">Finanzas</button>
             <button type="button" class="btn secondary sm" data-cat="reglas" onclick="setFiltroPapelera('reglas')">Agenda</button>
           </div>
           <div class="papelera-toolbar">
@@ -3512,7 +3553,7 @@ main section.vista-animada {will-change:auto;}
       usuarioActivo = '';
       driveDataFileId = null;
       estadoApp = crearEstadoDatosVacio();
-      limpiarFinHA();
+      haResetExtras();limpiarFinHA();
       haEl('haMesFin').value = haHoy().slice(0,7);
       cerrarQrHA();
       limpiarTodosEliminadosRecientes();
@@ -3532,7 +3573,7 @@ main section.vista-animada {will-change:auto;}
       if (valor && typeof valor === 'object') {
         const limpio = {};
         Object.entries(valor).forEach(([clave, dato]) => {
-          if (clave === 'perfil') return;
+          if (['perfil','__proto__','constructor','prototype'].includes(clave)) return;
           limpio[clave] = quitarCamposPerfil(dato);
         });
         return limpio;
@@ -3568,7 +3609,7 @@ main section.vista-animada {will-change:auto;}
     function crearEstadoDatosVacio() {
       return {
         movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [],
-        wifi: [], recetas: [], papelera: [], finanzas: [], presupuestos: [], semanaActual: '', bienvenidaCompletada: '', wifiCrypto: '', calendarId: '', calendarEnabled: '', calendarMethod: '', calendarZone: ''
+        wifi: [], recetas: [], papelera: [], finanzas: [], presupuestos: [], recurrentes: [], metasAhorro: [], categoriasFin: [], menusGuardados: [], semanaActual: '', bienvenidaCompletada: '', wifiCrypto: '', calendarId: '', calendarEnabled: '', calendarMethod: '', calendarZone: ''
       };
     }
 
@@ -3652,7 +3693,7 @@ main section.vista-animada {will-change:auto;}
     }
 
 
-    const SECCIONES = ['inicio', 'finanzas', 'exportar', 'cuenta', 'bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
+    const SECCIONES = ['inicio', 'finanzas', 'suscripciones', 'exportar', 'cuenta', 'bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
     const DIAS_RETENCION_PAPELERA = 30;
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -4445,7 +4486,7 @@ main section.vista-animada {will-change:auto;}
       estadoApp.papelera = Array.isArray(estadoApp.papelera) ? estadoApp.papelera : [];
     }
 
-    function aplicarRespuestaUnificada(data){if(!data)return;const metaAntes=estadoApp.wifiCrypto;estadoApp=normalizarEstadoDrive(data);estadoApp.despensa=normalizarListaDespensa(estadoApp.despensa);if(metaAntes!==estadoApp.wifiCrypto&&haClaveSalt!==wifiSaltHA())limpiarClaveHA();if(data._haBase)haBase=data._haBase;cargandoInicialActivo=false;limpiarTodosEliminadosRecientes();renderTodo(true);actualizarEstadoConexionUI();actualizarProteccionHA();}
+    function aplicarRespuestaUnificada(data){if(!data)return;const metaAntes=estadoApp.wifiCrypto;estadoApp=normalizarEstadoDrive(data);haCargarMenuGuardado();estadoApp.despensa=normalizarListaDespensa(estadoApp.despensa);if(metaAntes!==estadoApp.wifiCrypto&&haClaveSalt!==wifiSaltHA())limpiarClaveHA();if(data._haBase)haBase=data._haBase;cargandoInicialActivo=false;limpiarTodosEliminadosRecientes();renderTodo(true);actualizarEstadoConexionUI();actualizarProteccionHA();}
 
     function guardarUltimaSeccion(tab) {
       if (tab === 'autobuses' && !puedeUsarAutobuses()) return;
@@ -4661,7 +4702,7 @@ main section.vista-animada {will-change:auto;}
 
       const mapaSecciones = {
         inicio: { titulo: 'HogarApp', icono: null },
-        finanzas: { titulo: 'Finanzas', icono: null },
+        finanzas: { titulo: 'Finanzas', icono: null }, suscripciones: {titulo:'Suscripciones',icono:null},
         exportar: { titulo: 'Exportar datos', icono: null },
         cuenta: { titulo: 'Cuenta', icono: null },
         bienvenida: { titulo: 'Bienvenido', icono: document.getElementById('brandSecBienvenidaIcon') },
@@ -4738,7 +4779,7 @@ main section.vista-animada {will-change:auto;}
       document.documentElement.style.overflowY = destino === 'bienvenida' ? 'hidden' : '';
       window.scrollTo(0, 0);
       if (destino === 'inicio') renderInicioHA();
-      if (destino === 'finanzas') renderFinanzas();
+      if (destino === 'finanzas') renderFinanzas(); if(destino==='suscripciones') renderRecurrentesHA(); if(destino==='reglas') renderMesAgendaHA();
       actualizarEncabezadoSegunVista(destino);
       actualizarVisibilidadOpcionInstalar();
 
@@ -5076,7 +5117,7 @@ main section.vista-animada {will-change:auto;}
       renderPapelera();
       renderHorariosAutobuses(enfocarBus);
       renderInicioHA();
-      renderFinanzas();
+      renderFinanzas();renderRecurrentesHA();
     }
 
     function obtenerTextoRestanteAviso(m) {
@@ -5188,7 +5229,7 @@ function renderMovimientos() {
 
     function renderPantry() {
       const cont = document.getElementById('listaDespensa');
-      const lista = normalizarListaDespensa(estadoApp.despensa).filter(i => !estaEliminado('despensa', i));
+      const todos=normalizarListaDespensa(estadoApp.despensa).filter(i=>!estaEliminado('despensa',i)); haEl('haTotalDespensa').textContent='Total estimado: '+haMoneda.format(todos.reduce((n,x)=>n+(Number(x.precioEstimado)||0),0)); const lista=todos.filter(i=>haCoincide('haBuscarDespensa',i.producto,i.categoria));
 
       if (cargandoInicialActivo && !lista.length) {
         cont.innerHTML = renderEsqueletosCarga(3);
@@ -5219,9 +5260,9 @@ function renderMovimientos() {
                 <input type="checkbox" ${comprado ? 'checked' : ''} onchange="toggleDespensa(${i.fila}, this.checked)" />
                 <span class="prod-texto">
                   ${comprado ? '<span class="check-pop" aria-hidden="true">✓</span> ' : ''}${escaparHtml(capitalizarPalabras(i.producto))}${i.cantidad ? ' (' + escaparHtml(capitalizarPalabras(i.cantidad)) + ')' : ''}
-                </span>
+                <small class="sub" style="display:block">${escaparHtml(i.categoria||'Sin categoría')}${i.precioEstimado!=null?' · '+haMoneda.format(i.precioEstimado):''}</small></span>
               </label>
-              <button type="button" class="btn danger sm" onclick="eliminarDespensa(${i.fila}, this)">Eliminar</button>
+              <button type="button" class="btn secondary sm" onclick="haEditarDesp(${i.fila})">Editar</button><button type="button" class="btn danger sm" onclick="eliminarDespensa(${i.fila}, this)">Eliminar</button>
             </div>
           </div>
         `;
@@ -5235,11 +5276,12 @@ function renderMovimientos() {
 
       estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
 
+      if(haDespEdit!==null){const x=estadoApp.despensa.find(z=>z.fila===haDespEdit);if(x){Object.assign(x,{producto,cantidad,categoria:haEl('haDespCat').value.trim(),precioEstimado:Math.max(0,Number(haEl('haDespPrecio').value)||0)});haDespEdit=null;haEl('btnAgregarDespensa').textContent='Agregar';haLimpiarDesp();renderPantry();enviarAccionServidor({});return;}}
       const tempFila = nuevoIdHA();
       const nuevoItem = {
         fila: tempFila,
         producto,
-        categoria: '',
+        categoria: haEl('haDespCat').value.trim(), precioEstimado: Math.max(0,Number(haEl('haDespPrecio').value)||0),
         cantidad,
         estado: 'Pendiente',
         frecuente: 'NO'
@@ -5247,7 +5289,7 @@ function renderMovimientos() {
       estadoApp.despensa.push(nuevoItem);
 
       document.getElementById('prodNombre').value = '';
-      document.getElementById('prodCantidad').value = '';
+      document.getElementById('prodCantidad').value = ''; haLimpiarDesp();
       renderPantry();
       actualizarContadoresNavegacion();
 
@@ -5335,7 +5377,7 @@ function renderMovimientos() {
 
     function renderPendientes() {
       const cont = document.getElementById('listaPendientes');
-      const lista = normalizarListaCuenta(estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p));
+      const lista = normalizarListaCuenta(estadoApp.pendientes || []).filter(p => !estaEliminado('pendientes', p) && haCoincide('haBuscarlistaPendientes',p.texto,p.prioridad,p.fechaLimite));
 
       if (cargandoInicialActivo && !lista.length) {
         cont.innerHTML = renderEsqueletosCarga(3);
@@ -5354,7 +5396,7 @@ function renderMovimientos() {
         return;
       }
 
-      const ordenados = [...lista].sort((a, b) => (a.estado === 'Completado') - (b.estado === 'Completado'));
+      const ordenados = [...lista].sort((a, b) => (a.estado === 'Completado') - (b.estado === 'Completado') || Number(b.prioridad==='Alta')-Number(a.prioridad==='Alta') || String(a.fechaLimite||'9999').localeCompare(String(b.fechaLimite||'9999')));
 
       cont.innerHTML = ordenados.map((p, idx) => {
         const completado = p.estado === 'Completado';
@@ -5362,10 +5404,10 @@ function renderMovimientos() {
           <div class="card compacta ${completado ? 'item-completado' : ''}" data-item-idx="${idx}">
             <div class="row no-wrap">
               <div class="prod-texto" style="flex:1; min-width:0;">
-                ${completado ? '<span class="check-pop" aria-hidden="true">✓</span> ' : ''}${escaparHtml(capitalizarPalabras(p.texto))}
+                ${completado ? '<span class="check-pop" aria-hidden="true">✓</span> ' : ''}${escaparHtml(capitalizarPalabras(p.texto))}<div class="sub">${escaparHtml(p.prioridad||'Normal')}${p.fechaLimite?' · '+escaparHtml(p.fechaLimite)+(!completado&&p.fechaLimite<haHoy()?' · Vencido':''):''}</div>
               </div>
               <div class="item-acciones">
-                <button type="button" class="btn secondary sm" onclick="editarPendiente(${p.fila})">Editar</button>
+                <button class="btn secondary sm" onclick="haCompletarPend(${p.fila})">${completado?'Reabrir':'Completar'}</button><button type="button" class="btn secondary sm" onclick="editarPendiente(${p.fila})">Editar</button>
                 <button type="button" class="btn danger sm" onclick="togglePendiente(${p.fila}, true)">
                   Eliminar
                 </button>
@@ -5379,7 +5421,7 @@ function renderMovimientos() {
     function editarPendiente(fila) {
       const p = (estadoApp.pendientes || []).find(item => item.fila === fila);
       if (!p) return;
-      pendienteEditandoFila = fila;
+      pendienteEditandoFila = fila; haEl('haPendPrioridad').value=p.prioridad||'Normal';haEl('haPendFecha').value=p.fechaLimite||'';
       document.getElementById('pendienteTexto').value = capitalizarPalabras(p.texto);
       document.getElementById('tituloFormPendiente').textContent = 'Editar Pendiente';
       document.getElementById('btnGuardarPendiente').textContent = 'Guardar Cambios';
@@ -5387,7 +5429,7 @@ function renderMovimientos() {
       document.getElementById('pendienteTexto').focus();
     }
 
-    function cancelarEdicionPendiente() {
+    function cancelarEdicionPendiente() { haEl('haPendPrioridad').value='Normal';haEl('haPendFecha').value='';
       pendienteEditandoFila = null;
       document.getElementById('pendienteTexto').value = '';
       document.getElementById('tituloFormPendiente').textContent = 'Nuevo Pendiente';
@@ -5405,7 +5447,7 @@ function renderMovimientos() {
         const fila = pendienteEditandoFila;
         const p = estadoApp.pendientes.find(item => item.fila === fila);
         if (p) {
-          p.texto = texto;
+          p.texto = texto; p.prioridad=haEl('haPendPrioridad').value;p.fechaLimite=haEl('haPendFecha').value;
         }
         cancelarEdicionPendiente();
         renderPendientes();
@@ -5433,11 +5475,11 @@ function renderMovimientos() {
 
       const tempFila = nuevoIdHA();
       const nuevoPendiente = {
-        fila: tempFila,
+        prioridad:haEl('haPendPrioridad').value,fechaLimite:haEl('haPendFecha').value, fila: tempFila,
         texto,
         estado: 'Pendiente',
       };
-      estadoApp.pendientes.push(nuevoPendiente);
+      estadoApp.pendientes.push(nuevoPendiente);haEl('haPendPrioridad').value='Normal';haEl('haPendFecha').value='';
       document.getElementById('pendienteTexto').value = '';
       renderPendientes();
       actualizarContadoresNavegacion();
@@ -5511,7 +5553,7 @@ function renderMovimientos() {
 
     function renderNotas() {
       const cont = document.getElementById('listaNotas');
-      const lista = normalizarListaCuenta(estadoApp.notas || []).filter(n => !estaEliminado('notas', n));
+      const lista = normalizarListaCuenta(estadoApp.notas || []).filter(n => !estaEliminado('notas', n) && haCoincide('haBuscarlistaNotas',n.texto,n.categoria));
 
       if (cargandoInicialActivo && !lista.length) {
         cont.innerHTML = renderEsqueletosCarga(3);
@@ -5535,10 +5577,10 @@ function renderMovimientos() {
       cont.innerHTML = ordenadas.map((n, idx) => {
         const fijada = Boolean(n.fijada);
         return `
-          <div class="card compacta ui-note-card ${fijada ? 'nota-fijada' : ''}" data-item-idx="${idx}">
+          <div class="card compacta ui-note-card ha-note-${['green','blue','amber','rose'].includes(n.color)?n.color:'default'} ${fijada ? 'nota-fijada' : ''}" data-item-idx="${idx}">
             <div class="ui-record-head">
               <span class="ui-icon note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
-              <div class="ui-record-meta"><strong class="card-title">${fijada ? 'Nota fijada' : 'Nota personal'}</strong>${n.fecha ? `<span class="sub">${escaparHtml(capitalizarPalabras(formatearFechaTexto(n.fecha)))}</span>` : ''}</div>
+              <div class="ui-record-meta"><strong class="card-title">${fijada ? 'Nota fijada' : 'Nota personal'}</strong>${n.categoria?`<span class="sub">${escaparHtml(n.categoria)}</span>`:''}${n.fecha ? `<span class="sub">${escaparHtml(capitalizarPalabras(formatearFechaTexto(n.fecha)))}</span>` : ''}</div>
               ${fijada ? '<span class="badge b-warn">Fijada</span>' : ''}
             </div>
             <div class="nota-texto">${escaparHtml(capitalizarPalabras(n.texto))}</div>
@@ -5555,7 +5597,7 @@ function renderMovimientos() {
     function editarNota(fila) {
       const n = (estadoApp.notas || []).find(item => item.fila === fila);
       if (!n) return;
-      notaEditandoFila = fila;
+      notaEditandoFila = fila;haEl('haNotaCat').value=n.categoria||'';haEl('haNotaColor').value=n.color||'';
       document.getElementById('notaTexto').value = capitalizarPalabras(n.texto);
       document.getElementById('tituloFormNota').textContent = 'Editar Nota';
       document.getElementById('btnGuardarNota').textContent = 'Guardar Cambios';
@@ -5563,7 +5605,7 @@ function renderMovimientos() {
       document.getElementById('notaTexto').focus();
     }
 
-    function cancelarEdicionNota() {
+    function cancelarEdicionNota() {haEl('haNotaCat').value='';haEl('haNotaColor').value='';
       notaEditandoFila = null;
       document.getElementById('notaTexto').value = '';
       document.getElementById('tituloFormNota').textContent = 'Nueva Nota';
@@ -5595,7 +5637,7 @@ function renderMovimientos() {
         const fila = notaEditandoFila;
         const n = estadoApp.notas.find(item => item.fila === fila);
         if (n) {
-          n.texto = texto;
+          n.texto = texto;n.categoria=haEl('haNotaCat').value.trim();n.color=haEl('haNotaColor').value;
         }
         cancelarEdicionNota();
         renderNotas();
@@ -5624,12 +5666,12 @@ function renderMovimientos() {
       const tempFila = nuevoIdHA();
       const hoyIso = new Date().toISOString().slice(0, 10);
       const nuevaNota = {
-        fila: tempFila,
+        categoria:haEl('haNotaCat').value.trim(),color:haEl('haNotaColor').value,fila: tempFila,
         texto,
         fecha: hoyIso,
         fijada: false,
       };
-      estadoApp.notas.unshift(nuevaNota);
+      estadoApp.notas.unshift(nuevaNota);haEl('haNotaCat').value='';haEl('haNotaColor').value='';
       document.getElementById('notaTexto').value = '';
       renderNotas();
       actualizarContadoresNavegacion();
@@ -5706,7 +5748,7 @@ function renderMovimientos() {
       const cont = document.getElementById('listaWifi');
       if (!cont) return;
       if(!actualizarWifiGateHA()){cont.innerHTML='';return;}
-      const lista = (estadoApp.wifi || []).filter(w => !estaEliminado('wifi', w));
+      const lista = (estadoApp.wifi || []).filter(w => !estaEliminado('wifi', w)&&haCoincide('haBuscarlistaWifi',w.nombre,w.nota));
 
       const resumen = document.getElementById('resumenWifiUI');
       if (resumen) resumen.textContent = `${lista.length} ${lista.length === 1 ? 'red' : 'redes'}`;
@@ -5753,7 +5795,7 @@ function renderMovimientos() {
       try{const valor=visible?await leerClaveWifiHA(red.contrasena):'••••••••';if(!wifiDesbloqueadaHA()||!boton.isConnected)return;boton.closest('.wifi-pass-box').querySelector('.wifi-pass-valor').textContent=valor;}catch(e){mostrarToast(e.message);return;}
       boton.setAttribute('aria-pressed', String(visible));
       boton.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
-      boton.style.color = visible ? '#4ade80' : '';
+      boton.style.color = visible ? '#4ade80' : '';clearTimeout(boton._haOcultar);if(visible)boton._haOcultar=setTimeout(()=>{if(boton.isConnected&&boton.getAttribute('aria-pressed')==='true')alternarClaveWifi(fila,boton);},15000);
     }
     async function copiarClaveWifi(clave) {
       if (!clave) return;
@@ -5990,6 +6032,7 @@ function renderMovimientos() {
 
 
     function renderComidas() {
+      const reg=estadoApp.menusGuardados.find(x=>x.id===haSemanaIso());const msg=haEl('haMenuEstado');if(msg)msg.textContent=modoVistaComidas==='semana'&&reg&&JSON.stringify(reg.ids)===JSON.stringify(seleccionComidasActual.map(x=>x.id))?'Menú de esta semana guardado.':'Guarda el menú para conservarlo al volver a abrir la app.';
       const cont = document.getElementById('listaComidas');
       if (!cont) return;
 
@@ -6034,6 +6077,7 @@ function renderMovimientos() {
               </div>
             </div>
 
+            <button class="btn secondary" type="button" onclick="haIngredientes(${idx})">Agregar ingredientes a despensa</button>
             <div class="ui-video-caption">Ver receta en video</div>
             <div class="ui-video-actions">
               <button type="button" class="btn youtube-btn sm" onclick="abrirVideoRecetaYoutube(this.dataset.receta)" data-receta="${escaparHtml(comida.nombre)}">
@@ -6055,7 +6099,7 @@ function renderMovimientos() {
       const cont = document.getElementById('listaReglas');
       const resumenCard = document.getElementById('resumenAgenda');
       const resumenTexto = document.getElementById('textoResumenAgenda');
-      const lista = (estadoApp.reglas || []).filter(r => !estaEliminado('reglas', r) && (esRecurrenteHA(r) || !eventoEnAvisos(r))).map(r=>proyectarReglaHA(r));
+      if(!haEl('vista-reglas').classList.contains('hidden'))renderMesAgendaHA();const lista = (estadoApp.reglas || []).filter(r => !estaEliminado('reglas', r)).map(r=>proyectarReglaHA(r)).filter(r=>haFiltroFecha(r.fechaEvento)&&haCoincide('haBuscarAgenda',r.concepto));
 
       if (resumenCard && resumenTexto) {
         if (lista.length > 0) {
@@ -6122,9 +6166,10 @@ function renderMovimientos() {
     }
 
     function cargarReglaParaEditar(fila) {
+      const vinculo=estadoApp.recurrentes.find(x=>x.agendaId===fila);if(vinculo){cambiarTab('suscripciones');editarRecurrenteHA(vinculo.fila);return;}
       const r = (estadoApp.reglas || []).find(item => item.fila === fila);
       if (!r) return;
-      reglaEditandoFila = fila;
+      reglaEditandoFila = fila;haEl('haAvisoEvento').value=r.avisoPersonal||'default';
       document.getElementById('reglaConcepto').value = capitalizarPalabras(r.concepto || '');
       const dtExistente = parsearFechaAFechaObj(r.fechaEvento);
       fechaSeleccionadaIso = dtExistente ? fechaObjAIso(dtExistente) : '';
@@ -6138,7 +6183,7 @@ function renderMovimientos() {
       document.getElementById('reglaConcepto').focus();
     }
 
-    function limpiarCamposAgenda() {
+    function limpiarCamposAgenda() {haEl('haAvisoEvento').value='default';
       reglaEditandoFila = null;
       fechaSeleccionadaIso = '';
       cerrarPickers();
@@ -6179,7 +6224,7 @@ function renderMovimientos() {
           reglaPrev.concepto = concepto;
           reglaPrev.fechaEvento = fechaEvento;
           reglaPrev.horaEvento = horaEvento;
-          reglaPrev.repeticion = repeticion;
+          reglaPrev.repeticion = repeticion;reglaPrev.avisoPersonal=haEl('haAvisoEvento').value;
           reglaPrev.fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
         }
       } else {
@@ -6190,7 +6235,7 @@ function renderMovimientos() {
           fechaEvento,
           horaEvento,
           fechaAviso: calcularFechaAvisoAutomatica(fechaEvento),
-          repeticion,
+          repeticion, avisoPersonal:haEl('haAvisoEvento').value,
           activo: 'SI'
         });
       }
@@ -6255,6 +6300,7 @@ function renderMovimientos() {
     }
 
     function eliminarRegla(fila, concepto = '', btnEl = null) {
+      const vinculo=estadoApp.recurrentes.find(x=>x.agendaId===fila);if(vinculo){cambiarTab('suscripciones');editarRecurrenteHA(vinculo.fila);return mostrarToast('Desmarca el recordatorio o pausa el recurrente.');}
       const r = (estadoApp.reglas || []).find(item => item.fila === fila);
       if (!r) return;
       const idx = (estadoApp.reglas || []).indexOf(r);
@@ -6319,7 +6365,7 @@ function renderMovimientos() {
 
     function obtenerEtiquetaCategoriaPapelera(cat) {
       const mapa = {
-        avisos: 'Avisos',
+        finanzas:'Finanzas',avisos: 'Avisos',
         despensa: 'Despensa',
         pendientes: 'Pendientes',
         notas: 'Notas',
@@ -6447,12 +6493,12 @@ function renderMovimientos() {
       const datos = item.datos || {};
       const idRecuperado=Number.isSafeInteger(Number(datos.fila))&&Number(datos.fila)!==0?Number(datos.fila):filaPapelera;
 
-      const listaDestino={despensa:'despensa',pendientes:'pendientes',notas:'notas',wifi:'wifi',reglas:'reglas',avisos:'movimientos'}[item.categoria];
+      const listaDestino={finanzas:'finanzas',despensa:'despensa',pendientes:'pendientes',notas:'notas',wifi:'wifi',reglas:'reglas',avisos:'movimientos'}[item.categoria];
       if(listaDestino&&(estadoApp[listaDestino]||[]).some(x=>x.fila===idRecuperado))return mostrarToast('El registro ya existe; revisa la lista antes de recuperarlo.');
-      if (item.categoria === 'despensa' && datos.producto) {
+      if(item.categoria==='finanzas'&&datos.concepto){estadoApp.finanzas.push({...datos,fila:idRecuperado});} else if (item.categoria === 'despensa' && datos.producto) {
         estadoApp.despensa = normalizarListaDespensa(estadoApp.despensa);
         estadoApp.despensa.push({
-          fila: idRecuperado,
+          ...datos,fila: idRecuperado,
           producto: datos.producto,
           categoria: datos.categoria || '',
           cantidad: datos.cantidad || '',
@@ -6461,10 +6507,10 @@ function renderMovimientos() {
         });
       } else if (item.categoria === 'pendientes' && datos.texto) {
         if (!Array.isArray(estadoApp.pendientes)) estadoApp.pendientes = [];
-        estadoApp.pendientes.push({ fila: idRecuperado, texto: datos.texto, estado: datos.estado || 'Pendiente' });
+        estadoApp.pendientes.push({ ...datos,fila: idRecuperado, texto: datos.texto, estado: datos.estado || 'Pendiente' });
       } else if (item.categoria === 'notas' && datos.texto) {
         if (!Array.isArray(estadoApp.notas)) estadoApp.notas = [];
-        estadoApp.notas.unshift({ fila: idRecuperado, texto: datos.texto, fecha: datos.fecha || '', fijada: Boolean(datos.fijada) });
+        estadoApp.notas.unshift({ ...datos,fila: idRecuperado, texto: datos.texto, fecha: datos.fecha || '', fijada: Boolean(datos.fijada) });
       } else if (item.categoria === 'wifi' && datos.nombre) {
         if (!Array.isArray(estadoApp.wifi)) estadoApp.wifi = [];
         estadoApp.wifi.push({ fila: idRecuperado, nombre: datos.nombre, contrasena: datos.contrasena || '', nota: datos.nota || '' });
@@ -6479,7 +6525,7 @@ function renderMovimientos() {
           fechaEvento: fechaEv,
           horaEvento: horaEv,
           fechaAviso: fechaAv,
-          repeticion: datos.repeticion || 'ninguna',
+          repeticion: datos.repeticion || 'ninguna',avisoPersonal:datos.avisoPersonal||'default',
           activo: 'SI'
         });
         if (!Array.isArray(estadoApp.movimientos)) estadoApp.movimientos = [];
@@ -8205,7 +8251,7 @@ module.exports = QRCode;
     function renderFinanzas(){
       if(!haEl('haMesFin'))return;
       const mes=haEl('haMesFin').value||haHoy().slice(0,7);haEl('haMesFin').value=mes;if(!haEl('haFinFecha').value)haEl('haFinFecha').value=haHoy();
-      const f=resumenFinHA(mes),balance=f.ingresos-f.gastos;
+      const f=resumenFinHA(mes),balance=f.ingresos-f.gastos;haRenderFinExtras(f,mes);f.items=f.items.filter(x=>haCoincide('haBuscarFin',x.concepto,x.categoria,x.tipo));
       haEl('haFinResumen').innerHTML=[['Ingresos',f.ingresos,'#86efac'],['Gastos pagados',f.gastos,'#fda4af'],['Balance',balance,balance>=0?'#86efac':'#fda4af'],['Servicios pendientes',f.pendientes,'#fcd34d']].map(([t,n,c])=>`<div><small>${t}</small><div class="ha-money" style="color:${c}">${haMoneda.format(n)}</div></div>`).join('');
       const pct=f.presupuesto?Math.min(100,Math.round(f.gastos/f.presupuesto*100)):0;
       haEl('haFinPresupuesto').innerHTML=`<div class="ha-section-title">${f.presupuesto?'Disponible del presupuesto: '+haMoneda.format(f.presupuesto-f.gastos):'Sin presupuesto mensual definido'}</div>${f.presupuesto?`<div class="ha-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%;background:${f.gastos>f.presupuesto?'#fb7185':'#4ade80'}"></i></div><p class="sub">${haMoneda.format(f.gastos)} de ${haMoneda.format(f.presupuesto)}</p>`:''}`;
@@ -8219,10 +8265,10 @@ module.exports = QRCode;
     function limpiarFinHA(){haFinEditando=null;haEl('haFinTitulo').textContent='Nuevo movimiento';haEl('haFinCancelar').classList.add('hidden');haEl('haFinConcepto').value='';haEl('haFinMonto').value='';haEl('haFinFecha').value=haHoy();haEl('haFinTipo').value='gasto';haEl('haFinEstado').value='pendiente';ajustarTipoFinHA();}
     async function mutarFinHA(fn){if(haFinOcupado)return false;if(!cuentaGoogle){mostrarToast('Necesitas una sesión activa para guardar');return false;}haFinOcupado=true;const anterior=JSON.parse(JSON.stringify([estadoApp.finanzas,estadoApp.presupuestos]));const email=cuentaGoogle.email;try{fn();const resultado=await enviarAccionServidor({}, {mostrarGuardando:true});if(!resultado&&cuentaGoogle?.email===email&&!haPendiente)[estadoApp.finanzas,estadoApp.presupuestos]=anterior;renderFinanzas();renderInicioHA();if(!resultado&&haPendiente?.owner===email)mostrarToast('Movimiento pendiente de sincronizar');return Boolean(resultado||haPendiente?.owner===email);}finally{haFinOcupado=false;}}
     async function guardarPresupuestoHA(){const mes=haEl('haMesFin').value,monto=Number(haEl('haPresupuesto').value);if(!mes||!haEl('haPresupuesto').value||!Number.isFinite(monto)||monto<0)return mostrarToast('Escribe un presupuesto válido');await mutarFinHA(()=>{estadoApp.presupuestos=estadoApp.presupuestos.filter(p=>p.mes!==mes);estadoApp.presupuestos.push({mes,monto:Math.round(monto*100)/100});});}
-    async function guardarFinHA(){const concepto=haEl('haFinConcepto').value.trim(),monto=Number(haEl('haFinMonto').value),fecha=haEl('haFinFecha').value,tipo=haEl('haFinTipo').value;if(!concepto||!Number.isFinite(monto)||monto<=0||!fecha)return mostrarToast('Completa concepto, importe y fecha');const fila=haFinEditando??nuevoIdHA();const item={fila,concepto,monto:Math.round(monto*100)/100,fecha,tipo,categoria:haEl('haFinCategoria').value,estado:tipo==='servicio'?haEl('haFinEstado').value:'pagado'};if(await mutarFinHA(()=>{estadoApp.finanzas=estadoApp.finanzas.filter(x=>x.fila!==fila);estadoApp.finanzas.push(item);})){haEl('haMesFin').value=fecha.slice(0,7);limpiarFinHA();renderFinanzas();}}
+    async function guardarFinHA(){const concepto=haEl('haFinConcepto').value.trim(),monto=Number(haEl('haFinMonto').value),fecha=haEl('haFinFecha').value,tipo=haEl('haFinTipo').value;if(!concepto||!Number.isFinite(monto)||monto<=0||!fecha)return mostrarToast('Completa concepto, importe y fecha');const fila=haFinEditando??nuevoIdHA();const item={...(estadoApp.finanzas.find(x=>x.fila===fila)||{}),fila,concepto,monto:Math.round(monto*100)/100,fecha,tipo,categoria:haEl('haFinCategoria').value,estado:tipo==='servicio'?haEl('haFinEstado').value:'pagado'};if(await mutarFinHA(()=>{estadoApp.finanzas=estadoApp.finanzas.filter(x=>x.fila!==fila);estadoApp.finanzas.push(item);})){haEl('haMesFin').value=fecha.slice(0,7);limpiarFinHA();renderFinanzas();}}
     function editarFinHA(fila){const x=estadoApp.finanzas.find(x=>x.fila===fila);if(!x)return;haFinEditando=fila;haEl('haFinTitulo').textContent='Editar movimiento';haEl('haFinCancelar').classList.remove('hidden');haEl('haFinTipo').value=x.tipo;haEl('haFinConcepto').value=x.concepto;haEl('haFinMonto').value=x.monto;haEl('haFinFecha').value=x.fecha;haEl('haFinCategoria').value=x.categoria;haEl('haFinEstado').value=x.estado;ajustarTipoFinHA();haEl('haFinTitulo').scrollIntoView({block:'center',behavior:'smooth'});}
     async function pagarFinHA(fila){await mutarFinHA(()=>{const x=estadoApp.finanzas.find(x=>x.fila===fila);if(x)x.estado='pagado';});}
-    function borrarFinHA(fila){abrirModalConfirmacion('¿Eliminar movimiento?','Esta eliminación de Finanzas es definitiva.',async()=>{if(await mutarFinHA(()=>{estadoApp.finanzas=estadoApp.finanzas.filter(x=>x.fila!==fila);}))if(haFinEditando===fila)limpiarFinHA();});}
+    function borrarFinHA(fila){abrirModalConfirmacion('¿Eliminar movimiento?','El movimiento se conservará en la papelera durante 30 días.',async()=>{if(await mutarFinHA(()=>{const x=estadoApp.finanzas.find(x=>x.fila===fila);if(x)agregarAPapeleraLocal('finanzas',x);estadoApp.finanzas=estadoApp.finanzas.filter(x=>x.fila!==fila);renderPapelera();}))if(haFinEditando===fila)limpiarFinHA();});}
     /* QR: generación local, sin enviar SSID ni contraseña a terceros. */
     let haQrFila=null,haQrClave="";
     async function abrirQrHA(fila){const red=estadoApp.wifi.find(x=>x.fila===fila);if(!red)return;try{const clave=await leerClaveWifiHA(red.contrasena);if(!wifiDesbloqueadaHA()||haEl('vista-wifi').classList.contains('hidden'))return;haQrClave=clave;haQrFila=fila;haEl('haQrNombre').textContent=red.nombre;haEl('haQrTipo').value=clave?'WPA':'nopass';haEl('haQrOculta').checked=false;dibujarQrHA();haEl('haQrDialog').showModal();}catch(e){mostrarToast(e.message);}}
@@ -8239,7 +8285,7 @@ module.exports = QRCode;
       try{const state=await cifrarEstadoHA(haPendiente?.snapshot||serializarEstadoDrive(),owner);if(cuentaGoogle?.email!==owner)return;descargarHA(JSON.stringify({schemaVersion:2,ownerEmail:owner,exportado:new Date().toISOString(),state},null,2),`HogarApp-respaldo-${haHoy()}.json`,'application/json');}catch(e){mostrarToast('No se pudo generar el respaldo: '+e.message);}
     }
     function tablasHA(){const a=estadoApp;return {reglas:{nombre:'Agenda',filas:[['Evento','Fecha original','Hora','Repetición','Próxima fecha'],...(a.reglas||[]).filter(x=>!estaEliminado('reglas',x)).map(x=>[x.concepto,x.fechaEvento,x.horaEvento,etiquetaRepeticionHA(x.repeticion),proyectarReglaHA(x).fechaEvento])]},despensa:{nombre:'Despensa',filas:[['Producto','Cantidad','Estado'],...normalizarListaDespensa(a.despensa).filter(x=>!estaEliminado('despensa',x)).map(x=>[x.producto,x.cantidad,x.estado])]},notas:{nombre:'Notas',filas:[['Nota','Fecha','Fijada'],...(a.notas||[]).filter(x=>!estaEliminado('notas',x)).map(x=>[x.texto,x.fecha,x.fijada?'Sí':'No'])]},pendientes:{nombre:'Pendientes',filas:[['Pendiente','Estado'],...(a.pendientes||[]).filter(x=>!estaEliminado('pendientes',x)).map(x=>[x.texto,x.estado])]},finanzas:{nombre:'Finanzas',filas:[['Concepto','Fecha','Tipo','Categoría','Importe MXN','Estado'],...(a.finanzas||[]).map(x=>[x.concepto,x.fecha,x.tipo,x.categoria,Number(x.monto),x.estado])]}};}
-    async function exportarHA(tipo){if(!cuentaGoogle)return mostrarToast('Inicia sesión para exportar');await colaSyncRed;if(!cuentaGoogle)return;const key=haEl('haExportTipo').value,t=tablasHA(),tablas=key==='todo'?[t.reglas,t.despensa,t.notas,t.pendientes,t.finanzas]:[t[key]];try{const nombre=`HogarApp-${key}-${haHoy()}`;if(tipo==='pdf')descargarHA(pdfHA(tablas),nombre+'.pdf','application/pdf');else descargarHA(xlsxHA(tablas),nombre+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}catch(e){console.error(e);mostrarToast('No se pudo generar el archivo');}}
+    async function exportarHA(tipo){if(!cuentaGoogle)return mostrarToast('Inicia sesión para exportar');await colaSyncRed;if(!cuentaGoogle)return;const key=haEl('haExportTipo').value,t=tablasHA();if(!haFiltrarExport(t))return;const tablas=key==='todo'?[t.reglas,t.despensa,t.notas,t.pendientes,t.finanzas]:[t[key]];try{const nombre=`HogarApp-${key}-${haHoy()}`;if(tipo==='pdf')descargarHA(pdfHA(tablas),nombre+'.pdf','application/pdf');else descargarHA(xlsxHA(tablas),nombre+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}catch(e){console.error(e);mostrarToast('No se pudo generar el archivo');}}
     function pdfHA(tablas){
       const enc=new TextEncoder(),pages=[];const measure=document.createElement('canvas').getContext('2d');measure.font='10px Helvetica, Arial';let lines=[];const add=(text,kind='text')=>{if(lines.length>=45){pages.push(lines);lines=[];}lines.push({text,kind});};
       function wrap(v){const out=[];for(const line of String(v??'').replace(/\r/g,'').split('\n')){let rem=line;while(measure.measureText(rem).width>505){let limit=Math.min(rem.length-1,100);while(limit>1&&measure.measureText(rem.slice(0,limit)).width>505)limit--;let cut=rem.lastIndexOf(' ',limit);if(cut<1)cut=limit;out.push(rem.slice(0,cut));rem=rem.slice(cut).trimStart();}out.push(rem);}return out;}
@@ -8422,7 +8468,7 @@ module.exports = QRCode;
     document.addEventListener('input',e=>{if(e.target.closest?.('#vista-wifi')&&wifiDesbloqueadaHA())renovarWifiHA();});
 
     function actualizarProteccionHA(){
-      haIndicador();const sa=haEl('haSyncAcciones');if(sa)sa.classList.toggle('hidden',!haPendiente&&!haLocalError);
+      haIndicador();haEl('haResolverConflicto')?.classList.toggle('hidden',!haSyncConflicto);const sa=haEl('haSyncAcciones');if(sa)sa.classList.toggle('hidden',!haPendiente&&!haLocalError);
       const ce=haEl('haCalEstado'),cb=haEl('haCalConectar'),cd=haEl('haCalDesactivar'),cm=haEl('haCalMetodo');if(ce&&cb&&cd&&cm){if(!haCalOcupado&&document.activeElement!==cm&&!cm.parentElement.contains(document.activeElement))cm.value=estadoApp.calendarMethod||'popup';sincronizarSelectorVisualHA('haCalMetodo');cb.textContent=estadoApp.calendarEnabled==='si'?'Sincronizar / renovar permiso':'Activar y sincronizar';cb.disabled=haCalOcupado;cd.classList.toggle('hidden',estadoApp.calendarEnabled!=='si');cd.disabled=haCalOcupado;if(!haCalOcupado&&!haCalFirma)ce.textContent=estadoApp.calendarEnabled==='si'?(!navigator.onLine?'Sin conexión. Los avisos nuevos se enviarán al sincronizar.':haCalAutorizado&&haTokenValido()?'Preparando sincronización…':'Renueva el permiso de Calendar para actualizar tus eventos.'):'Recordatorios no activados.';}
     }
     async function reintentarHA(silenciosa=false){if(!cuentaGoogle)return false;if(haSyncConflicto){if(!silenciosa)mostrarToast('Descarga un respaldo antes de resolver el conflicto.');return false;}if(haLocalError){const result=await enviarAccionServidor({},{silenciosa:true});if(!result)return false;}if(!haTokenValido()){if(!silenciosa)mostrarToast('Conéctate y renueva el acceso a Google desde Cuenta.');return false;}return haPendiente?haSincronizar():haCargarRemoto();}
@@ -8462,7 +8508,7 @@ module.exports = QRCode;
       const fin=hora?new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),hora.horas,hora.minutos+30)):null;
       const end=hora?{dateTime:fin.toISOString().slice(0,19),timeZone:zone}:{date:fechaCalendarioHA(sumarDiaCalendarioHA(d,1))};
       let recurrence=[];const dia=d.getDate();if(r.repeticion==='semanal')recurrence=['RRULE:FREQ=WEEKLY'];else if(r.repeticion==='mensual'||r.repeticion==='anual'){let regla='RRULE:FREQ='+(r.repeticion==='anual'?'YEARLY;BYMONTH='+(d.getMonth()+1):'MONTHLY');if(dia>28)regla+=';BYMONTHDAY='+Array.from({length:dia-27},(_,i)=>28+i).join(',')+';BYSETPOS=-1';else regla+=';BYMONTHDAY='+dia;recurrence=[regla];}
-      return {summary:String(r.concepto),description:'Evento sincronizado desde HogarApp.',start,end,recurrence,reminders:{useDefault:false,overrides:(hora?[4320,1440,60,0]:[4320,1440,0]).map(minutes=>({method:metodo,minutes}))},extendedProperties:{private:{hogarapp:'v1',hogarFila:String(r.fila)}}};
+      return {summary:String(r.concepto),description:'Evento sincronizado desde HogarApp.',start,end,recurrence,reminders:{useDefault:false,overrides:(r.avisoPersonal==='none'?[]:['1440','60','10','0'].includes(r.avisoPersonal)?[Number(r.avisoPersonal)]:(hora?[4320,1440,60,0]:[4320,1440,0])).map(minutes=>({method:metodo,minutes}))},extendedProperties:{private:{hogarapp:'v1',hogarFila:String(r.fila)}}};
     }
     function programarCalendarHA(st,forzar=false){if(!st.calendarId||!haCalAutorizado||!cuentaGoogle||!googleAccessToken||!navigator.onLine)return;const eventos=st.calendarEnabled==='si'?(st.reglas||[]).filter(r=>r.activo!=='NO').map(r=>eventoCalendarHA(r,st)).filter(Boolean):[];const firma=JSON.stringify([st.calendarId,st.calendarEnabled,eventos]);if(!forzar&&firma===haCalFirma)return;const ctx=ctxCalendarHA();haCalTrabajo={id:st.calendarId,eventos,firma,ctx};haCalCola=haCalCola.catch(()=>{}).then(async()=>{const t=haCalTrabajo;if(!t)return;haCalTrabajo=null;if(t.ctx.gen!==haCalGeneracion||t.ctx.owner!==cuentaGoogle?.email||t.ctx.token!==googleAccessToken)return;try{estadoCalendarHA('Sincronizando agenda…');await reconciliarCalendarHA(t);haCalFirma=t.firma;estadoCalendarHA('Agenda sincronizada con Google Calendario',new Date());}catch(e){haCalFirma='';if(t.ctx.owner===cuentaGoogle?.email&&t.ctx.gen===haCalGeneracion)estadoCalendarHA('Calendar pendiente: '+e.message+' Vuelve a sincronizar desde Cuenta.');}});}
     async function reconciliarCalendarHA(t){const path='/calendars/'+encodeURIComponent(t.id)+'/events',ctx=t.ctx,existentes=[];let page='';do{const params=new URLSearchParams({privateExtendedProperty:'hogarapp=v1',maxResults:'250',showDeleted:'false'});if(page)params.set('pageToken',page);const res=await calFetchHA(path+'?'+params,{},ctx);existentes.push(...(res.items||[]));page=res.nextPageToken||'';}while(page);
@@ -8641,6 +8687,73 @@ module.exports = QRCode;
       document.addEventListener('click',e=>{if(!e.target.closest('.ha-choice'))cerrarSelectoresVisualesHA();});
     }
     instalarSelectoresVisualesHA();
+
+    /* HogarApp: mejoras de organización, sin servicios externos adicionales. */
+    let haDespEdit=null,haRecEdit=null,haMetaEdit=null,haMesVisible='',haDiaVisible='',haMenuFirma='',haExtrasBusy=false;
+    const haCategoriasBase=['Hogar','Alimentación','Transporte','Salud','Servicios','Trabajo','Otros'];
+    function haCoincide(id,...valores){const q=claveNormalizada(haEl(id)?.value||'');return !q||claveNormalizada(valores.filter(x=>x!=null).join(' ')).includes(q);}
+    function haRapido(tab,id){cambiarTab(tab);haEl(id)?.focus();}
+    async function haGuardarExtra(fn){if(!cuentaGoogle)return mostrarToast('Inicia sesión para guardar');if(haExtrasBusy)return;haExtrasBusy=true;const owner=cuentaGoogle.email;try{fn();const ok=await enviarAccionServidor({});if(cuentaGoogle?.email!==owner)return false;renderTodo();if(ok)mostrarToast('Guardado en el dispositivo');return Boolean(ok);}catch(e){mostrarToast(e.message);return false;}finally{haExtrasBusy=false;}}
+    function haLimpiarDesp(){for(const id of ['prodNombre','prodCantidad','haDespCat','haDespPrecio'])haEl(id).value='';}
+    function haEditarDesp(id){const x=estadoApp.despensa.find(x=>x.fila===id);if(!x)return;haDespEdit=id;haEl('prodNombre').value=x.producto;haEl('prodCantidad').value=x.cantidad;haEl('haDespCat').value=x.categoria||'';haEl('haDespPrecio').value=x.precioEstimado??'';haEl('btnAgregarDespensa').textContent='Guardar cambios';haEl('prodNombre').focus();}
+    function haCompletarPend(id){return haGuardarExtra(()=>{const x=estadoApp.pendientes.find(x=>x.fila===id);if(x)x.estado=x.estado==='Completado'?'Pendiente':'Completado';});}
+    function haCompartirDespensa(){const items=normalizarListaDespensa(estadoApp.despensa).filter(x=>x.estado!=='Comprado'&&!estaEliminado('despensa',x));if(!items.length)return mostrarToast('No hay productos por comprar');const t='Lista de compras · HogarApp\n'+items.map(x=>'• '+x.producto+(x.cantidad?' ('+x.cantidad+')':'')).join('\n');window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener,noreferrer');}
+    async function haIngredientes(i){const r=seleccionComidasActual[i];if(!r)return;let n=0;await haGuardarExtra(()=>{const existentes=new Set(estadoApp.despensa.filter(x=>x.estado!=='Comprado').map(x=>claveNormalizada(x.producto)));for(const ing of r.ingredientes||[]){const k=claveNormalizada(ing);if(!k||existentes.has(k))continue;existentes.add(k);estadoApp.despensa.push({fila:nuevoIdHA(),producto:capitalizarPalabras(ing),cantidad:'',categoria:'Alimentación',estado:'Pendiente',frecuente:'NO'});n++;}});mostrarToast(n?`${n} ingredientes agregados`:'Ya están en tu lista pendiente');}
+    function haSemanaIso(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return fechaObjAIso(d);}
+    function haCargarMenuGuardado(){const reg=(estadoApp.menusGuardados||[]).find(x=>x.id===haSemanaIso());const firma=JSON.stringify([cuentaGoogle?.email,reg||null]);if(firma===haMenuFirma)return;haMenuFirma=firma;if(reg){const menu=reg.ids.map(id=>CATALOGO_COMIDAS.find(x=>x.id===id)).filter(Boolean);if(menu.length===7){modoVistaComidas='semana';seleccionComidasActual=menu;haEl('btnModoSemana')?.classList.add('filtro-activo');haEl('btnModoTop10')?.classList.remove('filtro-activo');}}else seleccionComidasActual=[];}
+    async function haGuardarMenu(){if(modoVistaComidas!=='semana'||seleccionComidasActual.length!==7)return mostrarToast('Selecciona el menú de 7 días');const id=haSemanaIso(),ids=seleccionComidasActual.map(x=>x.id);if(await haGuardarExtra(()=>{estadoApp.menusGuardados=estadoApp.menusGuardados.filter(x=>x.id!==id);estadoApp.menusGuardados.push({id,ids});})){haMenuFirma=JSON.stringify([cuentaGoogle?.email,{id,ids}]);haEl('haMenuEstado').textContent='Menú de esta semana guardado.';}}
+    function haFechaValida(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=parsearFechaAFechaObj(s);return !!d&&fechaObjAIso(d)===s;}
+    function haOcurre(base,frecuencia,dia){if(!haFechaValida(base)||!haFechaValida(dia)||dia<base)return false;if(base===dia)return true;const a=base.split('-').map(Number),b=dia.split('-').map(Number),dif=(Date.UTC(...[b[0],b[1]-1,b[2]])-Date.UTC(...[a[0],a[1]-1,a[2]]))/86400000;if(frecuencia==='semanal')return dif%7===0;if(!['mensual','anual'].includes(frecuencia))return false;if(frecuencia==='anual'&&a[1]!==b[1])return false;return b[2]===Math.min(a[2],new Date(b[0],b[1],0).getDate());}
+    function haEventosDia(dia){return estadoApp.reglas.filter(r=>r.activo!=='NO'&&!estaEliminado('reglas',r)&&haOcurre(r.fechaEvento,r.repeticion,dia));}
+    function haMesAgenda(delta){const d=parsearFechaAFechaObj((haMesVisible||haHoy().slice(0,7))+'-01');const nuevo=delta===0?new Date():new Date(d.getFullYear(),d.getMonth()+delta,1);haMesVisible=fechaObjAIso(nuevo).slice(0,7);haDiaVisible=delta===0?haHoy():haMesVisible+'-01';renderMesAgendaHA();}
+    function haSeleccionDia(dia){haDiaVisible=dia;renderMesAgendaHA();}
+    function renderMesAgendaHA(){const el=haEl('haCalendarioMes');if(!el)return;haMesVisible ||= haHoy().slice(0,7);haDiaVisible ||= haHoy();const d=parsearFechaAFechaObj(haMesVisible+'-01');if(!d)return;const y=d.getFullYear(),m=d.getMonth(),num=new Date(y,m+1,0).getDate();haEl('haMesAgendaTitulo').textContent=capitalizarPalabras(d.toLocaleDateString('es-MX',{month:'long',year:'numeric'}));let html=['L','M','M','J','V','S','D'].map(x=>`<span class="sub">${x}</span>`).join('')+'<span></span>'.repeat((d.getDay()+6)%7);for(let i=1;i<=num;i++){const dia=haMesVisible+'-'+String(i).padStart(2,'0'),n=haEventosDia(dia).length;html+=`<button class="ha-month-day ${dia===haDiaVisible?'sel':''}" onclick="haSeleccionDia('${dia}')" aria-label="${dia}, ${n} eventos" aria-pressed="${dia===haDiaVisible}">${i}${n?'<small>'+n+'</small>':''}</button>`;}el.innerHTML=html;const eventos=haEventosDia(haDiaVisible);haEl('haDiaEventos').innerHTML=`<strong>${escaparHtml(formatearFechaTexto(haDiaVisible))}</strong>`+(eventos.length?eventos.map(r=>`<div class="row"><span>${escaparHtml(r.concepto)} <small>${escaparHtml(r.horaEvento||'')}</small></span><button class="btn secondary sm" onclick="cargarReglaParaEditar(${Number(r.fila)})">Editar</button></div>`).join(''):'<p class="sub">Sin eventos</p>')+`<button class="btn secondary sm" onclick="haNuevoDia()">+ Evento en este día</button>`;}
+    function haNuevoDia(){limpiarCamposAgenda();fechaSeleccionadaIso=haDiaVisible;haEl('reglaFecha').value=capitalizarPalabras(formatearFechaTexto(haDiaVisible));haEl('reglaConcepto').focus();}
+    function haFiltroFecha(f){const modo=haEl('haFiltroAgenda')?.value||'todos',h=haHoy();if(modo==='hoy')return f===h;if(modo==='mes')return f?.slice(0,7)===h.slice(0,7);if(modo==='semana'){const d=parsearFechaAFechaObj(haSemanaIso());d.setDate(d.getDate()+7);return f>=haSemanaIso()&&f<fechaObjAIso(d);}return true;}
+    function haRecordatorioFin(){const concepto=haEl('haFinConcepto').value.trim(),fecha=haEl('haFinFecha').value;if(!concepto||!haFechaValida(fecha))return mostrarToast('Escribe el concepto y la fecha');cambiarTab('reglas');limpiarCamposAgenda();haEl('reglaConcepto').value=concepto;fechaSeleccionadaIso=fecha;haEl('reglaFecha').value=capitalizarPalabras(formatearFechaTexto(fecha));haEl('reglaConcepto').focus();mostrarToast('Confirma el recordatorio en Agenda');}
+    function haRenderFinExtras(f,mes){const gastos=f.items.filter(x=>x.tipo!=='ingreso'&&!(x.tipo==='servicio'&&x.estado==='pendiente'));const cats=new Map();for(const x of gastos){const k=x.categoria||'Otros';cats.set(k,(cats.get(k)||0)+Number(x.monto||0));}haEl('haCategoriaGrafica').innerHTML=[...cats].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="ha-bar-label"><span>${escaparHtml(k)}</span><span>${haMoneda.format(v)}</span></div><div class="ha-bar"><i style="width:${f.gastos?Math.min(100,v/f.gastos*100):0}%;background:var(--accent)"></i></div>`).join('')||'<p class="sub">Sin gastos pagados</p>';const acumulado=estadoApp.finanzas.filter(x=>String(x.fecha).slice(0,7)<=mes).reduce((n,x)=>n+(x.tipo==='ingreso'?Number(x.monto):x.tipo==='servicio'&&x.estado==='pendiente'?0:-Number(x.monto)),0);haEl('haSaldoAcum').textContent='Saldo acumulado hasta este mes: '+haMoneda.format(acumulado)+' (solo movimientos registrados)';const sel=haEl('haFinCategoria'),prev=sel.value;const opciones=[...new Set([...haCategoriasBase,...estadoApp.categoriasFin.map(x=>x.nombre),...estadoApp.finanzas.map(x=>x.categoria).filter(Boolean)])];const firma=JSON.stringify(opciones);if(sel.dataset.haFirma!==firma){sel.replaceChildren(...opciones.map(x=>new Option(x,x)));sel.value=opciones.includes(prev)?prev:'Hogar';sel.dataset.haFirma=firma;}haEl('haCatLista').textContent=estadoApp.categoriasFin.map(x=>x.nombre).join(' · ');haEl('haMetasLista').innerHTML=estadoApp.metasAhorro.map(x=>`<div class="card compacta"><strong>${escaparHtml(x.nombre)}</strong><p class="sub">${haMoneda.format(x.ahorrado)} / ${haMoneda.format(x.objetivo)}</p><div class="ha-progress"><i style="width:${Math.min(100,Math.max(0,x.ahorrado/x.objetivo*100))}%;background:var(--accent)"></i></div><div class="ui-action-row"><button class="btn secondary sm" onclick="editarMetaHA(${Number(x.fila)})">Editar avance</button><button class="btn danger sm" onclick="eliminarMetaHA(${Number(x.fila)})">Eliminar</button></div></div>`).join('');}
+    async function guardarMetaHA(){const nombre=haEl('haMetaNombre').value.trim(),objetivo=Number(haEl('haMetaTotal').value),ahorrado=Number(haEl('haMetaActual').value);if(!nombre||!Number.isFinite(objetivo)||objetivo<=0||!Number.isFinite(ahorrado)||ahorrado<0)return mostrarToast('Completa una meta válida');const fila=haMetaEdit??nuevoIdHA();if(await haGuardarExtra(()=>{estadoApp.metasAhorro=estadoApp.metasAhorro.filter(x=>x.fila!==fila);estadoApp.metasAhorro.push({fila,nombre,objetivo,ahorrado});})){haMetaEdit=null;for(const k of ['haMetaNombre','haMetaTotal','haMetaActual'])haEl(k).value='';}}
+    function editarMetaHA(fila){const x=estadoApp.metasAhorro.find(x=>x.fila===fila);if(!x)return;haMetaEdit=fila;haEl('haMetaNombre').value=x.nombre;haEl('haMetaTotal').value=x.objetivo;haEl('haMetaActual').value=x.ahorrado;haEl('haMetaNombre').focus();}
+    function eliminarMetaHA(fila){if(confirm('¿Eliminar esta meta de ahorro?'))haGuardarExtra(()=>{estadoApp.metasAhorro=estadoApp.metasAhorro.filter(x=>x.fila!==fila);});}
+    async function agregarCategoriaHA(){const nombre=haEl('haCatNueva').value.trim();if(!nombre)return;const usadas=[...haCategoriasBase,...estadoApp.categoriasFin.map(x=>x.nombre)];if(usadas.some(x=>claveNormalizada(x)===claveNormalizada(nombre)))return mostrarToast('Ya existe esa categoría');if(await haGuardarExtra(()=>estadoApp.categoriasFin.push({fila:nuevoIdHA(),nombre})))haEl('haCatNueva').value='';}
+    function haRecSiguiente(x){const base=parsearFechaAFechaObj(x.fecha);if(!base)return '';const hoy=haHoy();let d=base;for(let i=0;i<10000;i++){const iso=fechaObjAIso(d);if(!(x.confirmados||[]).includes(iso))return iso;const n=i+1;if(x.frecuencia==='semanal'){d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+7*n);}else{const salto=x.frecuencia==='anual'?12:1;d=new Date(base.getFullYear(),base.getMonth()+n*salto,1);d.setDate(Math.min(base.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));}}return hoy;}
+    function haRecMontoMensual(x){return Number(x.monto)*(x.frecuencia==='semanal'?52/12:x.frecuencia==='anual'?1/12:1);}
+    function renderRecurrentesHA(){if(!haEl('haRecLista'))return;if(!haEl('haRecFecha').value)haEl('haRecFecha').value=haHoy();const activos=estadoApp.recurrentes.filter(x=>!x.pausado),gastos=activos.filter(x=>x.tipo!=='ingreso').reduce((n,x)=>n+haRecMontoMensual(x),0),ingresos=activos.filter(x=>x.tipo==='ingreso').reduce((n,x)=>n+haRecMontoMensual(x),0);haEl('haRecResumen').innerHTML=`<div><small>Gastos / mes estimados</small><div class="ha-money">${haMoneda.format(gastos)}</div></div><div><small>Ingresos / mes estimados</small><div class="ha-money">${haMoneda.format(ingresos)}</div></div>`;haEl('haRecLista').innerHTML=estadoApp.recurrentes.filter(x=>haCoincide('haBuscarRec',x.nombre)).map(x=>{const fecha=haRecSiguiente(x);return `<div class="card"><div class="row"><strong>${escaparHtml(x.nombre)}</strong><strong>${haMoneda.format(x.monto)}</strong></div><p class="sub">${escaparHtml(x.frecuencia)} · ${x.pausado?'Pausado':fecha<=haHoy()?'Vencimiento pendiente':'Próximo: '+escaparHtml(fecha)}</p>${x.pausado?'':`<p class="sub">Fecha programada: ${escaparHtml(fecha)}</p>`}<div class="ui-action-row">${!x.pausado&&fecha&&fecha<=haHoy()?`<button class="btn sm" onclick="confirmarRecurrenteHA(${Number(x.fila)})">${x.tipo==='ingreso'?'Confirmar ingreso':'Registrar pago'}</button>`:''}<button class="btn secondary sm" onclick="editarRecurrenteHA(${Number(x.fila)})">Editar</button><button class="btn secondary sm" onclick="pausarRecurrenteHA(${Number(x.fila)})">${x.pausado?'Reactivar':'Pausar'}</button><button class="btn danger sm" onclick="borrarRecurrenteHA(${Number(x.fila)})">Eliminar</button></div></div>`;}).join('')||'<p class="sub">Sin recurrentes registrados.</p>';}
+    function limpiarRecurrenteHA(){haRecEdit=null;haEl('haRecTitulo').textContent='Nuevo recurrente';haEl('haRecNombre').value='';haEl('haRecMonto').value='';haEl('haRecFecha').value=haHoy();haEl('haRecTipo').value='servicio';haEl('haRecFrecuencia').value='mensual';haEl('haRecAgenda').checked=true;}
+    function haReglaRecurrente(x){estadoApp.reglas=estadoApp.reglas.filter(r=>r.fila!==x.agendaId);if(x.agenda&&!x.pausado){estadoApp.reglas.push({fila:x.agendaId,concepto:(x.tipo==='ingreso'?'Ingreso: ':'Pago: ')+x.nombre,fechaEvento:x.fecha,horaEvento:'',fechaAviso:calcularFechaAvisoAutomatica(x.fecha),repeticion:x.frecuencia,activo:'SI'});}}
+    async function guardarRecurrenteHA(){const nombre=haEl('haRecNombre').value.trim(),monto=Number(haEl('haRecMonto').value),fecha=haEl('haRecFecha').value,tipo=haEl('haRecTipo').value,frecuencia=haEl('haRecFrecuencia').value;if(!nombre||!Number.isFinite(monto)||monto<=0||!haFechaValida(fecha))return mostrarToast('Completa concepto, fecha e importe');const prev=estadoApp.recurrentes.find(x=>x.fila===haRecEdit);if(prev?.confirmados?.length&&(prev.fecha!==fecha||prev.frecuencia!==frecuencia))return mostrarToast('Para cambiar fecha o frecuencia, pausa este recurrente y crea otro.');const x={...prev,fila:prev?.fila??nuevoIdHA(),agendaId:prev?.agendaId??nuevoIdHA(),nombre,monto:Math.round(monto*100)/100,fecha,tipo,frecuencia,agenda:haEl('haRecAgenda').checked,pausado:prev?.pausado||false,confirmados:prev?.confirmados||[]};if(await haGuardarExtra(()=>{estadoApp.recurrentes=estadoApp.recurrentes.filter(y=>y.fila!==x.fila);estadoApp.recurrentes.push(x);haReglaRecurrente(x);}))limpiarRecurrenteHA();}
+    function editarRecurrenteHA(fila){const x=estadoApp.recurrentes.find(x=>x.fila===fila);if(!x)return;haRecEdit=fila;haEl('haRecTitulo').textContent='Editar recurrente';haEl('haRecNombre').value=x.nombre;haEl('haRecMonto').value=x.monto;haEl('haRecFecha').value=x.fecha;haEl('haRecTipo').value=x.tipo;haEl('haRecFrecuencia').value=x.frecuencia;haEl('haRecAgenda').checked=x.agenda;haEl('haRecNombre').focus();}
+    function pausarRecurrenteHA(fila){haGuardarExtra(()=>{const x=estadoApp.recurrentes.find(x=>x.fila===fila);if(x){x.pausado=!x.pausado;haReglaRecurrente(x);}});}
+    function borrarRecurrenteHA(fila){if(!confirm('¿Eliminar el recurrente y su recordatorio? Los movimientos registrados se conservan.'))return;haGuardarExtra(()=>{const x=estadoApp.recurrentes.find(x=>x.fila===fila);if(x){estadoApp.reglas=estadoApp.reglas.filter(r=>r.fila!==x.agendaId);estadoApp.recurrentes=estadoApp.recurrentes.filter(r=>r.fila!==fila);}});}
+    function confirmarRecurrenteHA(fila){const x=estadoApp.recurrentes.find(x=>x.fila===fila);if(!x||x.pausado)return;const fecha=haRecSiguiente(x);if(!fecha||fecha>haHoy()||!confirm(`¿Registrar ${x.nombre} por ${haMoneda.format(x.monto)} con fecha de hoy?`))return;haGuardarExtra(()=>{const key='recurrente:'+fila+':'+fecha;const id=idPapeleraHA('recurrente'+fecha,fila);if(estadoApp.finanzas.some(r=>r.origenRecurrente===key||r.fila===id)||estadoApp.papelera.some(r=>r.categoria==='finanzas'&&r.datos?.origenRecurrente===key))throw new Error('Este vencimiento ya fue registrado');estadoApp.finanzas.push({fila:id,concepto:x.nombre,monto:x.monto,fecha:haHoy(),tipo:x.tipo,categoria:x.tipo==='ingreso'?'Trabajo':'Servicios',estado:'pagado',origenRecurrente:key});x.confirmados=[...new Set([...(x.confirmados||[]),fecha])];});}
+    function haFiltrarExport(t){const a=haEl('haExportDesde').value,b=haEl('haExportHasta').value;if(a&&b&&a>b){mostrarToast('El periodo no es válido');return false;}if(!a&&!b)return true;for(const [key,col] of [['reglas',1],['notas',1],['finanzas',1]])t[key].filas=t[key].filas.filter((r,i)=>i===0||((!a||String(r[col])>=a)&&(!b||String(r[col])<=b)));return true;}
+    async function haImportar(){const file=haEl('haImportFile').files[0];if(!cuentaGoogle||!file)return mostrarToast('Selecciona un respaldo de tu cuenta');if(file.size>15*1024*1024)return mostrarToast('El respaldo supera 15 MB');const owner=cuentaGoogle.email;try{await colaSyncRed;if(haPendiente||haSyncJob||haReadJob||haLocalError||haSyncConflicto)throw new Error('Termina la sincronización antes de restaurar');const rev=revisionEscritura;const data=JSON.parse(await file.text());if(data.schemaVersion!==2||data.ownerEmail!==owner||!data.state||typeof data.state!=='object'||Array.isArray(data.state))throw new Error('Respaldo inválido o de otra cuenta');const shape=crearEstadoDatosVacio();for(const [k,v] of Object.entries(shape)){const a=data.state[k];if(a===undefined){if(['recurrentes','metasAhorro','categoriasFin','menusGuardados'].includes(k))continue;throw new Error('Falta la sección '+k);}if(Array.isArray(v)){if(!Array.isArray(a))throw new Error('Lista inválida: '+k);const ids=new Set();for(const x of a){if(!x||typeof x!=='object'||Array.isArray(x))throw new Error('Registro inválido en '+k);const id=k==='presupuestos'?x.mes:k==='menusGuardados'?x.id:(x.fila??x.id);if(id==null||ids.has(String(id))||(k!=='presupuestos'&&k!=='menusGuardados'&&(!Number.isSafeInteger(id)||id<=0)))throw new Error('Identificador inválido en '+k);ids.add(String(id));if(k==='finanzas'&&(!Number.isFinite(x.monto)||x.monto<=0||!haFechaValida(x.fecha)||typeof x.concepto!=='string'))throw new Error('Movimiento inválido');if(k==='menusGuardados'&&(!Array.isArray(x.ids)||x.ids.length!==7||!x.ids.every(id=>CATALOGO_COMIDAS.some(c=>c.id===id))))throw new Error('Menú inválido');if(k==='recurrentes'&&(!Number.isSafeInteger(x.agendaId)||x.agendaId<=0||typeof x.nombre!=='string'||!Number.isFinite(x.monto)||x.monto<=0||!haFechaValida(x.fecha)||!['mensual','semanal','anual'].includes(x.frecuencia)||!['ingreso','gasto','servicio'].includes(x.tipo)||!Array.isArray(x.confirmados)||!x.confirmados.every(haFechaValida)))throw new Error('Recurrente inválido');if(k==='metasAhorro'&&(typeof x.nombre!=='string'||!Number.isFinite(x.objetivo)||x.objetivo<=0||!Number.isFinite(x.ahorrado)||x.ahorrado<0))throw new Error('Meta inválida');if(k==='categoriasFin'&&typeof x.nombre!=='string')throw new Error('Categoría inválida');if(k==='reglas'&&(!haFechaValida(x.fechaEvento)||typeof x.concepto!=='string'))throw new Error('Evento inválido');if(k==='despensa'&&typeof x.producto!=='string')throw new Error('Producto inválido');if(['notas','pendientes'].includes(k)&&typeof x.texto!=='string')throw new Error('Texto inválido');if(k==='wifi'&&typeof x.nombre!=='string')throw new Error('Red inválida');if(k==='presupuestos'&&(!/^\d{4}-\d{2}$/.test(x.mes)||!Number.isFinite(x.monto)||x.monto<0))throw new Error('Presupuesto inválido');}}else if(typeof a!=='string')throw new Error('Campo inválido: '+k);}for(const x of data.state.papelera||[]){if(!x.datos||typeof x.datos!=='object'||(x.datos.fila!==undefined&&(!Number.isSafeInteger(x.datos.fila)||x.datos.fila<=0)))throw new Error('Elemento de papelera inválido');}const st=await cifrarEstadoHA(normalizarEstadoDrive(data.state),owner);if(cuentaGoogle?.email!==owner||rev!==revisionEscritura||haReadJob||haSyncJob||haPendiente)throw new Error('Los datos cambiaron. Reintenta.');if(!confirm('Se reemplazarán tus datos actuales con este respaldo. Se solicitará descargar una copia de seguridad antes de continuar. ¿Deseas continuar?'))return;descargarHA(JSON.stringify({schemaVersion:2,ownerEmail:owner,exportado:new Date().toISOString(),state:await cifrarEstadoHA(serializarEstadoDrive(),owner)},null,2),'HogarApp-antes-de-restaurar.json','application/json');if(owner!==cuentaGoogle?.email||rev!==revisionEscritura||haPendiente||haSyncJob||haReadJob)throw new Error('Los datos cambiaron. Reintenta.');if(!confirm('Confirma que guardaste el respaldo de seguridad. ¿Restaurar ahora?'))return;for(const k of ['calendarId','calendarEnabled','calendarMethod','calendarZone'])st[k]=estadoApp[k];limpiarClaveHA();haResetExtras();limpiarFinHA();await haGuardarExtra(()=>{estadoApp=st;haCargarMenuGuardado();limpiarTodosEliminadosRecientes();});haEl('haImportFile').value='';}catch(e){mostrarToast(e.message);}}
+
+    async function haResolverConflictos(){
+      if(!cuentaGoogle||!haPendiente||!haSyncConflicto||haLocalError||haSyncJob||haReadJob||!haTokenValido())return mostrarToast('Conéctate y renueva el acceso a Google.');
+      const owner=cuentaGoogle.email,rev=revisionEscritura;try{await colaSyncRed;const d=await apiGet();if(owner!==cuentaGoogle?.email||rev!==revisionEscritura||!haPendiente)return;
+        if(!haBase||haBase.id!==d._haBase.id)throw new Error('El archivo de Drive cambió. Exporta los respaldos antes de resolver manualmente.');
+        const b=normalizarEstadoDrive(JSON.parse(haBase.raw).state),l=normalizarEstadoDrive(haPendiente.snapshot),r=normalizarEstadoDrive(d),out=crearEstadoDatosVacio(),conf=[];
+        const w=x=>[x.wifiCrypto,x.wifi,x.papelera.filter(z=>z.categoria==='wifi')];if(!haEqual(w(b),w(l))&&!haEqual(w(b),w(r))&&!haEqual(w(l),w(r)))throw new Error('Hay cambios simultáneos en la protección Wi-Fi; conserva ambos respaldos y resuelve manualmente.');
+        const elegir=(base,local,remote,etiqueta,aplicar)=>{try{aplicar(haChoose(base,local,remote,etiqueta));}catch(e){if(!e.conflicto)throw e;conf.push({etiqueta,local,remote,aplicar});}};
+        for(const k of Object.keys(out)){if(!Array.isArray(b[k])){elegir(b[k],l[k],r[k],k,v=>out[k]=v);continue;}
+          const key=x=>String(k==='presupuestos'?x.mes:(x.fila??x.id));const map=a=>new Map(a.map(x=>[key(x),x]));const bm=map(b[k]),lm=map(l[k]),rm=map(r[k]);if([bm.size,lm.size,rm.size].some((v,i)=>v!==[b[k],l[k],r[k]][i].length))throw new Error('Hay identificadores duplicados; no se sobrescribirán datos.');
+          for(const id of new Set([...bm.keys(),...lm.keys(),...rm.keys()]))elegir(bm.get(id),lm.get(id),rm.get(id),k+' · '+id,v=>{if(v!==undefined)out[k].push(v);});}
+        const dialog=document.createElement('dialog');dialog.style.maxWidth='min(500px,94vw)';const h=document.createElement('h3');h.textContent='Resolver cambios incompatibles';dialog.append(h);const p=document.createElement('p');p.textContent='Los cambios independientes se combinan. Elige una versión de cada registro incompatible. Se descargarán ambas copias antes de guardar.';dialog.append(p);
+        const choices=[];for(const c of conf){const field=document.createElement('div');field.className='card';const label=document.createElement('strong');label.textContent=c.etiqueta;field.append(label);const sel=document.createElement('select');sel.append(new Option('Elige una versión',''),new Option('Conservar local','local'),new Option('Conservar Drive','remote'));field.append(sel);for(const [name,v] of [['Local',c.local],['Drive',c.remote]]){const detail=document.createElement('details'),sum=document.createElement('summary'),pre=document.createElement('pre');sum.textContent=name;pre.textContent=v===undefined?'Eliminado':JSON.stringify(v,null,2);pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto';detail.append(sum,pre);field.append(detail);}dialog.append(field);choices.push(sel);}
+        const ok=document.createElement('button');ok.className='btn';ok.textContent='Guardar resolución';const cancel=document.createElement('button');cancel.className='btn secondary';cancel.textContent='Cancelar';dialog.append(ok,cancel);document.body.append(dialog);let accepted=false;const picked=await new Promise(resolve=>{ok.onclick=()=>{if(choices.some(x=>!x.value)){mostrarToast('Elige todas las versiones');return;}accepted=true;dialog.close();};cancel.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{resolve(accepted?choices.map(x=>x.value):null);dialog.remove();},{once:true});dialog.showModal();});if(!picked)return;
+        if(owner!==cuentaGoogle?.email||rev!==revisionEscritura||!haPendiente||haSyncJob||haReadJob)throw new Error('Cambió el estado. Reintenta.');const control=await apiGet();if(control._haBase.raw!==d._haBase.raw||owner!==cuentaGoogle?.email||rev!==revisionEscritura)throw new Error('Drive cambió. Reintenta.');conf.forEach((c,i)=>c.aplicar(c[picked[i]]));await cifrarEstadoHA(out,owner);
+        const pack=state=>JSON.stringify({schemaVersion:2,ownerEmail:owner,exportado:new Date().toISOString(),state},null,2);descargarHA(pack(l),'HogarApp-conflicto-local.json','application/json');descargarHA(pack(r),'HogarApp-conflicto-drive.json','application/json');if(!confirm('Comprueba que conservaste ambos respaldos privados. ¿Guardar la resolución?'))return;
+        await haQueue(async()=>{if(owner!==cuentaGoogle?.email||rev!==revisionEscritura||!haPendiente)throw new Error('Los datos cambiaron');await haPersist(owner,cuentaGoogle,out,true,control._haBase,null);haBase=control._haBase;haUltimoIntento=null;haPendiente={owner,snapshot:out,revision:++revisionEscritura};haSyncConflicto=false;aplicarRespuestaUnificada(out);});haProgramarSync(0);
+      }catch(e){mostrarToast(e.message);}
+    }
+
+    const haMediaTema=matchMedia('(prefers-color-scheme: light)');
+    function haTemaAplicar(){const t=haEl('haTema').value,a=haEl('haAcento').value;document.documentElement.dataset.haTheme=t==='light'||t==='auto'&&haMediaTema.matches?'light':'dark';document.documentElement.dataset.haAccent=a;}
+    function haTemaGuardar(){haTemaAplicar();try{localStorage.setItem('hogar-tema-v1',JSON.stringify([haEl('haTema').value,haEl('haAcento').value]));}catch(_){}}
+    function haResetExtras(){haRecEdit=haMetaEdit=haDespEdit=null;haMenuFirma='';seleccionComidasActual=[];haMesVisible=haDiaVisible='';limpiarRecurrenteHA();haLimpiarDesp();haEl('btnAgregarDespensa').textContent='Agregar';for(const id of ['haMetaNombre','haMetaTotal','haMetaActual','haCatNueva','haBuscarFin','haBuscarRec','haBuscarAgenda','haBuscarDespensa','haBuscarlistaNotas','haBuscarlistaPendientes','haBuscarlistaWifi'])haEl(id).value='';cancelarEdicionNota();cancelarEdicionPendiente();limpiarCamposAgenda();}
+    try{const [t,a]=JSON.parse(localStorage.getItem('hogar-tema-v1')||'["dark","green"]');haEl('haTema').value=['dark','light','auto'].includes(t)?t:'dark';haEl('haAcento').value=['green','blue','purple'].includes(a)?a:'green';}catch(_){}haTemaAplicar();haMediaTema.addEventListener?.('change',haTemaAplicar);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){document.querySelectorAll('.wifi-pass-box button[aria-pressed="true"]').forEach(b=>{const val=b.closest('.wifi-pass-box')?.querySelector('.wifi-pass-valor');if(val)val.textContent='••••••••';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Mostrar contraseña');b.style.color='';});cerrarQrHA();}});
 
     (async function init(){
       await inicioAnimacionArranque;limpiarAlmacenamientoObsoleto();limpiarParametroActualizacionUrl();instalarProteccionRetrocesoHA();
