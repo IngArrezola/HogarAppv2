@@ -2173,6 +2173,11 @@ main section.vista-animada {will-change:auto;}
 #haQrDialog::backdrop {background:#080e19cc;}
 #haQrCanvas {display:block;margin:15px auto;width:min(100%,260px);height:auto;image-rendering:pixelated;background:white;border-radius:6px;}
 @media(max-width:360px){.ha-metric{padding:10px}.ha-money{font-size:1rem}.ha-fin-grid>div{padding:9px}.bottom-nav-btn{font-size:.66rem}}
+  
+    /* Protección de navegación horizontal en la ventana instalada. */
+    html.ha-retroceso-protegido, html.ha-retroceso-protegido body {
+      overscroll-behavior-x: contain;
+    }
   </style>
 </head>
 <body class="sin-sesion">
@@ -2633,8 +2638,8 @@ main section.vista-animada {will-change:auto;}
           </div>
             Recupera elementos eliminados durante el periodo de conservación de 30 días. También puedes eliminarlos definitivamente o vaciar la papelera.
           </div>
-      <div class="tutorial-item"><div class="tutorial-item-head"><strong>Cuenta</strong></div>Consulta tu perfil de Google y la información de almacenamiento. Los datos de HogarApp se guardan en el espacio de datos de tu cuenta de Google Drive.</div>
-          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Obtén la información más reciente de Google Drive y actualiza HogarApp sin cerrar la sesión.</div>
+      <div class="tutorial-item"><div class="tutorial-item-head"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><strong>Cuenta</strong></div>Consulta tu perfil de Google y la información de almacenamiento. Los datos de HogarApp se guardan en el espacio de datos de tu cuenta de Google Drive.</div>
+          <div class="tutorial-item"><div class="tutorial-item-head"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.36 6.36L3 16M3 21v-5h5M3 12a9 9 0 0 1 15.36-6.36L21 8M21 3v5h-5"/></svg><strong>Actualizar App</strong></div>Obtén la información más reciente de Google Drive y actualiza HogarApp sin cerrar la sesión.</div>
         </div>
       <div class="tutorial-actions">
         <button type="button" class="btn" onclick="cerrarTutorialYEntrar()">Entendido</button>
@@ -3140,10 +3145,10 @@ main section.vista-animada {will-change:auto;}
             </div>
             Recupera elementos eliminados durante el periodo de conservación de 30 días. También puedes eliminarlos definitivamente o vaciar la papelera.
           </div>
-        <div class="tutorial-item"><div class="tutorial-item-head"><strong>Cuenta</strong></div>Consulta tu perfil de Google y la información de almacenamiento. Los datos de HogarApp se guardan en el espacio de datos de tu cuenta de Google Drive.</div>
-          <div class="tutorial-item"><div class="tutorial-item-head"><strong>Actualizar App</strong></div>Obtén la información más reciente de Google Drive y actualiza HogarApp sin cerrar la sesión.</div>
+        <div class="tutorial-item"><div class="tutorial-item-head"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><strong>Cuenta</strong></div>Consulta tu perfil de Google y la información de almacenamiento. Los datos de HogarApp se guardan en el espacio de datos de tu cuenta de Google Drive.</div>
+          <div class="tutorial-item"><div class="tutorial-item-head"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.36 6.36L3 16M3 21v-5h5M3 12a9 9 0 0 1 15.36-6.36L21 8M21 3v5h-5"/></svg><strong>Actualizar App</strong></div>Obtén la información más reciente de Google Drive y actualiza HogarApp sin cerrar la sesión.</div>
         </div>
-      <div class="card"><strong class="card-title">Nuevas herramientas</strong><p class="sub">Inicio reúne tus avisos, tareas, compras, notas y balance mensual. En Agenda puedes crear eventos semanales, mensuales y anuales. En Finanzas registra ingresos, gastos y servicios. En Wi-Fi comparte una red mediante un QR; en Más → Exportar datos descarga PDF, Excel o un respaldo JSON.</p></div>
+      <div class="card"><div class="tutorial-item-head"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9v12h14V9M10 21v-7h4v7"/></svg><strong class="card-title">Inicio</strong></div><p class="sub">Inicio reúne tus avisos, tareas, compras, notas y balance mensual. En Agenda puedes crear eventos semanales, mensuales y anuales. En Finanzas registra ingresos, gastos y servicios. En Wi-Fi comparte una red mediante un QR; en Más → Exportar datos descarga PDF, Excel o un respaldo JSON.</p></div>
 </section>
 
       <section id="vista-actualizar-app" class="hidden">
@@ -4544,7 +4549,7 @@ main section.vista-animada {will-change:auto;}
           url.searchParams.delete('_upd');
           url.searchParams.delete('_v');
           const limpia = url.pathname + (url.search ? url.search : '') + url.hash;
-          window.history.replaceState({}, '', limpia || './');
+          window.history.replaceState(history.state, '', limpia || './');
         }
       } catch (_) {}
     }
@@ -8299,10 +8304,69 @@ module.exports = QRCode;
     }
     function zipHA(files){const enc=new TextEncoder(),parts=[],central=[];let off=0,csize=0;const crc32=b=>{let crc=0xffffffff;for(const n of b){crc^=n;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;};for(const [name,text] of Object.entries(files)){const n=enc.encode(name),data=enc.encode(text),crc=crc32(data),h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);parts.push(h,n,data);const c=new Uint8Array(46),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,off,true);central.push(c,n);csize+=46+n.length;off+=30+n.length+data.length;}const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,central.length/2,true);e.setUint16(10,central.length/2,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);return new Blob([...parts,...central,end]);}
 
+    // Retroceso de Android: cerrar capas primero, volver a Inicio y confirmar la salida.
+    let haRetrocesoPreparado = false;
+    let haUltimoIntentoSalir = 0;
+    const HA_RETROCESO_KEY = 'hogarRetrocesoV1';
+
+    function armarRetrocesoHA() {
+      if (!haRetrocesoPreparado) return;
+      try {
+        if (history.state?.[HA_RETROCESO_KEY] === 'proteccion') return;
+        history.replaceState({ ...history.state, [HA_RETROCESO_KEY]: 'base' }, '', location.href);
+        history.pushState({ ...history.state, [HA_RETROCESO_KEY]: 'proteccion' }, '', location.href);
+      } catch (_) { /* El navegador puede restringir el historial. */ }
+    }
+
+    function instalarProteccionRetrocesoHA() {
+      if (haRetrocesoPreparado || !(esModoVentanaInstalada() || document.referrer.startsWith('android-app://'))) return;
+      haRetrocesoPreparado = true;
+      document.documentElement.classList.add('ha-retroceso-protegido');
+      armarRetrocesoHA();
+      // Una interacción real ayuda a que Chromium respete las entradas del historial.
+      document.addEventListener('click', e => {
+        if (!e.isTrusted) return;
+        haUltimoIntentoSalir = 0;
+        armarRetrocesoHA();
+      }, { capture: true, passive: true });
+      window.addEventListener('popstate', gestionarRetrocesoHA);
+    }
+
+    function gestionarRetrocesoHA(e) {
+      if (!haRetrocesoPreparado || e.state?.[HA_RETROCESO_KEY] !== 'base') return;
+      const visible = id => document.getElementById(id)?.classList.contains('visible');
+      const abierto = id => document.getElementById(id)?.classList.contains('open');
+      const vista = SECCIONES.find(t => document.getElementById('vista-' + t) && !document.getElementById('vista-' + t).classList.contains('hidden'));
+      const proteger = () => { haUltimoIntentoSalir = 0; armarRetrocesoHA(); };
+      if (document.getElementById('haQrDialog')?.open) { cerrarQrHA(); proteger(); return; }
+      if (visible('confirmOverlay')) { cerrarModalConfirmacion(); proteger(); return; }
+      if (abierto('calendarPopover') || abierto('clockPopover')) { cerrarPickers(); proteger(); return; }
+      if (abierto('menuHamburguesa')) { cerrarMenuHamburguesa(); proteger(); return; }
+      if (visible('syncOverlay') || visible('savePillBanner')) { proteger(); return; }
+      if (visible('tutorialOverlay')) { cerrarTutorialYEntrar(); proteger(); return; }
+      const accesoBloqueado = document.body.classList.contains('sin-sesion') || visible('authOverlay') || visible('offlineOverlay') || visible('welcomeOverlay') || vista === 'bienvenida';
+      if (!accesoBloqueado && vista && vista !== 'inicio') {
+        cambiarTab('inicio', true);
+        proteger();
+        return;
+      }
+      if (haUltimoIntentoSalir && Date.now() - haUltimoIntentoSalir < 2500) {
+        haUltimoIntentoSalir = 0;
+        // Permite el retroceso intencional si existe una entrada anterior.
+        // El gesto Inicio de Android permanece disponible en todo momento.
+        history.back();
+        return;
+      }
+      haUltimoIntentoSalir = Date.now();
+      armarRetrocesoHA();
+      mostrarToast('Desliza hacia atrás otra vez para salir');
+    }
+
     (async function init() {
       await inicioAnimacionArranque;
       limpiarAlmacenamientoObsoleto();
       limpiarParametroActualizacionUrl();
+      instalarProteccionRetrocesoHA();
       actualizarEstadoConexionUI();
       await verificarEstadoInstalacionSistema();
       generarMenuSemanalAleatorio(false);
