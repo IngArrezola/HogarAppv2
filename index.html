@@ -2146,7 +2146,7 @@ main section.vista-animada {will-change:auto;}
     @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
     body.ha-en-pausa * {animation-play-state:paused!important;}
 
-    .ha-native-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-subtle);cursor:pointer}.ha-native-option span{flex:1;min-width:0}.ha-native-option small{display:block;color:var(--muted);font-size:var(--fs-xs);margin-top:4px}.ha-native-option input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:var(--accent)}.ha-native-option input[type=number]{width:76px;flex:none}#haNativeCard details{padding:12px 0}#haNativeCard summary{cursor:pointer;color:var(--text-secondary);font-weight:650}#haNativeCard button{width:100%;margin-top:8px}
+    .ha-native-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-subtle);cursor:pointer}.ha-native-option span{flex:1;min-width:0}.ha-native-option small{display:block;color:var(--muted);font-size:var(--fs-xs);margin-top:4px}.ha-native-option input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:var(--accent)}.ha-native-option input[type=number]{width:76px;flex:none}#haNativeCard details{padding:12px 0}#haNativeCard summary{cursor:pointer;color:var(--text-secondary);font-weight:650}#haNativeCard button{width:100%;margin-top:8px}#haNativeApply::before,#haNativeTest::before{display:none}
 </style>
 </head>
 <body class="sin-sesion">
@@ -2652,7 +2652,7 @@ main section.vista-animada {will-change:auto;}
         </div>
         <div class="card account-storage" id="haNativeCard">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><strong class="card-title">Notificaciones De HogarApp</strong><p class="ui-description">Recordatorios locales de Android</p></div></div>
-          <p id="haNativeEstado" class="account-status" role="status" aria-live="polite">Requiere la APK compatible con notificaciones locales.</p>
+          <p id="haNativeEstado" class="account-status" role="status" aria-live="polite">Esperando conexión con Android · puente v2. Abre HogarApp desde su icono.</p>
           <p class="sub">Configuración por dispositivo. Solo se programan avisos genéricos, sin nombres de eventos, cuentas ni contraseñas. Se preparan los próximos 90 días al abrir y guardar.</p>
 <label class="ha-native-option"><span><strong>Agenda</strong><small>3 días, 1 día, al llegar la fecha y 1 hora antes si tiene horario.</small></span><input type="checkbox" id="haNative_agenda" disabled onchange="haNativeSavePrefs()"></label>
 <label class="ha-native-option"><span><strong>Finanzas</strong><small>Servicios pendientes: 3 días, 1 día y el día del pago a las 9:00.</small></span><input type="checkbox" id="haNative_finanzas" disabled onchange="haNativeSavePrefs()"></label>
@@ -8359,7 +8359,7 @@ module.exports = QRCode;
     }
 
     // Local reminders: only generic labels and timestamps cross the native bridge.
-    const HA_NATIVE_ORIGIN='https://hogarappv2.kevinarrezola80.workers.dev';
+    const HA_NATIVE_ORIGIN='android-app://hogarappv2.kevinarrezola80.workers.dev/io.github.ingarrezola.twa';
     let haNativePort=null,haNativeNonce='',haNativeSnapshot=null,haNativeOwner='',haNativeTimer=null,haNativeAckTimer=null,haNativeReady=false,haNativeAllowed=false,haNativeLast='',haNativeSent='',haNativeSeq=0,haNativeAck=0,haNativeClearWait=null,haNativeBooted=false,haNativeSigningOut=false,haNativeSentSeq=0,haNativeTruncated=false,haNativeFormOwner=null;
     const haNativeDefaults=()=>({agenda:false,finanzas:false,suscripciones:false,pendientes:false,despensa:false,dias:{}});
     function haNativePrefs(owner=cuentaGoogle?.email){try{const p=JSON.parse(localStorage.getItem('ha_native_prefs_v1:'+owner)||'{}');return {...haNativeDefaults(),...p,dias:p.dias||{}};}catch(_){return haNativeDefaults();}}
@@ -8400,11 +8400,32 @@ module.exports = QRCode;
     async function haNativeClear(){clearTimeout(haNativeTimer);if(!haNativeReady)return !haNativeOwner||!Object.values(haNativePrefs(haNativeOwner)).some(x=>x===true);return new Promise(resolve=>{const seq=haNativeSend('clear');if(!seq)return resolve(false);const timer=setTimeout(()=>{haNativeClearWait=null;resolve(false);},5000);haNativeClearWait={seq,done:ok=>{clearTimeout(timer);haNativeClearWait=null;resolve(ok);}};});}
     function haNativeTest(){if(haNativeSend('test'))haNativeStatus('Solicitando notificación de prueba…');}
     function haNativeMessage(raw){let m;try{m=JSON.parse(raw);}catch(_){return;}if(m.v!==1||m.nonce!==haNativeNonce)return;
-      if(m.type==='ready'){haNativeReady=true;haNativeAllowed=m.allowed===true;haNativeLast='';haNativeStatus(haNativeAllowed?'Android conectado. Configura tus recordatorios.':'Permite las notificaciones de HogarApp en Ajustes de Android.');haNativeRender();if(haNativeBooted&&!cuentaGoogle)haNativeSend('clear');else haNativeSchedule(true);}
+      if(m.type==='ready'){if(haNativeReady)return;haNativeReady=true;haNativeAllowed=m.allowed===true;haNativeLast='';haNativeStatus(haNativeAllowed?'Android conectado. Configura tus recordatorios.':'Permite las notificaciones de HogarApp en Ajustes de Android.');haNativeRender();if(haNativeBooted&&!cuentaGoogle)haNativeSend('clear');else haNativeSchedule(true);}
       if(m.type==='ack'&&Number.isInteger(m.seq)&&m.seq>=haNativeAck){haNativeAck=m.seq;haNativeAllowed=m.allowed===true;clearTimeout(haNativeAckTimer);if(haNativeClearWait?.seq===m.seq)haNativeClearWait.done(m.ok===true);if(m.ok&&m.action==='replace'&&m.seq===haNativeSentSeq)haNativeLast=haNativeSent;haNativeStatus(m.ok?(m.action==='test'?'Prueba programada. Puede demorarse por Android.':m.action==='clear'?'Recordatorios cancelados.':`${m.count} avisos programados · ${m.allowed?'notificaciones permitidas':'permiso de Android pendiente'}.${haNativeTruncated?' Límite de 500 avisos alcanzado.':''}`):'Android no pudo programar los avisos.');haNativeRender();}
     }
-    window.addEventListener('message',e=>{if(e.origin!==HA_NATIVE_ORIGIN||!e.ports?.[0])return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(m.v!==1||m.type!=='hogar-native-hello'||!/^[a-f0-9-]{36}$/.test(m.nonce))return;
-      haNativePort?.close();haNativePort=e.ports[0];haNativeNonce=m.nonce;haNativeReady=false;haNativeSeq=0;haNativeAck=0;haNativePort.onmessage=x=>haNativeMessage(x.data);haNativePort.start();haNativePort.postMessage(JSON.stringify({v:1,type:'hello',nonce:haNativeNonce}));});
+    // Chrome entrega primero el puerto (normalmente con mensaje vacío) y después
+    // los mensajes nativos por ese mismo puerto. No aceptar mensajes de ventanas web.
+    function haNativeReceivePort(e){
+      if(e.origin!==HA_NATIVE_ORIGIN||!e.isTrusted||e.source!==null||!e.ports?.[0])return;
+      const port=e.ports[0];
+      if(port===haNativePort)return;
+      haNativePort?.close();haNativePort=port;haNativeNonce='';haNativeReady=false;
+      haNativeSeq=0;haNativeAck=0;haNativeLast='';clearTimeout(haNativeAckTimer);
+      haNativeStatus('Canal Android recibido. Verificando comunicación…');haNativeRender();
+      function receive(raw){
+        if(haNativePort!==port||typeof raw!=='string')return;
+        let m;try{m=JSON.parse(raw);}catch(_){return;}
+        if(!m||m.v!==1)return;
+        if(m.type==='hogar-native-hello'){
+          if(!/^[a-f0-9-]{36}$/.test(m.nonce)|| (haNativeNonce&&haNativeNonce!==m.nonce))return;
+          haNativeNonce=m.nonce;
+          port.postMessage(JSON.stringify({v:1,type:'hello',nonce:haNativeNonce}));
+        }else if(haNativeNonce)haNativeMessage(raw);
+      }
+      port.onmessage=x=>receive(x.data);port.start();
+      receive(e.data);
+    }
+    window.addEventListener('message',haNativeReceivePort);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&haNativeReady){haNativeRender();haNativeSend('status');haNativeSchedule();}});
 
     (async function init(){
