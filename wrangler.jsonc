@@ -12,7 +12,7 @@
   },
   "vars": {
     "LICENSE_MODE": "setup",
-    "ANDROID_PACKAGE": "",
+    "ANDROID_PACKAGE": "io.github.ingarrezola.twa",
     "PLAY_CERT_SHA256": ""
   },
   "d1_databases": [
