@@ -658,123 +658,6 @@
       color: var(--text-secondary);
     }
 
-    .install-card-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px var(--sp-4);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--sp-3);
-      transition: border-color 0.28s var(--ease-out-expo), background 0.28s var(--ease-out-expo);
-    }
-
-    .install-card-box.completado {
-      border-color: rgba(74, 222, 128, 0.55);
-      background: rgba(34, 197, 94, 0.06);
-    }
-
-    .install-card-box.cancelado {
-      border-color: rgba(248, 113, 113, 0.55);
-      background: rgba(239, 68, 68, 0.06);
-    }
-
-    .install-actions {
-      width: 100%;
-      max-width: 320px;
-      display: flex;
-      gap: var(--sp-2);
-      margin-top: 4px;
-    }
-
-    .install-actions .btn {
-      flex: 1;
-    }
-
-    .install-anim-cancel {
-      width: 52px;
-      height: 52px;
-      border-radius: 999px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1.5px solid rgba(248, 113, 113, 0.7);
-      color: #f87171;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.45rem;
-      font-weight: 800;
-      animation: popCheck 0.28s var(--ease-spring);
-    }
-
-    .install-card-box.cancelado .install-anim-ring,
-    .install-card-box.cancelado .install-anim-check { display: none; }
-    .install-card-box.cancelado .install-anim-cancel { display: flex; }
-
-    .install-anim-ring {
-      width: 52px;
-      height: 52px;
-      border-radius: 999px;
-      border: 3.5px solid rgba(56, 189, 248, 0.22);
-      border-top-color: var(--info);
-      animation: girarCirculo 0.75s linear infinite;
-    }
-
-    .install-anim-check {
-      width: 52px;
-      height: 52px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.18);
-      border: 1.5px solid rgba(74, 222, 128, 0.7);
-      color: #4ade80;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      font-weight: 800;
-      animation: popCheck 0.3s var(--ease-spring);
-    }
-
-    .install-card-box.completado .install-anim-ring { display: none; }
-    .install-card-box.completado .install-anim-check { display: flex; }
-
-    .install-estado-titulo {
-      font-size: var(--fs-lg);
-      font-weight: 750;
-      color: var(--text);
-    }
-
-    .install-card-box.completado .install-estado-titulo { color: #4ade80; }
-    .install-card-box.cancelado .install-estado-titulo { color: #f87171; }
-
-    .install-progreso-track {
-      width: 100%;
-      max-width: 260px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.18);
-      overflow: hidden;
-    }
-
-    .install-progreso-bar {
-      width: 15%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--info), var(--accent));
-      transition: width 0.45s var(--ease-out-expo);
-    }
-
-    .install-card-box.completado .install-progreso-bar {
-      width: 100%;
-      background: var(--accent);
-    }
-
-    .install-card-box.cancelado .install-progreso-bar {
-      width: 100%;
-      background: var(--danger);
-    }
-
     .grupo-botones {
       display: flex;
       gap: 6px;
@@ -2225,6 +2108,7 @@ main section.vista-animada {will-change:auto;}
     .ha-export-picker{border:0;margin:16px 0;padding:0;min-width:0}.ha-export-picker legend{font-weight:700;color:var(--text);font-size:var(--fs-md)}
     .ha-export-picker>p{margin:4px 0 12px}.ha-export-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ha-export-choice{position:relative;display:block;cursor:pointer;touch-action:manipulation}.ha-export-choice:first-child{grid-column:1/-1}.ha-export-choice input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.ha-export-tile{position:relative;height:100%;min-height:76px;display:flex;gap:8px;align-items:center;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:10px 25px 10px 10px;transition:border-color .12s,background .12s}.ha-export-choice input:checked+.ha-export-tile{border-color:var(--accent);background:var(--accent-soft)}.ha-export-choice input:focus-visible+.ha-export-tile{outline:2px solid var(--info);outline-offset:2px}.ha-export-symbol{color:var(--accent);display:flex;flex-shrink:0}.ha-export-tile strong,.ha-export-tile small{display:block;overflow-wrap:anywhere}.ha-export-tile strong{font-size:var(--fs-sm)}.ha-export-tile small{font-size:var(--fs-xs);color:var(--muted);margin-top:3px}.ha-export-check{display:none;position:absolute;right:8px;top:8px;color:var(--accent);font-weight:800}.ha-export-choice input:checked+.ha-export-tile .ha-export-check{display:block}
     .ha-stream-privacy{display:flex;gap:10px;align-items:flex-start}.ha-stream-privacy>svg{flex-shrink:0;color:var(--info)}.ha-stream-privacy p{margin:4px 0 0}.ha-stream-card{padding:14px}.ha-stream-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.ha-stream-logo{width:48px;height:48px;flex-shrink:0;display:grid;place-items:center;border-radius:12px;overflow:hidden}.ha-stream-logo svg{display:block;width:24px;height:24px;color:#fff}.ha-stream-card .field{margin-top:10px}.ha-stream-actions{display:flex;gap:8px;margin-top:12px}.ha-stream-actions .btn:first-child{flex:1}.ha-stream-status{display:block;margin-top:3px}.ha-stream-card input{font-size:16px}.ha-stream-card .input-icon-btn{color:var(--info)}.ha-stream-card .input-icon-btn[aria-pressed=true]{color:var(--accent)}
+    .ha-stream-card .ha-stream-pass-wrap input{padding-right:94px}.ha-stream-card .ha-stream-copy{right:47px}.ha-stream-card .ha-stream-copy:disabled{opacity:.45;cursor:default}
     #vista-comidas .ui-video-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     @media(max-width:345px){.ha-export-grid{grid-template-columns:1fr}#vista-comidas .ui-video-actions{grid-template-columns:1fr}}
 
@@ -2311,11 +2195,6 @@ main section.vista-animada {will-change:auto;}
           <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
           <path d="M10 11v6M14 11v6"></path>
           <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-        </svg>
-        <svg id="brandSecInstalarIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v12"></path>
-          <polyline points="7 10 12 15 17 10"></polyline>
-          <path d="M5 20h14"></path>
         </svg>
         <svg id="brandSecActualizarAppIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"></path>
@@ -2496,14 +2375,6 @@ main section.vista-animada {will-change:auto;}
           <path d="M21 3v5h-5"></path>
         </svg>
         <span>Actualizar App</span>
-      </button>
-      <button id="menu-instalar" class="sheet-item" type="button" role="menuitem" onclick="abrirSeccionInstalarApp()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3v12"></path>
-          <polyline points="7 10 12 15 17 10"></polyline>
-          <path d="M5 20h14"></path>
-        </svg>
-        <span>Instalar App</span>
       </button>
     </div>
   </div>
@@ -2723,28 +2594,6 @@ main section.vista-animada {will-change:auto;}
     </div>
   </div>
 
-  <div id="welcomeOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="welcome-box">
-      <img
-        src="./img/HogarApp.jpeg"
-        alt="HogarApp"
-        class="welcome-logo"
-        onerror="this.style.display='none';"
-      />
-      <h2 class="welcome-title">Bienvenido A HogarApp</h2>
-      <p class="welcome-desc">
-        ¿Deseas instalar la aplicación en tu dispositivo o usarla en el navegador?
-      </p>
-      <div class="welcome-actions">
-        <button id="btnBienvenidaInstalar" type="button" class="btn" onclick="instalarDesdeBienvenida()">
-          Instalar App
-        </button>
-        <button id="btnBienvenidaNavegador" type="button" class="btn secondary" onclick="usarEnNavegadorDesdeBienvenida()">
-          Usar En Navegador
-        </button>
-      </div>
-    </div>
-  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3247,28 +3096,6 @@ main section.vista-animada {will-change:auto;}
 
       </section>
 
-      <section id="vista-instalar" class="hidden">
-        <div id="cajaEstadoInstalacion" class="install-card-box">
-          <div class="install-anim-ring" aria-hidden="true"></div>
-          <div class="install-anim-check" aria-hidden="true">✓</div>
-          <div class="install-anim-cancel" aria-hidden="true">✕</div>
-          <div id="textoEstadoInstalacion" class="install-estado-titulo">Instalar HogarApp</div>
-          <div class="install-progreso-track" aria-hidden="true">
-            <div id="barraProgresoInstalacion" class="install-progreso-bar"></div>
-          </div>
-          <p id="detalleEstadoInstalacion" class="sub" style="margin:0; text-align:center;">
-            Agrega HogarApp a tu pantalla de inicio para abrirla como aplicación.
-          </p>
-          <div id="controlesInstalarPwa" class="install-actions">
-            <button id="btnConfirmarInstalarPwa" type="button" class="btn" onclick="confirmarInstalacionPwa()">
-              Instalar
-            </button>
-            <button id="btnCancelarInstalarPwa" type="button" class="btn secondary" onclick="cancelarInstalacionPwa()">
-              Cancelar
-            </button>
-          </div>
-        </div>
-      </section>
     </div>
   </main>
 
@@ -3658,14 +3485,10 @@ main section.vista-animada {will-change:auto;}
     }
 
 
-    const SECCIONES = ['inicio', 'finanzas', 'suscripciones', 'exportar', 'cuenta', 'bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app', 'instalar'];
+    const SECCIONES = ['inicio', 'finanzas', 'suscripciones', 'exportar', 'cuenta', 'bienvenida', 'avisos', 'despensa', 'pendientes', 'notas', 'wifi', 'comidas', 'reglas', 'autobuses', 'papelera', 'tutorial', 'actualizar-app'];
     const DIAS_RETENCION_PAPELERA = 30;
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-    let deferredInstallPrompt = null;
-    let timerProgresoInstalacion = null;
-    let timerCompletarInstalacion = null;
-    let instaladaConfirmadaEnSistema = false;
     let cargandoInicialActivo = true;
 
     let calAnioActual = new Date().getFullYear();
@@ -4139,232 +3962,8 @@ main section.vista-animada {will-change:auto;}
       );
     }
 
-    async function verificarEstadoInstalacionSistema() {
-      const enVentanaApp = esModoVentanaInstalada();
-      let instalada = enVentanaApp;
-
-      if (!instalada && typeof navigator !== 'undefined' && typeof navigator.getInstalledRelatedApps === 'function') {
-        try {
-          const apps = await navigator.getInstalledRelatedApps();
-          if (Array.isArray(apps) && apps.length > 0) {
-            instalada = true;
-          }
-        } catch (_) {}
-      }
-
-      instaladaConfirmadaEnSistema = instalada;
-
-      actualizarVisibilidadOpcionInstalar();
-      return instalada;
-    }
-
-    function estaAppInstalada() {
-      if (esModoVentanaInstalada()) {
-        instaladaConfirmadaEnSistema = true;
-        return true;
-      }
-      return instaladaConfirmadaEnSistema;
-    }
-
-    function actualizarVisibilidadOpcionInstalar() {
-      const btnMenuInstalar = document.getElementById('menu-instalar');
-      if (!btnMenuInstalar) return;
-      const ocultar = estaAppInstalada() || esModoVentanaInstalada();
-      btnMenuInstalar.classList.toggle('hidden', ocultar);
-      if (ocultar) {
-        const vistaInstalar = document.getElementById('vista-instalar');
-        if (vistaInstalar && !vistaInstalar.classList.contains('hidden')) {
-          cambiarTab(obtenerUltimaSeccion(), false);
-        }
-      }
-    }
-
-    function prepararVistaInstalarOpciones() {
-      clearTimeout(timerProgresoInstalacion);
-      clearTimeout(timerCompletarInstalacion);
-
-      const caja = document.getElementById('cajaEstadoInstalacion');
-      const titulo = document.getElementById('textoEstadoInstalacion');
-      const barra = document.getElementById('barraProgresoInstalacion');
-      const detalle = document.getElementById('detalleEstadoInstalacion');
-      const controles = document.getElementById('controlesInstalarPwa');
-      const btnInst = document.getElementById('btnConfirmarInstalarPwa');
-      const btnCanc = document.getElementById('btnCancelarInstalarPwa');
-
-      if (caja) caja.classList.remove('completado', 'cancelado');
-      if (barra) barra.style.width = '25%';
-
-      if (estaAppInstalada()) {
-        if (titulo) titulo.textContent = 'Aplicación Instalada';
-        if (detalle) detalle.textContent = 'HogarApp ya está instalada en este dispositivo.';
-        if (barra) barra.style.width = '100%';
-        if (caja) caja.classList.add('completado');
-        if (controles) controles.classList.add('hidden');
-        return;
-      }
-
-      if (titulo) titulo.textContent = 'Instalar HogarApp';
-      if (detalle) {
-        detalle.textContent = deferredInstallPrompt
-          ? 'Presiona Instalar para abrir el cuadro de instalación de la app o Cancelar para salir.'
-          : 'Presiona Instalar para iniciar la instalación de la PWA o Cancelar si no deseas instalarla.';
-      }
-      if (controles) controles.classList.remove('hidden');
-      if (btnInst) btnInst.disabled = false;
-      if (btnCanc) btnCanc.disabled = false;
-    }
-
-    function marcarInstalacionCompletaUI(mensajeDetalle = 'HogarApp ya está lista en tu dispositivo.') {
-      clearTimeout(timerProgresoInstalacion);
-      clearTimeout(timerCompletarInstalacion);
-      const caja = document.getElementById('cajaEstadoInstalacion');
-      const titulo = document.getElementById('textoEstadoInstalacion');
-      const barra = document.getElementById('barraProgresoInstalacion');
-      const detalle = document.getElementById('detalleEstadoInstalacion');
-      const controles = document.getElementById('controlesInstalarPwa');
-
-      if (barra) barra.style.width = '100%';
-      if (caja) {
-        caja.classList.remove('cancelado');
-        caja.classList.add('completado');
-      }
-      if (titulo) titulo.textContent = 'Instalación Completa';
-      if (detalle) detalle.textContent = mensajeDetalle;
-      if (controles) controles.classList.add('hidden');
-      actualizarVisibilidadOpcionInstalar();
-    }
-
-    function marcarInstalacionCanceladaUI(mensajeDetalle = 'No se pudo instalar la aplicación.') {
-      clearTimeout(timerProgresoInstalacion);
-      clearTimeout(timerCompletarInstalacion);
-      const caja = document.getElementById('cajaEstadoInstalacion');
-      const titulo = document.getElementById('textoEstadoInstalacion');
-      const barra = document.getElementById('barraProgresoInstalacion');
-      const detalle = document.getElementById('detalleEstadoInstalacion');
-      const controles = document.getElementById('controlesInstalarPwa');
-      const btnInst = document.getElementById('btnConfirmarInstalarPwa');
-      const btnCanc = document.getElementById('btnCancelarInstalarPwa');
-
-      if (barra) barra.style.width = '100%';
-      if (caja) {
-        caja.classList.remove('completado');
-        caja.classList.add('cancelado');
-      }
-      if (titulo) titulo.textContent = 'No se pudo instalar la aplicación';
-      if (detalle) detalle.textContent = mensajeDetalle;
-      if (controles) controles.classList.remove('hidden');
-      if (btnInst) btnInst.disabled = false;
-      if (btnCanc) btnCanc.disabled = false;
-      actualizarVisibilidadOpcionInstalar();
-    }
-
-    function cancelarInstalacionPwa() {
-      marcarInstalacionCanceladaUI('Cancelaste la instalación de la aplicación.');
-    }
-
-    async function confirmarInstalacionPwa() {
-      clearTimeout(timerProgresoInstalacion);
-      clearTimeout(timerCompletarInstalacion);
-
-      const caja = document.getElementById('cajaEstadoInstalacion');
-      const titulo = document.getElementById('textoEstadoInstalacion');
-      const barra = document.getElementById('barraProgresoInstalacion');
-      const detalle = document.getElementById('detalleEstadoInstalacion');
-      const btnInst = document.getElementById('btnConfirmarInstalarPwa');
-      const btnCanc = document.getElementById('btnCancelarInstalarPwa');
-
-      if (caja) caja.classList.remove('completado', 'cancelado');
-      if (titulo) titulo.textContent = 'Instalando...';
-      if (barra) {
-        barra.style.width = '20%';
-        requestAnimationFrame(() => {
-          barra.style.width = '65%';
-        });
-      }
-      if (detalle) detalle.textContent = 'Esperando confirmación de instalación...';
-      if (btnInst) btnInst.disabled = true;
-      if (btnCanc) btnCanc.disabled = true;
-
-      if (estaAppInstalada()) {
-        marcarInstalacionCompletaUI('HogarApp ya se encuentra instalada en este dispositivo.');
-        return;
-      }
-
-      if (deferredInstallPrompt) {
-        const promptActual = deferredInstallPrompt;
-        deferredInstallPrompt = null;
-        try {
-          promptActual.prompt();
-          const choice = await promptActual.userChoice;
-
-          if (choice && choice.outcome === 'accepted') {
-            if (barra) barra.style.width = '90%';
-            timerCompletarInstalacion = setTimeout(() => {
-              marcarInstalacionCompletaUI('La app se instaló correctamente en tu dispositivo.');
-            }, 400);
-          } else {
-            marcarInstalacionCanceladaUI('Cancelaste el cuadro de instalación de la aplicación.');
-          }
-        } catch (_) {
-          if (btnInst) btnInst.disabled = false;
-          if (btnCanc) btnCanc.disabled = false;
-          if (caja) caja.classList.remove('completado', 'cancelado');
-          if (titulo) titulo.textContent = 'Instalar HogarApp';
-          if (detalle) detalle.textContent = 'No se pudo abrir el cuadro de instalación. Puedes reintentar o cancelar.';
-        }
-        return;
-      }
-
-      const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      timerCompletarInstalacion = setTimeout(() => {
-        if (estaAppInstalada()) {
-          marcarInstalacionCompletaUI('La app se instaló correctamente en tu dispositivo.');
-          return;
-        }
-        if (btnInst) btnInst.disabled = false;
-        if (btnCanc) btnCanc.disabled = false;
-        if (caja) caja.classList.remove('completado', 'cancelado');
-        if (titulo) titulo.textContent = 'Instalar HogarApp';
-        if (detalle) {
-          detalle.textContent = esIos
-            ? 'En iOS toca Compartir y luego "Agregar a inicio", o presiona Cancelar.'
-            : 'El navegador aún no habilitó el aviso automático. Puedes reintentar o presionar Cancelar.';
-        }
-      }, 650);
-    }
-
-    async function abrirSeccionInstalarApp() {
-      cerrarMenuHamburguesa();
-      cambiarTab('instalar', false);
-      prepararVistaInstalarOpciones();
-    }
-
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      if (estaAppInstalada()) {
-        actualizarVisibilidadOpcionInstalar();
-        return;
-      }
-      deferredInstallPrompt = e;
-      actualizarVisibilidadOpcionInstalar();
-      const vistaInstalar = document.getElementById('vista-instalar');
-      if (vistaInstalar && !vistaInstalar.classList.contains('hidden')) {
-        prepararVistaInstalarOpciones();
-      }
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      instaladaConfirmadaEnSistema = true;
-      marcarInstalacionCompletaUI('HogarApp instalada correctamente.');
-    });
-
-    try {
-      const mqStandalone = window.matchMedia('(display-mode: standalone)');
-      if (mqStandalone && typeof mqStandalone.addEventListener === 'function') {
-        mqStandalone.addEventListener('change', actualizarVisibilidadOpcionInstalar);
-      }
-    } catch (_) {}
+    // La instalación se distribuye por Android; no mostrar el aviso PWA de la app.
+    window.addEventListener('beforeinstallprompt', e => e.preventDefault());
 
     const HORARIOS_AUTOBUSES = {
       tecoman: [
@@ -4455,14 +4054,14 @@ main section.vista-animada {will-change:auto;}
 
     function guardarUltimaSeccion(tab) {
       if (tab === 'autobuses' && !puedeUsarAutobuses()) return;
-      if (SECCIONES.includes(tab) && tab !== 'instalar' && tab !== 'bienvenida' && tab !== 'actualizar-app') {
+      if (SECCIONES.includes(tab) && tab !== 'bienvenida' && tab !== 'actualizar-app') {
         ultimaSeccion = tab;
       }
     }
 
     function obtenerUltimaSeccion() {
       if (ultimaSeccion === 'autobuses' && !puedeUsarAutobuses()) return 'inicio';
-      return SECCIONES.includes(ultimaSeccion) && ultimaSeccion !== 'instalar' && ultimaSeccion !== 'bienvenida' && ultimaSeccion !== 'actualizar-app'
+      return SECCIONES.includes(ultimaSeccion) && ultimaSeccion !== 'bienvenida' && ultimaSeccion !== 'actualizar-app'
         ? ultimaSeccion
         : 'inicio';
     }
@@ -4646,7 +4245,6 @@ main section.vista-animada {will-change:auto;}
       if (e) e.stopPropagation();
       actualizarAccesoAutobuses();
       cerrarPickers();
-      actualizarVisibilidadOpcionInstalar();
       const menu = document.getElementById('menuHamburguesa');
       const backdrop = document.getElementById('sheetBackdrop');
       const btn = document.getElementById('btnMasMenu');
@@ -4681,8 +4279,7 @@ main section.vista-animada {will-change:auto;}
         reglas: { titulo: 'Agenda', icono: document.getElementById('brandSecReglasIcon') },
         papelera: { titulo: 'Papelera', icono: document.getElementById('brandSecPapeleraIcon') },
         tutorial: { titulo: 'Tutorial', icono: document.getElementById('brandSecTutorialIcon') },
-        'actualizar-app': { titulo: 'Actualizar App', icono: document.getElementById('brandSecActualizarAppIcon') },
-        instalar: { titulo: 'Instalar App', icono: document.getElementById('brandSecInstalarIcon') }
+        'actualizar-app': { titulo: 'Actualizar App', icono: document.getElementById('brandSecActualizarAppIcon') }
       };
 
       const confSeccion = mapaSecciones[destino] || null;
@@ -4748,7 +4345,6 @@ main section.vista-animada {will-change:auto;}
       if (destino === 'finanzas') renderFinanzas();
       if (destino === 'suscripciones') renderSuscripcionesHA(); else limpiarVistaSuscripcionesHA();
       actualizarEncabezadoSegunVista(destino);
-      actualizarVisibilidadOpcionInstalar();
 
       if (destino === 'despensa') {
         renderPantry();
@@ -4784,7 +4380,6 @@ main section.vista-animada {will-change:auto;}
       if (destino === 'inicio') { renderInicioHA(); if (escriturasActivasCount === 0) cargarEstado(false,false,{silenciosa:true,cooldownMs:8000}); }
       if (destino === 'autobuses') renderHorariosAutobuses(true);
       if (destino === 'papelera') renderPapelera();
-      if (destino === 'instalar') prepararVistaInstalarOpciones();
       if (persistir) guardarUltimaSeccion(destino);
       cerrarMenuHamburguesa();
     }
@@ -6578,33 +6173,7 @@ function renderMovimientos() {
     });
 
     function abrirBienvenidaModalSiCorresponde() {
-      if (bienvenidaVista) return;
-      if (estaAppInstalada() || esModoVentanaInstalada() || document.referrer.startsWith('android-app://')) {
-        cambiarTab('bienvenida', false);
-        return;
-      }
-      const overlay = document.getElementById('welcomeOverlay');
-      if (!overlay) return;
-      overlay.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => overlay.classList.add('visible'));
-    }
-
-    function cerrarBienvenidaModal(marcarVista = true) {
-      const overlay = document.getElementById('welcomeOverlay');
-      if (!overlay) return;
-      overlay.classList.remove('visible');
-      overlay.setAttribute('aria-hidden', 'true');
-      if (marcarVista) marcarBienvenidaCompletada();
-    }
-
-    function usarEnNavegadorDesdeBienvenida() {
-      cerrarBienvenidaModal(true);
-      abrirTutorialModal();
-    }
-
-    function instalarDesdeBienvenida() {
-      cerrarBienvenidaModal(true);
-      abrirSeccionInstalarApp();
+      if (!bienvenidaVista) cambiarTab('bienvenida', false);
     }
 
     function abrirTutorialModal() {
@@ -8304,7 +7873,7 @@ module.exports = QRCode;
       if (abierto('menuHamburguesa')) { cerrarMenuHamburguesa(); proteger(); return; }
       if (visible('syncOverlay') || visible('savePillBanner')) { proteger(); return; }
       if (visible('tutorialOverlay')) { cerrarTutorialYEntrar(); proteger(); return; }
-      const accesoBloqueado = document.body.classList.contains('sin-sesion') || visible('authOverlay') || visible('offlineOverlay') || visible('welcomeOverlay') || vista === 'bienvenida';
+      const accesoBloqueado = document.body.classList.contains('sin-sesion') || visible('authOverlay') || visible('offlineOverlay') || vista === 'bienvenida';
       if (!accesoBloqueado && vista && vista !== 'inicio') {
         cambiarTab('inicio', true);
         proteger();
@@ -8361,6 +7930,25 @@ module.exports = QRCode;
       ['apple','Apple TV','#18181b','<rect x="3" y="7" width="18" height="14" rx="2"/><path d="m7 2 5 5 5-5"/>']
     ];
     const haStreamEye='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const haStreamCopy='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+    async function copiarClaveStreamHA(id){
+      const owner=cuentaGoogle?.email,lista=haEl('haStreamLista'),p=haEl('haStreamPass-'+id),b=haEl('haStreamCopy-'+id);
+      if(!owner||lista?.dataset.owner!==owner||!p||p.disabled||!b||b.disabled||document.hidden||haEl('vista-suscripciones')?.classList.contains('hidden'))return;
+      const clave=p.value;if(!clave)return mostrarToast('No hay contraseña para copiar.');
+      const gen=haStreamGeneration;
+      try{
+        if(!navigator.clipboard?.writeText)throw new Error('Portapapeles no disponible');
+        await navigator.clipboard.writeText(clave);
+      }catch(_){
+        if(gen!==haStreamGeneration||cuentaGoogle?.email!==owner||document.hidden||!p.isConnected)return;
+        const foco=document.activeElement,tmp=document.createElement('textarea');
+        tmp.value=clave;tmp.readOnly=true;tmp.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+        let copiada=false;
+        try{document.body.appendChild(tmp);tmp.focus({preventScroll:true});tmp.select();copiada=document.execCommand('copy')===true;}catch(_){}finally{tmp.value='';tmp.remove();if(foco?.isConnected)foco.focus({preventScroll:true});}
+        if(!copiada){mostrarToast('No se pudo copiar la contraseña.');return;}
+      }
+      if(gen===haStreamGeneration&&cuentaGoogle?.email===owner)mostrarToast('Contraseña copiada');
+    }
     let haStreamGeneration=0;
     const haStreamTimers=new Map();
     const haStreamStorageKey=(owner,id)=>'stream:'+owner+':'+id;
@@ -8370,15 +7958,15 @@ module.exports = QRCode;
     async function renderSuscripcionesHA(){
       limpiarVistaSuscripcionesHA();const el=haEl('haStreamLista'),owner=cuentaGoogle?.email,gen=haStreamGeneration;if(!el||!owner)return;
       el.dataset.owner=owner;
-      el.innerHTML=HA_STREAM_PLATFORMS.map(([id,nombre,color,logo])=>`<div class="card ha-stream-card"><div class="ha-stream-head"><span class="ha-stream-logo" style="background:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${logo}</svg></span><div><strong class="card-title">${nombre}</strong><span class="sub ha-stream-status" id="haStreamStatus-${id}" role="status">Cargando…</span></div></div><div class="field"><label for="haStreamUser-${id}">Correo o usuario</label><input id="haStreamUser-${id}" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="320" placeholder="Correo o usuario" disabled></div><div class="field"><label for="haStreamPass-${id}">Contraseña</label><div class="input-icon-wrap"><input id="haStreamPass-${id}" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1024" placeholder="Contraseña" disabled><button type="button" class="input-icon-btn" id="haStreamEye-${id}" aria-label="Mostrar contraseña" aria-pressed="false" onclick="alternarClaveStreamHA('${id}')">${haStreamEye}</button></div></div><div class="ha-stream-actions"><button type="button" class="btn" id="haStreamSave-${id}" onclick="guardarSuscripcionHA('${id}')" disabled>Guardar Cuenta</button><button type="button" class="btn secondary" id="haStreamDelete-${id}" onclick="guardarSuscripcionHA('${id}',true)" disabled>Eliminar</button></div></div>`).join('');
-      await Promise.all(HA_STREAM_PLATFORMS.map(async ([id])=>{try{const raw=await haRead(haStreamStorageKey(owner,id));const data=raw?JSON.parse(await descifrarTextoHA(raw,await haDeviceKey())):null;if(gen!==haStreamGeneration||cuentaGoogle?.email!==owner)return;if(data&&(data.owner!==owner||data.id!==id||typeof data.user!=='string'||typeof data.pass!=='string'))throw new Error('Registro inválido');haEl('haStreamUser-'+id).value=data?.user||'';haEl('haStreamPass-'+id).value=data?.pass||'';haEl('haStreamStatus-'+id).textContent=data?'Cuenta guardada':'Sin cuenta registrada';for(const k of ['User','Pass','Save'])haEl('haStream'+k+'-'+id).disabled=false;haEl('haStreamDelete-'+id).disabled=!data;}catch(e){if(gen===haStreamGeneration&&cuentaGoogle?.email===owner)haEl('haStreamStatus-'+id).textContent='No se pudo leer la cuenta local';}}));
+      el.innerHTML=HA_STREAM_PLATFORMS.map(([id,nombre,color,logo])=>`<div class="card ha-stream-card"><div class="ha-stream-head"><span class="ha-stream-logo" style="background:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${logo}</svg></span><div><strong class="card-title">${nombre}</strong><span class="sub ha-stream-status" id="haStreamStatus-${id}" role="status">Cargando…</span></div></div><div class="field"><label for="haStreamUser-${id}">Correo o usuario</label><input id="haStreamUser-${id}" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="320" placeholder="Correo o usuario" disabled></div><div class="field"><label for="haStreamPass-${id}">Contraseña</label><div class="input-icon-wrap ha-stream-pass-wrap"><input id="haStreamPass-${id}" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1024" placeholder="Contraseña" disabled><button type="button" class="input-icon-btn" id="haStreamEye-${id}" aria-label="Mostrar contraseña" aria-pressed="false" onclick="alternarClaveStreamHA('${id}')">${haStreamEye}</button><button type="button" class="input-icon-btn ha-stream-copy" id="haStreamCopy-${id}" aria-label="Copiar contraseña" title="Copiar contraseña" onclick="copiarClaveStreamHA('${id}')" disabled>${haStreamCopy}</button></div></div><div class="ha-stream-actions"><button type="button" class="btn" id="haStreamSave-${id}" onclick="guardarSuscripcionHA('${id}')" disabled>Guardar Cuenta</button><button type="button" class="btn secondary" id="haStreamDelete-${id}" onclick="guardarSuscripcionHA('${id}',true)" disabled>Eliminar</button></div></div>`).join('');
+      await Promise.all(HA_STREAM_PLATFORMS.map(async ([id])=>{try{const raw=await haRead(haStreamStorageKey(owner,id));const data=raw?JSON.parse(await descifrarTextoHA(raw,await haDeviceKey())):null;if(gen!==haStreamGeneration||cuentaGoogle?.email!==owner)return;if(data&&(data.owner!==owner||data.id!==id||typeof data.user!=='string'||typeof data.pass!=='string'))throw new Error('Registro inválido');haEl('haStreamUser-'+id).value=data?.user||'';haEl('haStreamPass-'+id).value=data?.pass||'';haEl('haStreamStatus-'+id).textContent=data?'Cuenta guardada':'Sin cuenta registrada';for(const k of ['User','Pass','Save','Copy'])haEl('haStream'+k+'-'+id).disabled=false;haEl('haStreamDelete-'+id).disabled=!data;}catch(e){if(gen===haStreamGeneration&&cuentaGoogle?.email===owner)haEl('haStreamStatus-'+id).textContent='No se pudo leer la cuenta local';}}));
     }
     async function guardarSuscripcionHA(id,borrar=false){
       const owner=cuentaGoogle?.email,gen=haStreamGeneration;if(!owner||!HA_STREAM_PLATFORMS.some(x=>x[0]===id))return;
-      const u=haEl('haStreamUser-'+id),p=haEl('haStreamPass-'+id),b=haEl('haStreamSave-'+id),d=haEl('haStreamDelete-'+id);if(!u||!p||b.disabled)return;
+      const u=haEl('haStreamUser-'+id),p=haEl('haStreamPass-'+id),b=haEl('haStreamSave-'+id),d=haEl('haStreamDelete-'+id),c=haEl('haStreamCopy-'+id);if(!u||!p||!c||b.disabled)return;
       const user=u.value.trim(),pass=p.value;if(!borrar&&(!user||!pass))return mostrarToast('Completa el correo o usuario y la contraseña.');if(borrar&&!confirm('¿Eliminar la cuenta guardada en este dispositivo?'))return;
-      u.disabled=p.disabled=b.disabled=d.disabled=true;ocultarClaveStreamHA(id);
-      try{const payload=borrar?undefined:await cifrarTextoHA(JSON.stringify({owner,id,user,pass}),await haDeviceKey());if(cuentaGoogle?.email!==owner)return;await haWrite(haStreamStorageKey(owner,id),payload);if(gen!==haStreamGeneration||cuentaGoogle?.email!==owner)return;if(borrar){u.value=p.value='';}haEl('haStreamStatus-'+id).textContent=borrar?'Sin cuenta registrada':'Cuenta guardada';d.disabled=borrar;mostrarToast(borrar?'Cuenta eliminada':'Cuenta guardada en este dispositivo');}catch(e){if(gen===haStreamGeneration&&cuentaGoogle?.email===owner){haEl('haStreamStatus-'+id).textContent='No se pudo guardar';d.disabled=false;mostrarToast('No se pudo guardar la cuenta local.');}}finally{if(gen===haStreamGeneration&&cuentaGoogle?.email===owner)u.disabled=p.disabled=b.disabled=false;}
+      u.disabled=p.disabled=b.disabled=d.disabled=c.disabled=true;ocultarClaveStreamHA(id);
+      try{const payload=borrar?undefined:await cifrarTextoHA(JSON.stringify({owner,id,user,pass}),await haDeviceKey());if(cuentaGoogle?.email!==owner)return;await haWrite(haStreamStorageKey(owner,id),payload);if(gen!==haStreamGeneration||cuentaGoogle?.email!==owner)return;if(borrar){u.value=p.value='';}haEl('haStreamStatus-'+id).textContent=borrar?'Sin cuenta registrada':'Cuenta guardada';d.disabled=borrar;mostrarToast(borrar?'Cuenta eliminada':'Cuenta guardada en este dispositivo');}catch(e){if(gen===haStreamGeneration&&cuentaGoogle?.email===owner){haEl('haStreamStatus-'+id).textContent='No se pudo guardar';d.disabled=false;mostrarToast('No se pudo guardar la cuenta local.');}}finally{if(gen===haStreamGeneration&&cuentaGoogle?.email===owner)u.disabled=p.disabled=b.disabled=c.disabled=false;}
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const [id] of HA_STREAM_PLATFORMS)ocultarClaveStreamHA(id);});
     async function agregarIngredientesDespensaHA(idx,boton){
@@ -8606,7 +8194,7 @@ module.exports = QRCode;
 
     (async function init(){
       await inicioAnimacionArranque;limpiarAlmacenamientoObsoleto();limpiarParametroActualizacionUrl();instalarProteccionRetrocesoHA();
-      actualizarEstadoConexionUI();verificarEstadoInstalacionSistema().catch(()=>{});generarMenuSemanalAleatorio(false);
+      actualizarEstadoConexionUI();generarMenuSemanalAleatorio(false);
       cargandoInicialActivo=false;cambiarTab('inicio',false);renderTodo(false);
       try{const owner=localStorage.getItem(HA_ACTIVE);if(owner){const cached=await haReadAccount(owner);if(cached)haRestaurarLocal(cached);}}catch(e){haLocalError=e.message;console.warn(e);}
       if(!haLocalReady&&!navigator.onLine)mostrarModalAuth('Conéctate para descargar tus datos por primera vez.');
