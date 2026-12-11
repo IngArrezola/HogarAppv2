@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <title>HogarApp</title>
+  <script>
+  (()=>{
+    const expected='android-app://hogarappv2.kevinarrezola80.workers.dev/io.github.ingarrezola.twa';
+    const entries=[]; let seen=0, candidates=0;
+    function paint(){const el=document.getElementById('haBridgeDiag');if(el)el.textContent=entries.join('\n');}
+    function note(text){entries.push(Math.round(performance.now())+' ms | '+text);if(entries.length>60)entries.splice(1,1);paint();console.info('[HogarBridge D2]',text);}
+    window.haBridgeDiagNote=note;
+    note('D2 activo. Origen esperado: '+expected);
+    // Observador pasivo: no consume el puerto, ni altera el evento o sus validaciones.
+    window.addEventListener('message',e=>{
+      seen++;
+      const ports=e.ports?.length||0;
+      const candidate=ports>0||e.source===null||String(e.origin).startsWith('android-app:');
+      if(!candidate)return;
+      candidates++;
+      const checks=[e.origin===expected,e.isTrusted===true,e.source===null,!!e.ports?.[0]];
+      note('Evento #'+seen+' | origen real: '+(e.origin||'(vacío)')+' | origen coincide: '+checks[0]+' | isTrusted: '+checks[1]+' | source null: '+checks[2]+' | puertos: '+ports+' | '+(checks.every(Boolean)?'VALIDACIONES SUPERADAS':'RECHAZADO: '+['origen','isTrusted','source','puerto'].filter((_,i)=>!checks[i]).join(', ')));
+    },true);
+    document.addEventListener('DOMContentLoaded',paint);
+    for(const delay of [8000,20000])setTimeout(()=>note('Resumen: '+seen+' eventos de ventana; '+candidates+' candidatos al puente.'),delay);
+  })();
+  </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="HogarApp" />
@@ -2653,6 +2675,7 @@ main section.vista-animada {will-change:auto;}
         <div class="card account-storage" id="haNativeCard">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><strong class="card-title">Notificaciones De HogarApp</strong><p class="ui-description">Recordatorios locales de Android</p></div></div>
           <p id="haNativeEstado" class="account-status" role="status" aria-live="polite">Esperando conexión con Android · puente v2. Abre HogarApp desde su icono.</p>
+          <details open style="margin:10px 0;padding:10px;border:1px solid #475569;border-radius:10px"><summary>Diagnóstico del puente Android · D2</summary><pre id="haBridgeDiag" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--text-secondary);user-select:text">Iniciando diagnóstico…</pre></details>
           <p class="sub">Configuración por dispositivo. Solo se programan avisos genéricos, sin nombres de eventos, cuentas ni contraseñas. Se preparan los próximos 90 días al abrir y guardar.</p>
 <label class="ha-native-option"><span><strong>Agenda</strong><small>3 días, 1 día, al llegar la fecha y 1 hora antes si tiene horario.</small></span><input type="checkbox" id="haNative_agenda" disabled onchange="haNativeSavePrefs()"></label>
 <label class="ha-native-option"><span><strong>Finanzas</strong><small>Servicios pendientes: 3 días, 1 día y el día del pago a las 9:00.</small></span><input type="checkbox" id="haNative_finanzas" disabled onchange="haNativeSavePrefs()"></label>
@@ -8399,33 +8422,37 @@ module.exports = QRCode;
     function haNativeCapture(owner,st){haNativeOwner=owner;haNativeSnapshot=st;haNativeSchedule();}
     async function haNativeClear(){clearTimeout(haNativeTimer);if(!haNativeReady)return !haNativeOwner||!Object.values(haNativePrefs(haNativeOwner)).some(x=>x===true);return new Promise(resolve=>{const seq=haNativeSend('clear');if(!seq)return resolve(false);const timer=setTimeout(()=>{haNativeClearWait=null;resolve(false);},5000);haNativeClearWait={seq,done:ok=>{clearTimeout(timer);haNativeClearWait=null;resolve(ok);}};});}
     function haNativeTest(){if(haNativeSend('test'))haNativeStatus('Solicitando notificación de prueba…');}
-    function haNativeMessage(raw){let m;try{m=JSON.parse(raw);}catch(_){return;}if(m.v!==1||m.nonce!==haNativeNonce)return;
-      if(m.type==='ready'){if(haNativeReady)return;haNativeReady=true;haNativeAllowed=m.allowed===true;haNativeLast='';haNativeStatus(haNativeAllowed?'Android conectado. Configura tus recordatorios.':'Permite las notificaciones de HogarApp en Ajustes de Android.');haNativeRender();if(haNativeBooted&&!cuentaGoogle)haNativeSend('clear');else haNativeSchedule(true);}
+    function haNativeMessage(raw){let m;try{m=JSON.parse(raw);}catch(_){window.haBridgeDiagNote('Respuesta: JSON inválido.');return;}if(m.v!==1||m.nonce!==haNativeNonce){window.haBridgeDiagNote('Respuesta rechazada: versión o nonce no coincide.');return;}
+      if(m.type==='ready'){window.haBridgeDiagNote('READY recibido. Permiso: '+(m.allowed===true));if(haNativeReady)return;haNativeReady=true;haNativeAllowed=m.allowed===true;haNativeLast='';haNativeStatus(haNativeAllowed?'Android conectado. Configura tus recordatorios.':'Permite las notificaciones de HogarApp en Ajustes de Android.');haNativeRender();if(haNativeBooted&&!cuentaGoogle)haNativeSend('clear');else haNativeSchedule(true);}
       if(m.type==='ack'&&Number.isInteger(m.seq)&&m.seq>=haNativeAck){haNativeAck=m.seq;haNativeAllowed=m.allowed===true;clearTimeout(haNativeAckTimer);if(haNativeClearWait?.seq===m.seq)haNativeClearWait.done(m.ok===true);if(m.ok&&m.action==='replace'&&m.seq===haNativeSentSeq)haNativeLast=haNativeSent;haNativeStatus(m.ok?(m.action==='test'?'Prueba programada. Puede demorarse por Android.':m.action==='clear'?'Recordatorios cancelados.':`${m.count} avisos programados · ${m.allowed?'notificaciones permitidas':'permiso de Android pendiente'}.${haNativeTruncated?' Límite de 500 avisos alcanzado.':''}`):'Android no pudo programar los avisos.');haNativeRender();}
     }
     // Chrome entrega primero el puerto (normalmente con mensaje vacío) y después
     // los mensajes nativos por ese mismo puerto. No aceptar mensajes de ventanas web.
     function haNativeReceivePort(e){
       if(e.origin!==HA_NATIVE_ORIGIN||!e.isTrusted||e.source!==null||!e.ports?.[0])return;
+      window.haBridgeDiagNote('Receptor principal: puerto aceptado.');
       const port=e.ports[0];
       if(port===haNativePort)return;
       haNativePort?.close();haNativePort=port;haNativeNonce='';haNativeReady=false;
       haNativeSeq=0;haNativeAck=0;haNativeLast='';clearTimeout(haNativeAckTimer);
       haNativeStatus('Canal Android recibido. Verificando comunicación…');haNativeRender();
       function receive(raw){
-        if(haNativePort!==port||typeof raw!=='string')return;
-        let m;try{m=JSON.parse(raw);}catch(_){return;}
-        if(!m||m.v!==1)return;
+        if(haNativePort!==port||typeof raw!=='string'){window.haBridgeDiagNote('Mensaje ignorado: puerto distinto o dato no textual.');return;}
+        if(raw==='')window.haBridgeDiagNote('Mensaje inicial vacío (esperado al abrir el puerto).');
+        let m;try{m=JSON.parse(raw);}catch(_){if(raw!=='')window.haBridgeDiagNote('Mensaje ignorado: JSON inválido.');return;}
+        if(!m||m.v!==1){window.haBridgeDiagNote('Mensaje ignorado: versión inválida.');return;}
         if(m.type==='hogar-native-hello'){
-          if(!/^[a-f0-9-]{36}$/.test(m.nonce)|| (haNativeNonce&&haNativeNonce!==m.nonce))return;
+          if(!/^[a-f0-9-]{36}$/.test(m.nonce)|| (haNativeNonce&&haNativeNonce!==m.nonce)){window.haBridgeDiagNote('HELLO rechazado: nonce inválido o distinto.');return;}
           haNativeNonce=m.nonce;
-          port.postMessage(JSON.stringify({v:1,type:'hello',nonce:haNativeNonce}));
+          window.haBridgeDiagNote('HELLO nativo válido. Enviando respuesta.');
+          try{port.postMessage(JSON.stringify({v:1,type:'hello',nonce:haNativeNonce}));window.haBridgeDiagNote('Respuesta HELLO enviada.');}catch(err){window.haBridgeDiagNote('Error al enviar HELLO: '+err.name);throw err;}
         }else if(haNativeNonce)haNativeMessage(raw);
       }
       port.onmessage=x=>receive(x.data);port.start();
       receive(e.data);
     }
     window.addEventListener('message',haNativeReceivePort);
+    window.haBridgeDiagNote('Receptor principal instalado.');
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&haNativeReady){haNativeRender();haNativeSend('status');haNativeSchedule();}});
 
     (async function init(){
