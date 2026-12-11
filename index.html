@@ -2190,6 +2190,32 @@ main section.vista-animada {will-change:auto;}
     #haWifiBloqueo {padding:22px 15px;text-align:center;}
     #haWifiBloqueo .btn {margin-top:12px;}
     #haCalDesactivar {width:100%;}
+
+    /* Selectores visuales de Agenda y Cuenta (sin cambiar los valores guardados). */
+    .ha-choice {position:relative; width:100%; margin-top:2px;}
+    .ha-choice [hidden] {display:none !important;}
+    .ha-choice-trigger,.ha-choice-option {width:100%; display:flex; align-items:center; gap:11px; text-align:left; color:var(--text); font:inherit; cursor:pointer; touch-action:manipulation; border:1px solid #40516a; border-radius:12px; padding:10px 12px; background:#111d30; min-height:62px; transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;}
+    .ha-choice-trigger[aria-expanded="true"] {border-color:#4ade80; box-shadow:0 0 0 3px rgba(34,197,94,.10);}
+    .ha-choice-icon {width:36px;height:36px; flex:0 0 36px; display:grid;place-items:center; color:#86efac; background:rgba(34,197,94,.12); border:1px solid rgba(74,222,128,.20);border-radius:10px;}
+    .ha-choice-icon svg {width:19px;height:19px;}
+    .ha-choice-copy {display:flex; flex:1; flex-direction:column; gap:3px; min-width:0;}
+    .ha-choice-copy strong {font-size:.86rem; font-weight:700; line-height:1.3; overflow-wrap:anywhere;}
+    .ha-choice-copy small {font-size:.71rem; color:var(--muted); line-height:1.35; overflow-wrap:anywhere;}
+    .ha-choice-chevron {width:18px;height:18px;flex:none;color:#94a3b8;transition:transform .2s ease;}
+    .ha-choice-trigger[aria-expanded="true"] .ha-choice-chevron {transform:rotate(180deg);color:#86efac;}
+    .ha-choice-panel {display:grid;gap:6px;margin-top:8px;padding:8px;background:#172437;border:1px solid #40516a;border-radius:15px;box-shadow:0 9px 24px rgba(0,0,0,.22);animation:haChoiceEnter .2s var(--ease-out-expo) both;}
+    .ha-choice-panel-title {font-size:.69rem;font-weight:750;letter-spacing:.055em;text-transform:uppercase;color:#94a3b8;padding:3px 5px 2px;}
+    .ha-choice-option {background:transparent;border-color:transparent;min-height:57px;padding:8px;}
+    .ha-choice-option[aria-pressed="true"] {background:rgba(34,197,94,.11);border-color:rgba(74,222,128,.38);}
+    .ha-choice-option[aria-pressed="true"] strong {color:#86efac;}
+    .ha-choice-option:not([aria-pressed="true"]) .ha-choice-icon {background:#223249;color:#b9c9df;border-color:#364860;}
+    .ha-choice-check {width:21px;height:21px;flex:none;display:grid;place-items:center;border:1px solid #52637a;border-radius:50%;color:transparent;}
+    .ha-choice-check svg {width:13px;height:13px;}
+    .ha-choice-option[aria-pressed="true"] .ha-choice-check {background:#4ade80;border-color:#4ade80;color:#10281a;}
+    .ha-choice-trigger:focus-visible,.ha-choice-option:focus-visible {outline:2px solid #86efac;outline-offset:2px;}
+    @media (hover:hover) {.ha-choice-trigger:hover,.ha-choice-option:hover {background:#25364b;border-color:#63809e;}}
+    @keyframes haChoiceEnter {from {opacity:0;transform:translateY(-4px);}to {opacity:1;transform:translateY(0);}}
+    @media (prefers-reduced-motion:reduce) {.ha-choice-panel {animation:none;}.ha-choice-trigger,.ha-choice-option,.ha-choice-chevron {transition:none;}}
   </style>
 </head>
 <body class="sin-sesion">
@@ -2728,7 +2754,7 @@ main section.vista-animada {will-change:auto;}
         <div class="card account-storage">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Recordatorios fuera de HogarApp</p></div></div>
           <p>Sincroniza tu agenda con un calendario exclusivo de HogarApp. Avisos 3 días antes, 1 día antes, el mismo día al inicio y 1 hora antes (si tiene horario).</p>
-          <div class="field"><label for="haCalMetodo">Canal de recordatorios</label><select id="haCalMetodo" style="width:100%;min-height:44px;background:#111d30;color:#f8fafc;border:1px solid #475569;border-radius:10px;padding:9px"><option value="popup">Notificación de Google Calendar</option><option value="email">Correo electrónico</option></select></div>
+          <div class="field"><label for="haCalMetodo">Canal de recordatorios</label><select id="haCalMetodo" style="width:100%;min-height:44px;background:#111d30;color:#f8fafc;border:1px solid #475569;border-radius:10px;padding:9px"><option value="popup">Notificación de Google Calendario</option><option value="email">Correo electrónico</option></select></div>
           <p class="account-status" id="haCalEstado" role="status" aria-live="polite"></p>
           <div class="grupo-botones"><button type="button" id="haCalConectar" class="btn ha-account-action" onclick="conectarCalendarHA()">Activar y sincronizar</button><button type="button" id="haCalDesactivar" class="btn secondary hidden" onclick="desactivarCalendarHA()">Desactivar avisos</button></div>
           <p class="sub">Los avisos dependen de la configuración de Google Calendar y de los permisos de notificaciones de Android.</p>
@@ -3853,6 +3879,7 @@ main section.vista-animada {will-change:auto;}
     }
 
     function cerrarPickers() {
+      cerrarSelectoresVisualesHA();
       const cal = document.getElementById('calendarPopover');
       const clk = document.getElementById('clockPopover');
       if (cal) cal.classList.remove('open');
@@ -6097,6 +6124,7 @@ function renderMovimientos() {
       document.getElementById('reglaFecha').value = r.fechaEvento ? capitalizarPalabras(formatearFechaTexto(r.fechaEvento)) : '';
       document.getElementById('reglaHora').value = capitalizarPalabras(r.horaEvento || '');
       document.getElementById('reglaRepeticion').value = esRecurrenteHA(r) ? r.repeticion : 'ninguna';
+      sincronizarSelectorVisualHA('reglaRepeticion');
       document.getElementById('tituloFormAgenda').textContent = 'Editar Evento';
       document.getElementById('btnGuardarRegla').textContent = 'Guardar Cambios';
       document.getElementById('btnCancelarEdicionAgenda').classList.remove('hidden');
@@ -6111,6 +6139,7 @@ function renderMovimientos() {
       document.getElementById('reglaFecha').value = '';
       document.getElementById('reglaHora').value = '';
       document.getElementById('reglaRepeticion').value = 'ninguna';
+      sincronizarSelectorVisualHA('reglaRepeticion');
       document.getElementById('tituloFormAgenda').textContent = 'Agenda';
       document.getElementById('btnGuardarRegla').textContent = 'Guardar Agenda';
       document.getElementById('btnCancelarEdicionAgenda').classList.add('hidden');
@@ -8260,6 +8289,7 @@ module.exports = QRCode;
       if (document.getElementById('haClaveDialog')?.open) { document.getElementById('haClaveDialog').close(); proteger(); return; }
       if (document.getElementById('haQrDialog')?.open) { cerrarQrHA(); proteger(); return; }
       if (visible('confirmOverlay')) { cerrarModalConfirmacion(); proteger(); return; }
+      if (cerrarSelectoresVisualesHA(true)) { proteger(); return; }
       if (abierto('calendarPopover') || abierto('clockPopover')) { cerrarPickers(); proteger(); return; }
       if (abierto('menuHamburguesa')) { cerrarMenuHamburguesa(); proteger(); return; }
       if (visible('syncOverlay') || visible('savePillBanner')) { proteger(); return; }
@@ -8342,7 +8372,7 @@ module.exports = QRCode;
     function actualizarProteccionHA(){
       const e=haEl('haCryptoEstado'),b=haEl('haCryptoActivar');if(e&&b){e.textContent=estadoApp.wifiCrypto?'Cifrado AES-256 activo. Solo se solicita la contraseña al consultar Wi-Fi.':'Crea tu contraseña de protección desde Wi-Fi.';b.disabled=false;b.textContent=estadoApp.wifiCrypto?'Administrar protección Wi-Fi':'Configurar protección Wi-Fi';}
       haIndicador();const sa=haEl('haSyncAcciones');if(sa)sa.classList.toggle('hidden',!haPendiente&&!haLocalError);
-      const ce=haEl('haCalEstado'),cb=haEl('haCalConectar'),cd=haEl('haCalDesactivar'),cm=haEl('haCalMetodo');if(ce&&cb&&cd&&cm){if(!haCalOcupado&&document.activeElement!==cm)cm.value=estadoApp.calendarMethod||'popup';cb.textContent=estadoApp.calendarEnabled==='si'?'Sincronizar / renovar permiso':'Activar y sincronizar';cb.disabled=haCalOcupado;cd.classList.toggle('hidden',estadoApp.calendarEnabled!=='si');cd.disabled=haCalOcupado;if(!haCalOcupado&&!haCalFirma)ce.textContent=estadoApp.calendarEnabled==='si'?(!navigator.onLine?'Sin conexión. Los avisos nuevos se enviarán al sincronizar.':haCalAutorizado&&haTokenValido()?'Preparando sincronización…':'Renueva el permiso de Calendar para actualizar tus eventos.'):'Recordatorios no activados.';}
+      const ce=haEl('haCalEstado'),cb=haEl('haCalConectar'),cd=haEl('haCalDesactivar'),cm=haEl('haCalMetodo');if(ce&&cb&&cd&&cm){if(!haCalOcupado&&document.activeElement!==cm&&!cm.parentElement.contains(document.activeElement))cm.value=estadoApp.calendarMethod||'popup';sincronizarSelectorVisualHA('haCalMetodo');cb.textContent=estadoApp.calendarEnabled==='si'?'Sincronizar / renovar permiso':'Activar y sincronizar';cb.disabled=haCalOcupado;cd.classList.toggle('hidden',estadoApp.calendarEnabled!=='si');cd.disabled=haCalOcupado;if(!haCalOcupado&&!haCalFirma)ce.textContent=estadoApp.calendarEnabled==='si'?(!navigator.onLine?'Sin conexión. Los avisos nuevos se enviarán al sincronizar.':haCalAutorizado&&haTokenValido()?'Preparando sincronización…':'Renueva el permiso de Calendar para actualizar tus eventos.'):'Recordatorios no activados.';}
     }
     async function reintentarHA(silenciosa=false){if(!cuentaGoogle)return false;if(haSyncConflicto){if(!silenciosa)mostrarToast('Descarga un respaldo antes de resolver el conflicto.');return false;}if(haLocalError){const result=await enviarAccionServidor({},{silenciosa:true});if(!result)return false;}if(!haTokenValido()){if(!silenciosa)mostrarToast('Conéctate y renueva el acceso a Google desde Cuenta.');return false;}return haPendiente?haSincronizar():haCargarRemoto();}
     async function descartarPendienteHA(){if(!haPendiente||escriturasActivasCount||haSyncJob||!haTokenValido())return mostrarToast('Conéctate y termina la sincronización para continuar.');if(!confirm('Se descartarán los cambios locales y se recuperará la copia de Drive. Descarga un respaldo primero. ¿Continuar?'))return;const owner=cuentaGoogle.email,rev=revisionEscritura;try{const data=await apiGet();if(cuentaGoogle?.email!==owner||rev!==revisionEscritura)return;await haQueue(async()=>{if(rev!==revisionEscritura)return;const snap=normalizarEstadoDrive(data);await haPersist(owner,cuentaGoogle,snap,false,data._haBase,null);haBase=data._haBase;haPendiente=null;haSyncConflicto=false;haUltimoIntento=null;aplicarRespuestaUnificada(snap);});programarCalendarHA(serializarEstadoDrive(),true);mostrarToast('Datos de Drive recuperados');}catch(e){mostrarToast(e.message);}}
@@ -8475,6 +8505,75 @@ module.exports = QRCode;
     }
     let haAuthRestoring=false;
     async function haRestaurarAutorizacion(){if(!navigator.onLine||haAuthRestoring)return;haAuthRestoring=true;try{if(!googleTokenClient)await prepararClienteGoogle();const traslado=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem('hogar_session_tab_v2')||sessionStorage.getItem('hogar_update_once');sessionStorage.removeItem('hogar_update_once');if(traslado){const t=JSON.parse(traslado);if(t.expires_at>Date.now()+30000){await procesarRespuestaGoogle({...t,expires_in:(t.expires_at-Date.now())/1000},true);return;}}if(!haLocalReady)mostrarModalAuth('Continúa con Google para acceder a tus datos.');else haExpirarToken();}catch(e){if(!haLocalReady)mostrarModalAuth(e.message);else haExpirarToken();}finally{haAuthRestoring=false;}}
+
+    /* Interfaz local: se conservan los select originales y sus valores de negocio. */
+    function cerrarSelectoresVisualesHA(devolverFoco=false) {
+      let cerrado=false;
+      document.querySelectorAll('.ha-choice-trigger[aria-expanded="true"]').forEach(btn=>{
+        btn.setAttribute('aria-expanded','false');
+        document.getElementById(btn.getAttribute('aria-controls')).hidden=true;
+        if(devolverFoco)btn.focus({preventScroll:true});
+        cerrado=true;
+      });
+      return cerrado;
+    }
+    function sincronizarSelectorVisualHA(id) {
+      const select=document.getElementById(id), root=select?.closest('.ha-choice');
+      if(!root)return;
+      const opciones=[...root.querySelectorAll('.ha-choice-option')];
+      const opcion=opciones.find(b=>b.dataset.value===select.value)||opciones[0];
+      opciones.forEach(b=>b.setAttribute('aria-pressed',String(b===opcion)));
+      const btn=root.querySelector('.ha-choice-trigger');
+      btn.querySelector('.ha-choice-icon').innerHTML=opcion.querySelector('.ha-choice-icon').innerHTML;
+      btn.querySelector('.ha-choice-copy').innerHTML=opcion.querySelector('.ha-choice-copy').innerHTML;
+    }
+    function instalarSelectoresVisualesHA(){
+      const svg=(path,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+      const cal='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>';
+      const datos={
+        reglaRepeticion:{titulo:'Frecuencia del evento',opciones:{
+          ninguna:['Solo en la fecha indicada',cal+'<path d="m9 15 2 2 4-4"/>'],
+          semanal:['El mismo día de cada semana','<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-3v4a3 3 0 0 1-3 3H3"/>'],
+          mensual:['Se repite todos los meses',cal+'<path d="M8 14h2m4 0h2m-8 3h2m4 0h2"/>'],
+          anual:['Se repite todos los años',cal+'<path d="m12 12 1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4Z"/>']}},
+        haCalMetodo:{titulo:'Recibir recordatorios por',opciones:{
+          popup:['Avisos en tu calendario de Google','<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>'],
+          email:['Avisos en tu correo de Google','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>']}}
+      };
+      for(const [id,config] of Object.entries(datos)){
+        const select=document.getElementById(id);if(!select||select.closest('.ha-choice'))continue;
+        const label=select.parentElement.querySelector(`label[for="${id}"]`);
+        const root=document.createElement('div');root.className='ha-choice';
+        const btn=document.createElement('button');btn.type='button';btn.id=id+'Visual';btn.className='ha-choice-trigger';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id+'Opciones');
+        btn.innerHTML=`<span class="ha-choice-icon"></span><span class="ha-choice-copy"></span>${svg('<path d="m6 9 6 6 6-6"/>','ha-choice-chevron')}`;
+        const panel=document.createElement('div');panel.id=id+'Opciones';panel.className='ha-choice-panel';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label',config.titulo);
+        const heading=document.createElement('div');heading.className='ha-choice-panel-title';heading.textContent=config.titulo;heading.setAttribute('aria-hidden','true');panel.append(heading);
+        for(const opt of select.options){
+          const [desc,path]=config.opciones[opt.value];
+          const item=document.createElement('button');item.type='button';item.className='ha-choice-option';item.dataset.value=opt.value;
+          item.innerHTML=`<span class="ha-choice-icon">${svg(path)}</span><span class="ha-choice-copy"><strong></strong><small></small></span><span class="ha-choice-check" aria-hidden="true">${svg('<path d="m5 12 4 4L19 6"/>')}</span>`;
+          item.querySelector('strong').textContent=opt.textContent;item.querySelector('small').textContent=desc;
+          item.addEventListener('click',()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));sincronizarSelectorVisualHA(id);cerrarSelectoresVisualesHA(true);});
+          panel.append(item);
+        }
+        select.before(root);root.append(select,btn,panel);select.hidden=true;select.tabIndex=-1;
+        if(label)label.htmlFor=btn.id;
+        select.addEventListener('change',()=>sincronizarSelectorVisualHA(id));
+        btn.addEventListener('click',()=>{const abrir=panel.hidden;cerrarPickers();if(abrir){sincronizarSelectorVisualHA(id);panel.hidden=false;btn.setAttribute('aria-expanded','true');}});
+        root.addEventListener('keydown',e=>{
+          if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();cerrarSelectoresVisualesHA(true);return;}
+          if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+          e.preventDefault();const items=[...panel.querySelectorAll('button')];
+          if(panel.hidden){btn.click();(items.find(b=>b.dataset.value===select.value)||items[0]).focus();return;}
+          const i=items.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?items.length-1:e.key==='ArrowDown'?(i+1)%items.length:(i<0?items.length-1:(i-1+items.length)%items.length);items[n].focus();
+        });
+        root.addEventListener('focusout',e=>{if(e.relatedTarget&&!root.contains(e.relatedTarget))cerrarSelectoresVisualesHA();});
+        sincronizarSelectorVisualHA(id);
+      }
+      document.addEventListener('click',e=>{if(!e.target.closest('.ha-choice'))cerrarSelectoresVisualesHA();});
+    }
+    instalarSelectoresVisualesHA();
+
     (async function init(){
       await inicioAnimacionArranque;limpiarAlmacenamientoObsoleto();limpiarParametroActualizacionUrl();instalarProteccionRetrocesoHA();
       actualizarEstadoConexionUI();verificarEstadoInstalacionSistema().catch(()=>{});generarMenuSemanalAleatorio(false);
