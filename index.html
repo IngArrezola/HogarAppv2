@@ -2213,6 +2213,15 @@ main section.vista-animada {will-change:auto;}
     .ha-choice-option[aria-pressed="true"] .ha-choice-check {background:#4ade80;border-color:#4ade80;color:#10281a;}
     .ha-choice-trigger:focus-visible,.ha-choice-option:focus-visible {outline:2px solid #86efac;outline-offset:2px;}
     @media (hover:hover) {.ha-choice-trigger:hover,.ha-choice-option:hover {background:#25364b;border-color:#63809e;}}
+    /* Respuesta inmediata en Agenda; la selección conserva el diseño original. */
+    #vista-reglas .ha-choice-panel {animation:none;}
+    #vista-reglas .ha-choice-trigger,#vista-reglas .ha-choice-option,#vista-reglas .ha-choice-chevron {transition:none;}
+    #vista-reglas .ha-choice-option:active {background:rgba(34,197,94,.18);border-color:rgba(74,222,128,.55);}
+    #vista-reglas .ha-choice-option[aria-pressed="true"] {background:rgba(34,197,94,.11);border-color:rgba(74,222,128,.38);}
+    #haSyncAcciones {margin-top:10px;}
+    #haCalEstado .ha-cal-status-title {display:block;color:#86efac;font-weight:650;line-height:1.4;}
+    #haCalEstado .ha-cal-status-date {display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;margin-top:5px;color:var(--text-secondary);font-variant-numeric:tabular-nums;line-height:1.45;}
+    #haCalEstado .ha-cal-status-date span,#haCalEstado .ha-cal-status-date time {white-space:nowrap;}
     @keyframes haChoiceEnter {from {opacity:0;transform:translateY(-4px);}to {opacity:1;transform:translateY(0);}}
     @media (prefers-reduced-motion:reduce) {.ha-choice-panel {animation:none;}.ha-choice-trigger,.ha-choice-option,.ha-choice-chevron {transition:none;}}
   </style>
@@ -2749,6 +2758,7 @@ main section.vista-animada {will-change:auto;}
           <div class="ui-heading"><span class="ui-icon cloud"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h11a4 4 0 0 0 .5-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 1 9Z"/><path d="m10 13 2 2 4-4"/></svg></span><div><strong class="card-title">Almacenamiento personal</strong><p class="ui-description">Google Drive</p></div></div>
           <p>Tus datos se guardan en este dispositivo y se sincronizan de forma segura con el espacio privado de HogarApp en Google Drive cuando hay conexión.</p>
           <p id="cuentaEstadoDrive" class="account-status" role="status"></p><button id="haRenovarGoogle" class="btn ha-account-action hidden" onclick="iniciarSesionGoogle()">Renovar acceso a Google</button>
+          <div id="haSyncAcciones" class="grupo-botones hidden"><button class="btn" type="button" onclick="reintentarHA()">Reintentar guardado</button><button class="btn secondary" type="button" onclick="respaldoHA()">Descargar respaldo</button><button class="btn secondary" type="button" onclick="descartarPendienteHA()">Descartar cambios locales</button></div>
         </div>
         <div class="card account-storage">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Recordatorios fuera de HogarApp</p></div></div>
@@ -2757,11 +2767,6 @@ main section.vista-animada {will-change:auto;}
           <p class="account-status" id="haCalEstado" role="status" aria-live="polite"></p>
           <div class="grupo-botones"><button type="button" id="haCalConectar" class="btn ha-account-action" onclick="conectarCalendarHA()">Activar y sincronizar</button><button type="button" id="haCalDesactivar" class="btn secondary hidden" onclick="desactivarCalendarHA()">Desactivar avisos</button></div>
           <p class="sub">Los avisos dependen de la configuración de Google Calendar y de los permisos de notificaciones de Android.</p>
-        </div>
-        <div class="card account-storage" id="haSyncPanel">
-          <strong class="card-title">Protección de sincronización</strong><p id="haSyncEstado" role="status" class="sub">Sin cambios pendientes.</p>
-          <div id="haSyncAcciones" class="grupo-botones hidden"><button class="btn" type="button" onclick="reintentarHA()">Reintentar guardado</button><button class="btn secondary" type="button" onclick="respaldoHA()">Descargar respaldo</button><button class="btn secondary" type="button" onclick="descartarPendienteHA()">Descartar cambios locales</button></div>
-          <p class="sub">Los cambios se conservan en este dispositivo. Se combinan registros independientes; si hay modificaciones incompatibles, se conserva la copia local y no se sobrescribe Drive. Puedes exportar un respaldo.</p>
         </div>
         <div class="card account-exit">
           <strong class="card-title">Sesión de la cuenta</strong>
@@ -3017,7 +3022,6 @@ main section.vista-animada {will-change:auto;}
 
         <div id="resumenAgenda" class="agenda-resumen-card hidden">
           <span id="textoResumenAgenda" class="section-meta tabular"></span>
-          <span class="badge b-info">Aviso: 3d · 1d · 0d · 1h</span>
         </div>
 
         <div id="listaReglas" class="lista-scroll"></div>
@@ -8426,7 +8430,15 @@ module.exports = QRCode;
     window.addEventListener('beforeunload',e=>{if(escriturasActivasCount||haLocalError){e.preventDefault();e.returnValue='';}});
 
     /* Calendar: permiso incremental explícito. Solo eventos etiquetados por HogarApp. */
-    function estadoCalendarHA(texto){const e=haEl('haCalEstado');if(e)e.textContent=texto;}
+    function estadoCalendarHA(texto, fecha=null){
+      const e=haEl('haCalEstado');if(!e)return;
+      if(!fecha){e.textContent=texto;return;}
+      const titulo=document.createElement('span');titulo.className='ha-cal-status-title';titulo.textContent=texto;
+      const detalle=document.createElement('span');detalle.className='ha-cal-status-date';
+      const etiqueta=document.createElement('span');etiqueta.textContent='Última sincronización:';
+      const hora=document.createElement('time');hora.dateTime=fecha.toISOString();hora.textContent=fecha.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'})+' · '+fecha.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+      detalle.append(etiqueta,hora);e.replaceChildren(titulo,detalle);
+    }
     async function calFetchHA(path,opts={},ctx){if(ctx.owner!==cuentaGoogle?.email||ctx.gen!==haCalGeneracion||ctx.token!==googleAccessToken)throw new Error('La sesión cambió.');const r=await fetch(HA_CAL_API+path,{...opts,cache:'no-store',headers:{Authorization:'Bearer '+ctx.token,...(opts.body?{'Content-Type':'application/json'}:{}),...(opts.headers||{})}});if(ctx.owner!==cuentaGoogle?.email||ctx.gen!==haCalGeneracion||ctx.token!==googleAccessToken)throw new Error('La sesión cambió.');if(!r.ok){if(r.status===401||r.status===403)haCalAutorizado=false;let msg='Google Calendar: error '+r.status;try{const j=await r.json();msg=j.error?.message||msg;}catch(_){}const e=new Error(msg);e.status=r.status;throw e;}return r.status===204?null:r.json();}
     function ctxCalendarHA(){return {owner:cuentaGoogle?.email,token:googleAccessToken,gen:haCalGeneracion};}
     function conectarCalendarHA(){
@@ -8452,7 +8464,7 @@ module.exports = QRCode;
       let recurrence=[];const dia=d.getDate();if(r.repeticion==='semanal')recurrence=['RRULE:FREQ=WEEKLY'];else if(r.repeticion==='mensual'||r.repeticion==='anual'){let regla='RRULE:FREQ='+(r.repeticion==='anual'?'YEARLY;BYMONTH='+(d.getMonth()+1):'MONTHLY');if(dia>28)regla+=';BYMONTHDAY='+Array.from({length:dia-27},(_,i)=>28+i).join(',')+';BYSETPOS=-1';else regla+=';BYMONTHDAY='+dia;recurrence=[regla];}
       return {summary:String(r.concepto),description:'Evento sincronizado desde HogarApp.',start,end,recurrence,reminders:{useDefault:false,overrides:(hora?[4320,1440,60,0]:[4320,1440,0]).map(minutes=>({method:metodo,minutes}))},extendedProperties:{private:{hogarapp:'v1',hogarFila:String(r.fila)}}};
     }
-    function programarCalendarHA(st,forzar=false){if(!st.calendarId||!haCalAutorizado||!cuentaGoogle||!googleAccessToken||!navigator.onLine)return;const eventos=st.calendarEnabled==='si'?(st.reglas||[]).filter(r=>r.activo!=='NO').map(r=>eventoCalendarHA(r,st)).filter(Boolean):[];const firma=JSON.stringify([st.calendarId,st.calendarEnabled,eventos]);if(!forzar&&firma===haCalFirma)return;const ctx=ctxCalendarHA();haCalTrabajo={id:st.calendarId,eventos,firma,ctx};haCalCola=haCalCola.catch(()=>{}).then(async()=>{const t=haCalTrabajo;if(!t)return;haCalTrabajo=null;if(t.ctx.gen!==haCalGeneracion||t.ctx.owner!==cuentaGoogle?.email||t.ctx.token!==googleAccessToken)return;try{estadoCalendarHA('Sincronizando agenda…');await reconciliarCalendarHA(t);haCalFirma=t.firma;estadoCalendarHA('Agenda sincronizada con Google Calendar · '+new Date().toLocaleString('es-MX'));}catch(e){haCalFirma='';if(t.ctx.owner===cuentaGoogle?.email&&t.ctx.gen===haCalGeneracion)estadoCalendarHA('Calendar pendiente: '+e.message+' Vuelve a sincronizar desde Cuenta.');}});}
+    function programarCalendarHA(st,forzar=false){if(!st.calendarId||!haCalAutorizado||!cuentaGoogle||!googleAccessToken||!navigator.onLine)return;const eventos=st.calendarEnabled==='si'?(st.reglas||[]).filter(r=>r.activo!=='NO').map(r=>eventoCalendarHA(r,st)).filter(Boolean):[];const firma=JSON.stringify([st.calendarId,st.calendarEnabled,eventos]);if(!forzar&&firma===haCalFirma)return;const ctx=ctxCalendarHA();haCalTrabajo={id:st.calendarId,eventos,firma,ctx};haCalCola=haCalCola.catch(()=>{}).then(async()=>{const t=haCalTrabajo;if(!t)return;haCalTrabajo=null;if(t.ctx.gen!==haCalGeneracion||t.ctx.owner!==cuentaGoogle?.email||t.ctx.token!==googleAccessToken)return;try{estadoCalendarHA('Sincronizando agenda…');await reconciliarCalendarHA(t);haCalFirma=t.firma;estadoCalendarHA('Agenda sincronizada con Google Calendario',new Date());}catch(e){haCalFirma='';if(t.ctx.owner===cuentaGoogle?.email&&t.ctx.gen===haCalGeneracion)estadoCalendarHA('Calendar pendiente: '+e.message+' Vuelve a sincronizar desde Cuenta.');}});}
     async function reconciliarCalendarHA(t){const path='/calendars/'+encodeURIComponent(t.id)+'/events',ctx=t.ctx,existentes=[];let page='';do{const params=new URLSearchParams({privateExtendedProperty:'hogarapp=v1',maxResults:'250',showDeleted:'false'});if(page)params.set('pageToken',page);const res=await calFetchHA(path+'?'+params,{},ctx);existentes.push(...(res.items||[]));page=res.nextPageToken||'';}while(page);
       const usados=new Set();for(const ev of t.eventos){const key=ev.extendedProperties.private.hogarFila;const firma=haB64(await crypto.subtle.digest('SHA-256',haEnc.encode(JSON.stringify(ev))));ev.extendedProperties.private.hogarFirma=firma;const old=existentes.find(e=>e.extendedProperties?.private?.hogarFila===key&&!usados.has(e.id));if(old){usados.add(old.id);if(old.extendedProperties.private.hogarFirma!==firma)await calFetchHA(path+'/'+encodeURIComponent(old.id),{method:'PATCH',body:JSON.stringify(ev)},ctx);}else{await calFetchHA(path,{method:'POST',body:JSON.stringify(ev)},ctx);}}
       for(const old of existentes)if(!usados.has(old.id)){try{await calFetchHA(path+'/'+encodeURIComponent(old.id),{method:'DELETE'},ctx);}catch(e){if(e.status!==404&&e.status!==410)throw e;}}
@@ -8482,7 +8494,7 @@ module.exports = QRCode;
     function haTokenValido(){return !!(navigator.onLine&&googleAccessToken&&googleTokenExpiresAt>Date.now()+30000);}
     function haEstadoLocal(){return haPendingText();}
     function haPendingText(){if(haLocalError)return 'Error local: '+haLocalError;if(haSyncConflicto)return 'Conflicto · cambios locales conservados';if(!navigator.onLine)return haPendiente?'Sin conexión · cambios guardados en el dispositivo':'Sin conexión · copia local';if(!haTokenValido())return 'Copia local · renueva el acceso a Google';if(escriturasActivasCount)return 'Guardando en el dispositivo…';if(haSyncJob)return 'Sincronizando…';if(haPendiente)return 'Cambios locales pendientes';if(haRemoteError)return 'Copia local · conexión a Drive pendiente';return 'Sincronizado con Google Drive';}
-    function haIndicador(){const e=haEl('haEstadoSuperior');if(e){e.textContent=cuentaGoogle?haPendingText():'';e.dataset.estado=haLocalError||haSyncConflicto?'error':!navigator.onLine||!haTokenValido()||haPendiente||haRemoteError?'pendiente':'ok';}const b=haEl('haRenovarGoogle');if(b)b.classList.toggle('hidden',!cuentaGoogle||haTokenValido());const s=haEl('haSyncEstado');if(s)s.textContent=haPendingText();const d=haEl('cuentaEstadoDrive');if(d)d.textContent=haPendingText();}
+    function haIndicador(){const e=haEl('haEstadoSuperior');if(e){e.textContent=cuentaGoogle?haPendingText():'';e.dataset.estado=haLocalError||haSyncConflicto?'error':!navigator.onLine||!haTokenValido()||haPendiente||haRemoteError?'pendiente':'ok';}const b=haEl('haRenovarGoogle');if(b)b.classList.toggle('hidden',!cuentaGoogle||haTokenValido());const d=haEl('cuentaEstadoDrive');if(d)d.textContent=haPendingText();}
     function haRestaurarLocal(record){cuentaGoogle=record.profile;usuarioActivo=cuentaGoogle.email;haLocalOwner=cuentaGoogle.email;haLocalStamp=record.stamp;haLocalReady=true;limpiarFinHA();haEl('haMesFin').value=haHoy().slice(0,7);haBase=record.base||null;haUltimoIntento=record.attempt||null;driveDataFileId=haBase?.id||null;haPendiente=record.dirty?{owner:usuarioActivo,snapshot:record.snapshot,revision:++revisionEscritura}:null;haSyncConflicto=false;estadoApp=normalizarEstadoDrive(record.snapshot);limpiarTodosEliminadosRecientes();renderCuentaGoogle();aplicarRespuestaUnificada(estadoApp);bienvenidaVista=estadoApp.bienvenidaCompletada==='si';cambiarTab('inicio',false);ocultarModalAuth();actualizarEstadoConexionUI();abrirBienvenidaModalSiCorresponde();}
     function haExpirarToken(){borrarSesionGuardada();googleAccessToken='';googleTokenExpiresAt=0;haCalAutorizado=false;haCalGeneracion++;haCalFirma='';haCalTrabajo=null;actualizarProteccionHA();if(!haLocalReady)mostrarModalAuth('Renueva tu autorización de Google.');}
     function haCanonical(v){if(v===undefined)return 'undefined';if(Array.isArray(v))return '['+v.map(haCanonical).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+haCanonical(v[k])).join(',')+'}';return JSON.stringify(v);}
@@ -8559,8 +8571,8 @@ module.exports = QRCode;
       let cerrado=false;
       document.querySelectorAll('.ha-choice-trigger[aria-expanded="true"]').forEach(btn=>{
         btn.setAttribute('aria-expanded','false');
-        document.getElementById(btn.getAttribute('aria-controls')).hidden=true;
         if(devolverFoco)btn.focus({preventScroll:true});
+        document.getElementById(btn.getAttribute('aria-controls')).hidden=true;
         cerrado=true;
       });
       return cerrado;
@@ -8570,6 +8582,8 @@ module.exports = QRCode;
       if(!root)return;
       const opciones=[...root.querySelectorAll('.ha-choice-option')];
       const opcion=opciones.find(b=>b.dataset.value===select.value)||opciones[0];
+      if(!opcion||root.dataset.visualValue===opcion.dataset.value)return;
+      root.dataset.visualValue=opcion.dataset.value;
       opciones.forEach(b=>b.setAttribute('aria-pressed',String(b===opcion)));
       const btn=root.querySelector('.ha-choice-trigger');
       btn.querySelector('.ha-choice-icon').innerHTML=opcion.querySelector('.ha-choice-icon').innerHTML;
@@ -8601,7 +8615,13 @@ module.exports = QRCode;
           const item=document.createElement('button');item.type='button';item.className='ha-choice-option';item.dataset.value=opt.value;
           item.innerHTML=`<span class="ha-choice-icon">${svg(path)}</span><span class="ha-choice-copy"><strong></strong><small></small></span><span class="ha-choice-check" aria-hidden="true">${svg('<path d="m5 12 4 4L19 6"/>')}</span>`;
           item.querySelector('strong').textContent=opt.textContent;item.querySelector('small').textContent=desc;
-          item.addEventListener('click',()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));sincronizarSelectorVisualHA(id);cerrarSelectoresVisualesHA(true);});
+          item.addEventListener('click',()=>{
+            const cambio=select.value!==opt.value;
+            select.value=opt.value;
+            sincronizarSelectorVisualHA(id);
+            cerrarSelectoresVisualesHA(true);
+            if(cambio)select.dispatchEvent(new Event('change',{bubbles:true}));
+          });
           panel.append(item);
         }
         select.before(root);root.append(select,btn,panel);select.hidden=true;select.tabIndex=-1;
