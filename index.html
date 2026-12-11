@@ -7,12 +7,12 @@
   <title>HogarApp</title>
   <script>
   (()=>{
-    const expected='android-app://hogarappv2.kevinarrezola80.workers.dev/io.github.ingarrezola.twa';
+    const expected='android-app://hogarappv2.kevinarrezola80.workers.dev';
     const entries=[]; let seen=0, candidates=0;
     function paint(){const el=document.getElementById('haBridgeDiag');if(el)el.textContent=entries.join('\n');}
-    function note(text){entries.push(Math.round(performance.now())+' ms | '+text);if(entries.length>60)entries.splice(1,1);paint();console.info('[HogarBridge D2]',text);}
+    function note(text){entries.push(Math.round(performance.now())+' ms | '+text);if(entries.length>60)entries.splice(1,1);paint();console.info('[HogarBridge D3]',text);}
     window.haBridgeDiagNote=note;
-    note('D2 activo. Origen esperado: '+expected);
+    note('D3 activo. Origen esperado: '+expected);
     // Observador pasivo: no consume el puerto, ni altera el evento o sus validaciones.
     window.addEventListener('message',e=>{
       seen++;
@@ -2675,7 +2675,7 @@ main section.vista-animada {will-change:auto;}
         <div class="card account-storage" id="haNativeCard">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><strong class="card-title">Notificaciones De HogarApp</strong><p class="ui-description">Recordatorios locales de Android</p></div></div>
           <p id="haNativeEstado" class="account-status" role="status" aria-live="polite">Esperando conexión con Android · puente v2. Abre HogarApp desde su icono.</p>
-          <details open style="margin:10px 0;padding:10px;border:1px solid #475569;border-radius:10px"><summary>Diagnóstico del puente Android · D2</summary><pre id="haBridgeDiag" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--text-secondary);user-select:text">Iniciando diagnóstico…</pre></details>
+          <details open style="margin:10px 0;padding:10px;border:1px solid #475569;border-radius:10px"><summary>Diagnóstico del puente Android · D3</summary><pre id="haBridgeDiag" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--text-secondary);user-select:text">Iniciando diagnóstico…</pre></details>
           <p class="sub">Configuración por dispositivo. Solo se programan avisos genéricos, sin nombres de eventos, cuentas ni contraseñas. Se preparan los próximos 90 días al abrir y guardar.</p>
 <label class="ha-native-option"><span><strong>Agenda</strong><small>3 días, 1 día, al llegar la fecha y 1 hora antes si tiene horario.</small></span><input type="checkbox" id="haNative_agenda" disabled onchange="haNativeSavePrefs()"></label>
 <label class="ha-native-option"><span><strong>Finanzas</strong><small>Servicios pendientes: 3 días, 1 día y el día del pago a las 9:00.</small></span><input type="checkbox" id="haNative_finanzas" disabled onchange="haNativeSavePrefs()"></label>
@@ -8382,7 +8382,7 @@ module.exports = QRCode;
     }
 
     // Local reminders: only generic labels and timestamps cross the native bridge.
-    const HA_NATIVE_ORIGIN='android-app://hogarappv2.kevinarrezola80.workers.dev/io.github.ingarrezola.twa';
+    const HA_NATIVE_ORIGIN='android-app://hogarappv2.kevinarrezola80.workers.dev';
     let haNativePort=null,haNativeNonce='',haNativeSnapshot=null,haNativeOwner='',haNativeTimer=null,haNativeAckTimer=null,haNativeReady=false,haNativeAllowed=false,haNativeLast='',haNativeSent='',haNativeSeq=0,haNativeAck=0,haNativeClearWait=null,haNativeBooted=false,haNativeSigningOut=false,haNativeSentSeq=0,haNativeTruncated=false,haNativeFormOwner=null;
     const haNativeDefaults=()=>({agenda:false,finanzas:false,suscripciones:false,pendientes:false,despensa:false,dias:{}});
     function haNativePrefs(owner=cuentaGoogle?.email){try{const p=JSON.parse(localStorage.getItem('ha_native_prefs_v1:'+owner)||'{}');return {...haNativeDefaults(),...p,dias:p.dias||{}};}catch(_){return haNativeDefaults();}}
