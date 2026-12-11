@@ -4,6 +4,22 @@
   "compatibility_date": "2026-12-10",
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none" },
-  "vars": { "LICENSE_MODE": "setup", "ANDROID_PACKAGE": "", "PLAY_CERT_SHA256": "" }
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "vars": {
+    "LICENSE_MODE": "setup",
+    "ANDROID_PACKAGE": "",
+    "PLAY_CERT_SHA256": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "LICENSE_DB",
+      "database_name": "hogarapp-licencias",
+      "database_id": "4ec81f28-d6a7-4f75-8c61-7f904c295936"
+    }
+  ]
 }
