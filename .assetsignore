@@ -1,0 +1,12 @@
+*
+!index.html
+!inicio.html
+!privacidad.html
+!terminos.html
+!manifest.webmanifest
+!sw.js
+!google*.html
+!img/
+!img/**
+!.well-known/
+!.well-known/assetlinks.json
