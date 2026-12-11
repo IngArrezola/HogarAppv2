@@ -2185,8 +2185,7 @@ main section.vista-animada {will-change:auto;}
     .ha-account-action {width:100%;min-height:49px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:.86rem;font-weight:700;}
     .ha-account-action:before {content:'';width:19px;height:19px;background:currentColor;mask:var(--ha-mask) center/contain no-repeat;flex:none;}
     #haCalConectar,#haRenovarGoogle {--ha-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.7-2L20 9M4 15l2.8 3A7 7 0 0 0 18.5 16'/%3E%3C/svg%3E");}
-    #haCryptoActivar,#haWifiAcceso {--ha-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E");}
-    #haCryptoActivar {background:#173d30;color:#86efac;border:1px solid #287a51;}
+    #haWifiAcceso {--ha-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E");}
     #haWifiBloqueo {padding:22px 15px;text-align:center;}
     #haWifiBloqueo .btn {margin-top:12px;}
     #haCalDesactivar {width:100%;}
@@ -2759,11 +2758,6 @@ main section.vista-animada {will-change:auto;}
           <div class="grupo-botones"><button type="button" id="haCalConectar" class="btn ha-account-action" onclick="conectarCalendarHA()">Activar y sincronizar</button><button type="button" id="haCalDesactivar" class="btn secondary hidden" onclick="desactivarCalendarHA()">Desactivar avisos</button></div>
           <p class="sub">Los avisos dependen de la configuración de Google Calendar y de los permisos de notificaciones de Android.</p>
         </div>
-        <div class="card account-storage">
-          <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">🔒</span><div><strong class="card-title">Protección Wi-Fi</strong><p class="ui-description">Cifrado de contraseñas</p></div></div>
-          <p id="haCryptoEstado" role="status"></p><button type="button" class="btn secondary ha-account-action" id="haCryptoActivar" onclick="cambiarTab('wifi')">Configurar protección Wi-Fi</button>
-          <p class="sub">Conserva tu frase de seguridad. No se guarda en Drive y no podemos recuperarla si la olvidas.</p>
-        </div>
         <div class="card account-storage" id="haSyncPanel">
           <strong class="card-title">Protección de sincronización</strong><p id="haSyncEstado" role="status" class="sub">Sin cambios pendientes.</p>
           <div id="haSyncAcciones" class="grupo-botones hidden"><button class="btn" type="button" onclick="reintentarHA()">Reintentar guardado</button><button class="btn secondary" type="button" onclick="respaldoHA()">Descargar respaldo</button><button class="btn secondary" type="button" onclick="descartarPendienteHA()">Descartar cambios locales</button></div>
@@ -2896,8 +2890,14 @@ main section.vista-animada {will-change:auto;}
       </section>
 
       <section id="vista-wifi" class="hidden">
-        <div class="card" id="haWifiBloqueo"><strong class="card-title" id="haWifiTitulo">Protección Wi-Fi</strong><p class="sub" id="haWifiTexto">Desbloquea tus redes para continuar.</p><button class="btn ha-account-action" id="haWifiAcceso" onclick="abrirProteccionWifiHA()">Desbloquear redes</button></div>
-        <div id="haWifiContenido" class="hidden"><div class="row" style="margin:8px 0"><span class="sub">Protección AES-256 activa</span><button class="btn secondary sm" onclick="bloquearWifiHA()">Bloquear</button></div>
+        <div class="card hidden" id="haWifiBloqueo"><strong class="card-title" id="haWifiTitulo">Redes protegidas anteriormente</strong><p class="sub" id="haWifiTexto">Introduce tu frase anterior para acceder a tus redes.</p><button class="btn ha-account-action" id="haWifiAcceso" onclick="abrirProteccionWifiHA()">Desbloquear redes</button></div>
+        <div id="haWifiContenido" class="hidden">
+          <div id="haWifiLegado" class="card hidden">
+            <strong class="card-title">Protección anterior</strong>
+            <p class="sub">Puedes quitar la frase de seguridad conservando tus redes. Tus contraseñas quedarán legibles en los datos privados de Drive y en los respaldos JSON.</p>
+            <div class="grupo-botones"><button class="btn secondary sm" onclick="retirarCifradoWifiHA()">Quitar protección anterior</button><button class="btn secondary sm" onclick="bloquearWifiHA()">Bloquear</button></div>
+          </div>
+          <p id="haWifiAvisoSimple" class="sub hidden">Las contraseñas se guardan en tu cuenta de HogarApp, sin cifrado adicional por frase de seguridad. No compartas tus respaldos.</p>
         <div class="card compacta ui-panel"><div class="ui-heading"><span class="ui-icon wifi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a16 16 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a4.8 4.8 0 0 1 6 0"/><circle cx="12" cy="20" r=".7" fill="currentColor"/></svg></span><div><span class="ui-kicker">Conexiones</span><p class="ui-description">Consulta tus redes y claves en un solo lugar.</p></div></div>
           <div class="row">
             <strong id="tituloFormWifi" class="card-title">Guardar Red Wi-Fi</strong>
@@ -5795,10 +5795,13 @@ function renderMovimientos() {
     async function guardarWifiItem() {
       if (!cuentaGoogle) return mostrarToast('Inicia sesión para guardar.');
       if (!document.getElementById('wifiNombre').value.trim()) return mostrarToast('Escribe el nombre de la red Wi-Fi');
-      if (!estadoApp.wifiCrypto && !(await activarCifradoHA())) return;
       if (!wifiDesbloqueadaHA()) return mostrarToast('Desbloquea la protección en Wi-Fi.');
       const nombre = document.getElementById('wifiNombre').value.trim();
-      const owner=cuentaGoogle.email,key=haClave;const textoClave=document.getElementById('wifiContrasena').value;let contrasena;try{contrasena=textoClave?await cifrarTextoHA(textoClave,key):'';}catch(e){return mostrarToast('No se pudo cifrar la contraseña.');}if(cuentaGoogle?.email!==owner||haClave!==key)return;
+      const owner=cuentaGoogle.email,key=haClave,config=estadoApp.wifiCrypto;
+      const textoClave=document.getElementById('wifiContrasena').value;
+      let contrasena=textoClave;
+      try{if(config&&textoClave)contrasena=await cifrarTextoHA(textoClave,key);}catch(e){return mostrarToast('No se pudo guardar la contraseña.');}
+      if(cuentaGoogle?.email!==owner||estadoApp.wifiCrypto!==config||haClave!==key||!wifiDesbloqueadaHA())return;
       const nota = capitalizarPalabras(document.getElementById('wifiNota').value.trim());
       if (!nombre) return mostrarToast('Escribe el nombre de la red Wi-Fi');
 
@@ -8327,10 +8330,10 @@ module.exports = QRCode;
     async function cifrarTextoHA(valor,key){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,haEnc.encode(String(valor)));return {enc:'AES-GCM-256-v1',iv:haB64(iv),ct:haB64(ct)};}
     async function descifrarTextoHA(valor,key){if(!valor || valor.enc!=='AES-GCM-256-v1')throw new Error('Formato de cifrado no reconocido.');return haDec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:haBytes(valor.iv)},key,haBytes(valor.ct)));}
     function redesProtegidasHA(st){return [...(st.wifi||[]),...(st.papelera||[]).filter(p=>p.categoria==='wifi'&&p.datos).map(p=>p.datos)];}
-    function pedirFraseHA(nueva=false){return new Promise(resolve=>{
+    function pedirFraseHA(){return new Promise(resolve=>{
       const d=document.createElement('dialog');d.id='haClaveDialog';d.style.cssText='width:min(92vw,380px);max-height:85dvh;overflow:auto;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:18px;padding:20px';
-      d.innerHTML=`<form><h2 style="margin-top:0;font-size:1.2rem">${nueva?'Protege tus redes Wi-Fi':'Desbloquea tus redes Wi-Fi'}</h2><p class="sub">${nueva?'Crea una frase de seguridad de al menos 12 caracteres. Guárdala en un lugar seguro: no podremos recuperarla.':'Introduce la frase que utilizaste para cifrar tus contraseñas. No es tu contraseña de Google.'}</p><div class="field"><label for="haFrase1">Frase de seguridad</label><input id="haFrase1" type="password" autocomplete="${nueva?'new-password':'current-password'}" required></div>${nueva?'<div class="field" style="margin-top:10px"><label for="haFrase2">Confirmar frase</label><input id="haFrase2" type="password" autocomplete="new-password" required></div>':''}<p id="haFraseError" role="alert" style="color:#fca5a5"></p><div class="grupo-botones"><button class="btn" type="submit">${nueva?'Activar':'Desbloquear'}</button><button class="btn secondary" type="button" id="haFraseCancelar">Cancelar</button></div></form>`;
-      let resultado=null;d.addEventListener('close',()=>{d.remove();resolve(resultado);},{once:true});d.querySelector('#haFraseCancelar').onclick=()=>d.close();d.querySelector('form').onsubmit=e=>{e.preventDefault();const frase=d.querySelector('#haFrase1').value;if(nueva&&(frase.length<12||frase!==d.querySelector('#haFrase2').value)){d.querySelector('#haFraseError').textContent='Usa 12 caracteres o más y confirma la misma frase.';return;}resultado=frase;d.close();};document.body.appendChild(d);d.showModal();
+      d.innerHTML=`<form><h2 style="margin-top:0;font-size:1.2rem">Desbloquea tus redes anteriores</h2><p class="sub">Introduce la frase que utilizaste para cifrar tus contraseñas. No es tu contraseña de Google.</p><div class="field"><label for="haFrase1">Frase de seguridad anterior</label><input id="haFrase1" type="password" autocomplete="current-password" required></div><div class="grupo-botones" style="margin-top:12px"><button class="btn" type="submit">Desbloquear</button><button class="btn secondary" type="button" id="haFraseCancelar">Cancelar</button></div></form>`;
+      let resultado=null;d.addEventListener('close',()=>{d.remove();resolve(resultado);},{once:true});d.querySelector('#haFraseCancelar').onclick=()=>d.close();d.querySelector('form').onsubmit=e=>{e.preventDefault();resultado=d.querySelector('#haFrase1').value;d.close();};document.body.appendChild(d);d.showModal();
     });}
     // Keep ciphertext as the canonical state, including in trash, so other sections never need the Wi-Fi key.
     async function descifrarEstadoHA(st,owner){
@@ -8341,36 +8344,80 @@ module.exports = QRCode;
     const HA_WIFI_TTL=15*60*1000;
     let haWifiHasta=0,haWifiTimer=null,haActivandoCrypto=false;
     function wifiSaltHA(){try{return JSON.parse(estadoApp.wifiCrypto).salt;}catch(_){return '';}}
-    function wifiDesbloqueadaHA(){return Boolean(cuentaGoogle&&estadoApp.wifiCrypto&&haClave&&haClaveOwner===cuentaGoogle.email&&haClaveSalt===wifiSaltHA()&&Date.now()<haWifiHasta);}
-    function renovarWifiHA(){haWifiHasta=Date.now()+HA_WIFI_TTL;clearTimeout(haWifiTimer);haWifiTimer=setTimeout(bloquearWifiHA,HA_WIFI_TTL+100);}
-    function actualizarWifiGateHA(){const abierto=wifiDesbloqueadaHA(),config=Boolean(estadoApp.wifiCrypto),box=haEl('haWifiBloqueo'),panel=haEl('haWifiContenido');if(box&&panel){box.classList.toggle('hidden',abierto);panel.classList.toggle('hidden',!abierto);haEl('haWifiTitulo').textContent=config?'Redes protegidas':'Protege tus redes Wi-Fi';haEl('haWifiTexto').textContent=config?'Introduce tu frase de seguridad para consultar las redes. Se bloquean después de 15 minutos sin uso.':'Crea una contraseña de cifrado de al menos 12 caracteres. No se puede recuperar si la olvidas.';haEl('haWifiAcceso').textContent=config?'Desbloquear redes':'Crear contraseña de cifrado';}return abierto;}
+    function wifiDesbloqueadaHA(){return Boolean(cuentaGoogle&&(!estadoApp.wifiCrypto||(haClave&&haClaveOwner===cuentaGoogle.email&&haClaveSalt===wifiSaltHA()&&Date.now()<haWifiHasta)));}
+    function renovarWifiHA(){if(!estadoApp.wifiCrypto||!haClave)return;haWifiHasta=Date.now()+HA_WIFI_TTL;clearTimeout(haWifiTimer);haWifiTimer=setTimeout(bloquearWifiHA,HA_WIFI_TTL+100);}
+    function actualizarWifiGateHA(){
+      const abierto=wifiDesbloqueadaHA(),config=Boolean(estadoApp.wifiCrypto),box=haEl('haWifiBloqueo'),panel=haEl('haWifiContenido');
+      if(box&&panel){
+        box.classList.toggle('hidden',!cuentaGoogle||!config||abierto);
+        panel.classList.toggle('hidden',!abierto);
+        haEl('haWifiLegado').classList.toggle('hidden',!config||!abierto);
+        haEl('haWifiAvisoSimple').classList.toggle('hidden',config||!abierto);
+      }
+      return abierto;
+    }
     function bloquearWifiHA(){limpiarClaveHA();haWifiHasta=0;clearTimeout(haWifiTimer);cerrarQrHA();cancelarEdicionWifi();renderWifi();actualizarProteccionHA();}
-    async function leerClaveWifiHA(valor){if(!wifiDesbloqueadaHA())throw new Error('Desbloquea Wi-Fi primero.');const key=haClave;const texto=typeof valor==='object'&&valor?await descifrarTextoHA(valor,key):String(valor||'');if(haClave!==key||!wifiDesbloqueadaHA())throw new Error('Wi-Fi se bloqueó.');renovarWifiHA();return texto;}
+    async function leerClaveWifiHA(valor){
+      if(!wifiDesbloqueadaHA())throw new Error('Desbloquea Wi-Fi primero.');
+      const owner=cuentaGoogle.email,config=estadoApp.wifiCrypto,key=haClave;
+      if(typeof valor==='object'&&valor&&!config)throw new Error('Falta la configuración de la protección anterior.');
+      const texto=typeof valor==='object'&&valor?await descifrarTextoHA(valor,key):String(valor||'');
+      if(cuentaGoogle?.email!==owner||estadoApp.wifiCrypto!==config||haClave!==key||!wifiDesbloqueadaHA())throw new Error('Wi-Fi se bloqueó.');
+      renovarWifiHA();return texto;
+    }
     async function abrirProteccionWifiHA(){
       if(!cuentaGoogle||haActivandoCrypto)return false;
       if(wifiDesbloqueadaHA()){renovarWifiHA();renderWifi();return true;}
       haActivandoCrypto=true;const owner=cuentaGoogle.email,config=estadoApp.wifiCrypto;
       try{
-        const frase=await pedirFraseHA(!config);if(frase===null||cuentaGoogle?.email!==owner||estadoApp.wifiCrypto!==config||haEl('vista-wifi').classList.contains('hidden'))return false;
-        const meta=config?JSON.parse(config):{v:1,salt:haB64(crypto.getRandomValues(new Uint8Array(16)))};
+        if(!config)return true;
+        const frase=await pedirFraseHA();if(frase===null||cuentaGoogle?.email!==owner||estadoApp.wifiCrypto!==config||haEl('vista-wifi').classList.contains('hidden'))return false;
+        const meta=JSON.parse(config);
         const key=await derivarClaveHA(frase,meta.salt);
-        if(config){if(await descifrarTextoHA(meta.check,key)!=='HogarApp-WiFi-v1')throw new Error('Frase incorrecta.');}else meta.check=await cifrarTextoHA('HogarApp-WiFi-v1',key);
+        if(await descifrarTextoHA(meta.check,key)!=='HogarApp-WiFi-v1')throw new Error('Frase incorrecta.');
         // Encrypt legacy plaintext passwords in active networks and trash before allowing edits.
         const redes=redesProtegidasHA(estadoApp),updates=[];
         for(const r of redes){if(r.contrasena&&typeof r.contrasena==='object')await descifrarTextoHA(r.contrasena,key);else if(r.contrasena)updates.push([r,await cifrarTextoHA(r.contrasena,key)]);}
         if(cuentaGoogle?.email!==owner||estadoApp.wifiCrypto!==config||haEl('vista-wifi').classList.contains('hidden')||redes.some(r=>!redesProtegidasHA(estadoApp).includes(r)))throw new Error('Los datos cambiaron; inténtalo nuevamente.');
         for(const [r,v] of updates)r.contrasena=v;
         haClave=key;haClaveOwner=owner;haClaveSalt=meta.salt;renovarWifiHA();
-        if(!config||updates.length){estadoApp.wifiCrypto=JSON.stringify(meta);const ok=await enviarAccionServidor({}, {silenciosa:true});if(!ok)throw new Error('No se confirmó el guardado local del cifrado.');}
+        if(updates.length){estadoApp.wifiCrypto=JSON.stringify(meta);const ok=await enviarAccionServidor({}, {silenciosa:true});if(!ok)throw new Error('No se confirmó el guardado local del cifrado.');}
         renderWifi();actualizarProteccionHA();return true;
       }catch(e){bloquearWifiHA();mostrarToast('No se pudo desbloquear Wi-Fi. Revisa tu frase y vuelve a intentar.');console.warn(e);return false;}finally{haActivandoCrypto=false;}
     }
-    async function activarCifradoHA(){return abrirProteccionWifiHA();}
+    async function retirarCifradoWifiHA(){
+      if(!cuentaGoogle||!estadoApp.wifiCrypto||!wifiDesbloqueadaHA()||haActivandoCrypto)return;
+      if(!haTokenValido()||haPendiente||haSyncJob||escriturasActivasCount||haLocalError||haSyncConflicto)
+        return mostrarToast('Conéctate y termina de sincronizar antes de quitar la protección anterior.');
+      if(!confirm('¿Quitar la protección anterior? Se conservarán las redes, incluso las de la papelera. Las contraseñas se guardarán sin cifrado adicional en Drive y en futuros respaldos JSON. Continúa solo si aceptas este cambio.'))return;
+      haActivandoCrypto=true;
+      const owner=cuentaGoogle.email,key=haClave,config=estadoApp.wifiCrypto,revision=revisionEscritura;
+      try{
+        const redes=redesProtegidasHA(estadoApp),antes=haCanonical(redes),updates=[];
+        for(const r of redes){
+          const v=r.contrasena;
+          updates.push([r,v&&typeof v==='object'?await descifrarTextoHA(v,key):String(v||'')]);
+        }
+        if(cuentaGoogle?.email!==owner||estadoApp.wifiCrypto!==config||haClave!==key||!wifiDesbloqueadaHA()||
+          revision!==revisionEscritura||haPendiente||haSyncJob||escriturasActivasCount||haLocalError||haSyncConflicto||
+          haCanonical(redesProtegidasHA(estadoApp))!==antes||redes.some(r=>!redesProtegidasHA(estadoApp).includes(r))||
+          haEl('vista-wifi').classList.contains('hidden'))throw new Error('Los datos cambiaron; intenta nuevamente.');
+        for(const [r,v] of updates)r.contrasena=v;
+        estadoApp.wifiCrypto='';
+        limpiarClaveHA();haWifiHasta=0;clearTimeout(haWifiTimer);
+        cerrarQrHA();cancelarEdicionWifi();renderWifi();
+        const ok=await enviarAccionServidor({}, {silenciosa:true});
+        if(cuentaGoogle?.email!==owner)return;
+        actualizarProteccionHA();
+        if(ok)mostrarToast('Protección retirada. Los cambios se sincronizarán con Drive.');
+        else mostrarToast('No se confirmó el guardado local. No cierres la app; reintenta desde Cuenta.');
+      }catch(e){mostrarToast('No se retiró la protección: '+e.message);}
+      finally{haActivandoCrypto=false;}
+    }
     document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#vista-wifi,#haQrDialog')&&wifiDesbloqueadaHA())renovarWifiHA();});
     document.addEventListener('input',e=>{if(e.target.closest?.('#vista-wifi')&&wifiDesbloqueadaHA())renovarWifiHA();});
 
     function actualizarProteccionHA(){
-      const e=haEl('haCryptoEstado'),b=haEl('haCryptoActivar');if(e&&b){e.textContent=estadoApp.wifiCrypto?'Cifrado AES-256 activo. Solo se solicita la contraseña al consultar Wi-Fi.':'Crea tu contraseña de protección desde Wi-Fi.';b.disabled=false;b.textContent=estadoApp.wifiCrypto?'Administrar protección Wi-Fi':'Configurar protección Wi-Fi';}
       haIndicador();const sa=haEl('haSyncAcciones');if(sa)sa.classList.toggle('hidden',!haPendiente&&!haLocalError);
       const ce=haEl('haCalEstado'),cb=haEl('haCalConectar'),cd=haEl('haCalDesactivar'),cm=haEl('haCalMetodo');if(ce&&cb&&cd&&cm){if(!haCalOcupado&&document.activeElement!==cm&&!cm.parentElement.contains(document.activeElement))cm.value=estadoApp.calendarMethod||'popup';sincronizarSelectorVisualHA('haCalMetodo');cb.textContent=estadoApp.calendarEnabled==='si'?'Sincronizar / renovar permiso':'Activar y sincronizar';cb.disabled=haCalOcupado;cd.classList.toggle('hidden',estadoApp.calendarEnabled!=='si');cd.disabled=haCalOcupado;if(!haCalOcupado&&!haCalFirma)ce.textContent=estadoApp.calendarEnabled==='si'?(!navigator.onLine?'Sin conexión. Los avisos nuevos se enviarán al sincronizar.':haCalAutorizado&&haTokenValido()?'Preparando sincronización…':'Renueva el permiso de Calendar para actualizar tus eventos.'):'Recordatorios no activados.';}
     }
@@ -8446,8 +8493,9 @@ module.exports = QRCode;
       const out=crearEstadoDatosVacio();base=normalizarEstadoDrive(base);local=normalizarEstadoDrive(local);remote=normalizarEstadoDrive(remote);
       // Encryption configuration and Wi-Fi records are one logical unit when the key changes.
       if(!haEqual(base.wifiCrypto,local.wifiCrypto)&&!haEqual(base.wifiCrypto,remote.wifiCrypto)&&!haEqual(local.wifiCrypto,remote.wifiCrypto))throw haConflict('cifrado Wi-Fi');
-      if(!haEqual(base.wifiCrypto,local.wifiCrypto)&&(!haEqual(base.wifi,remote.wifi)||!haEqual(base.papelera.filter(p=>p.categoria==='wifi'),remote.papelera.filter(p=>p.categoria==='wifi')))&&!haEqual(local.wifi,remote.wifi))throw haConflict('redes Wi-Fi');
-      if(!haEqual(base.wifiCrypto,remote.wifiCrypto)&&(!haEqual(base.wifi,local.wifi)||!haEqual(base.papelera.filter(p=>p.categoria==='wifi'),local.papelera.filter(p=>p.categoria==='wifi')))&&!haEqual(local.wifi,remote.wifi))throw haConflict('redes Wi-Fi');
+      const grupoWifi=s=>[s.wifi,s.papelera.filter(p=>p.categoria==='wifi')];
+      if(!haEqual(base.wifiCrypto,local.wifiCrypto)&&!haEqual(grupoWifi(base),grupoWifi(remote))&&!haEqual(grupoWifi(local),grupoWifi(remote)))throw haConflict('redes Wi-Fi');
+      if(!haEqual(base.wifiCrypto,remote.wifiCrypto)&&!haEqual(grupoWifi(base),grupoWifi(local))&&!haEqual(grupoWifi(local),grupoWifi(remote)))throw haConflict('redes Wi-Fi');
       for(const k of Object.keys(out)){
         const b=base[k],l=local[k],r=remote[k];
         if(!Array.isArray(b)){out[k]=haChoose(b,l,r,k);continue;}
