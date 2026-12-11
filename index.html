@@ -2713,6 +2713,24 @@ main section.vista-animada {will-change:auto;}
           <p>Tu información se guarda en el espacio de datos de HogarApp de tu cuenta de Google.</p>
           <p id="cuentaEstadoDrive" class="account-status" role="status"></p>
         </div>
+        <div class="card account-storage">
+          <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Recordatorios fuera de HogarApp</p></div></div>
+          <p>Sincroniza tu agenda con un calendario exclusivo de HogarApp. Avisos 3 días antes, 1 día antes, el mismo día al inicio y 1 hora antes (si tiene horario).</p>
+          <div class="field"><label for="haCalMetodo">Canal de recordatorios</label><select id="haCalMetodo" style="width:100%;min-height:44px;background:#111d30;color:#f8fafc;border:1px solid #475569;border-radius:10px;padding:9px"><option value="popup">Notificación de Google Calendar</option><option value="email">Correo electrónico</option></select></div>
+          <p class="account-status" id="haCalEstado" role="status" aria-live="polite"></p>
+          <div class="grupo-botones"><button type="button" id="haCalConectar" class="btn" onclick="conectarCalendarHA()">Activar y sincronizar</button><button type="button" id="haCalDesactivar" class="btn secondary hidden" onclick="desactivarCalendarHA()">Desactivar avisos</button></div>
+          <p class="sub">Los avisos dependen de la configuración de Google Calendar y de los permisos de notificaciones de Android.</p>
+        </div>
+        <div class="card account-storage">
+          <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">🔒</span><div><strong class="card-title">Protección Wi-Fi</strong><p class="ui-description">Cifrado de contraseñas</p></div></div>
+          <p id="haCryptoEstado" role="status"></p><button type="button" class="btn secondary" id="haCryptoActivar" onclick="activarCifradoHA()">Activar cifrado</button>
+          <p class="sub">Conserva tu frase de seguridad. No se guarda en Drive y no podemos recuperarla si la olvidas.</p>
+        </div>
+        <div class="card account-storage" id="haSyncPanel">
+          <strong class="card-title">Protección de sincronización</strong><p id="haSyncEstado" role="status" class="sub">Sin cambios pendientes.</p>
+          <div id="haSyncAcciones" class="grupo-botones hidden"><button class="btn" type="button" onclick="reintentarHA()">Reintentar guardado</button><button class="btn secondary" type="button" onclick="respaldoHA()">Descargar respaldo</button><button class="btn secondary" type="button" onclick="descartarPendienteHA()">Descartar cambios locales</button></div>
+          <p class="sub">Si se detectan cambios de otro dispositivo, no se sobrescriben automáticamente. Los cambios pendientes permanecen en memoria mientras mantengas abierta la aplicación.</p>
+        </div>
         <div class="card account-exit">
           <strong class="card-title">Sesión de la cuenta</strong>
           <p class="ui-description">Cierra la sesión en este dispositivo cuando lo necesites.</p>
@@ -3389,6 +3407,12 @@ main section.vista-animada {will-change:auto;}
           throw new Error('Google no devolvió una dirección de correo verificada.');
         }
 
+        const propietarioNuevo = String(perfilGoogle.email).trim().toLowerCase();
+        if (haPendiente && haPendiente.owner !== propietarioNuevo) throw new Error('Hay cambios sin guardar de otra cuenta. Vuelve a iniciar sesión con esa cuenta.');
+        if (haClaveOwner !== propietarioNuevo) limpiarClaveHA();
+        if (!haPendiente) { haBase = null; haUltimoIntento = null; }
+        haCalGeneracion++; haCalTrabajo = null; haCalFirma = '';
+        haCalAutorizado = google.accounts.oauth2.hasGrantedAllScopes(respuesta, HA_CAL_SCOPE);
         cuentaGoogle = {
           email: String(perfilGoogle.email).trim().toLowerCase(),
           nombre: perfilGoogle.name || perfilGoogle.given_name || perfilGoogle.email,
@@ -3399,7 +3423,8 @@ main section.vista-animada {will-change:auto;}
 
         renderCuentaGoogle();
 
-        const datos = await apiGet({ action: 'estado', _t: Date.now() });
+        const datos = haPendiente ? {...haPendiente.snapshot} : await apiGet({ action: 'estado', _t: Date.now() });
+        estadoApp = crearEstadoDatosVacio();
         limpiarFinHA();
         haEl('haMesFin').value = haHoy().slice(0,7);
         aplicarRespuestaUnificada(datos);
@@ -3409,8 +3434,12 @@ main section.vista-animada {will-change:auto;}
         ocultarModalAuth();
         actualizarEstadoConexionUI();
         abrirBienvenidaModalSiCorresponde();
+        actualizarProteccionHA();
+        if (haPendiente) reintentarHA(); else programarCalendarHA(serializarEstadoDrive(), true);
         if (!restaurando) mostrarToast('Sesión iniciada');
       } catch (error) {
+        if (!haPendiente) limpiarClaveHA();
+        haCalAutorizado = false; haCalGeneracion++; haCalTrabajo = null; haCalFirma = '';
         borrarSesionGuardada();
         googleAccessToken = '';
         cuentaGoogle = null;
@@ -3433,6 +3462,8 @@ main section.vista-animada {will-change:auto;}
 
     async function cerrarSesionGoogle() {
       await colaSyncRed;
+      if (haPendiente) { mostrarToast('Resuelve los cambios pendientes en Cuenta antes de cerrar sesión.'); return; }
+      limpiarClaveHA(); haBase = null; haUltimoIntento = null; haCalAutorizado = false; haCalFirma = ''; haCalGeneracion++; haCalTrabajo = null;
       borrarSesionGuardada();
       try { localStorage.removeItem(ACCOUNT_HINT_KEY); } catch (_) {}
       const tokenAnterior = googleAccessToken;
@@ -3496,7 +3527,7 @@ main section.vista-animada {will-change:auto;}
         if (respuesta.status === 403) {
           throw new Error(detalle || 'Google Drive rechazó el acceso. Verifica que Drive API esté habilitada y que autorizaste el permiso solicitado.');
         }
-        throw new Error(detalle || `Error de Google Drive (${respuesta.status}).`);
+        const error = new Error(detalle || `Error de Google Drive (${respuesta.status}).`); if (respuesta.status === 412) error.conflicto=true; throw error;
       }
       return respuesta;
     }
@@ -3504,7 +3535,7 @@ main section.vista-animada {will-change:auto;}
     function crearEstadoDatosVacio() {
       return {
         movimientos: [], reglas: [], despensa: [], pendientes: [], notas: [],
-        wifi: [], recetas: [], papelera: [], finanzas: [], presupuestos: [], semanaActual: '', bienvenidaCompletada: ''
+        wifi: [], recetas: [], papelera: [], finanzas: [], presupuestos: [], semanaActual: '', bienvenidaCompletada: '', wifiCrypto: '', calendarId: '', calendarEnabled: '', calendarMethod: '', calendarZone: ''
       };
     }
 
@@ -3565,32 +3596,38 @@ main section.vista-animada {will-change:auto;}
 
     async function cargarEstadoDesdeDrive() {
       const archivoId = await buscarOCrearArchivoDrive();
+      const owner = cuentaGoogle.email;
       const respuesta = await driveFetch(`${GOOGLE_DRIVE_API}/files/${encodeURIComponent(archivoId)}?alt=media`);
       const contenido = await respuesta.text();
-      if (!contenido.trim()) return crearEstadoDatosVacio();
+      if (!contenido.trim()) throw new Error('El archivo de Drive está vacío. No se sobrescribirá automáticamente.');
       let documento;
       try { documento = JSON.parse(contenido); }
       catch (_) { throw new Error('El archivo HogarApp_Datos.json de Drive contiene datos que no se pueden leer.'); }
-      if (documento.ownerEmail && cuentaGoogle && String(documento.ownerEmail).toLowerCase() !== cuentaGoogle.email) {
-        throw new Error('El archivo de HogarApp no corresponde a la cuenta de Google activa.');
-      }
-      return normalizarEstadoDrive(documento);
+      if (documento.ownerEmail && String(documento.ownerEmail).toLowerCase() !== owner) throw new Error('El archivo no corresponde a esta cuenta.');
+      if (!documento.state || typeof documento.state !== 'object' || Array.isArray(documento.state)) throw new Error('Formato de almacenamiento no reconocido.');
+      const datos = await descifrarEstadoHA(normalizarEstadoDrive(documento), owner);
+      datos._haBase = {owner, id:archivoId, raw:contenido};
+      return datos;
     }
 
     async function guardarEstadoEnDrive(snapshot = serializarEstadoDrive()) {
+      const owner = cuentaGoogle.email, token = googleAccessToken;
       const archivoId = await buscarOCrearArchivoDrive();
-      const documento = {
-        app: 'HogarApp',
-        schemaVersion: 1,
-        ownerEmail: cuentaGoogle ? cuentaGoogle.email : '',
-        updatedAt: new Date().toISOString(),
-        state: snapshot
-      };
-      await driveFetch(`${GOOGLE_DRIVE_UPLOAD_API}/files/${encodeURIComponent(archivoId)}?uploadType=media`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-        body: JSON.stringify(documento)
-      });
+      const comprobar = () => { if (cuentaGoogle?.email !== owner || googleAccessToken !== token) throw new Error('La cuenta cambió durante el guardado.'); };
+      const estadoCifrado = await cifrarEstadoHA(snapshot, owner);
+      comprobar();
+      const lectura = await driveFetch(`${GOOGLE_DRIVE_API}/files/${encodeURIComponent(archivoId)}?alt=media`);
+      const remoto = await lectura.text(); comprobar();
+      if (!haBase || haBase.owner !== owner || haBase.id !== archivoId || remoto !== haBase.raw) {
+        if (haUltimoIntento?.owner === owner && haUltimoIntento.id === archivoId && remoto === haUltimoIntento.raw) haBase = haUltimoIntento;
+        else { const e = new Error('Conflicto: otro dispositivo modificó los datos. Descarga un respaldo de tus cambios antes de actualizar.'); e.conflicto = true; throw e; }
+      }
+      const raw = JSON.stringify({app:'HogarApp', schemaVersion:2, ownerEmail:owner, updatedAt:new Date().toISOString(), state:estadoCifrado});
+      const headers = {'Content-Type':'application/json; charset=UTF-8'};
+      const etag = lectura.headers.get('ETag'); if (etag) headers['If-Match'] = etag;
+      haUltimoIntento = {owner,id:archivoId,raw};
+      await driveFetch(`${GOOGLE_DRIVE_UPLOAD_API}/files/${encodeURIComponent(archivoId)}?uploadType=media`, {method:'PATCH',headers,body:raw});
+      comprobar(); haBase = haUltimoIntento;
     }
 
     async function apiGet() {
@@ -4451,6 +4488,8 @@ main section.vista-animada {will-change:auto;}
       if (Array.isArray(data.finanzas)) estadoApp.finanzas = data.finanzas;
       if (Array.isArray(data.presupuestos)) estadoApp.presupuestos = data.presupuestos;
       if (Array.isArray(data.papelera)) estadoApp.papelera = data.papelera;
+      if (data._haBase) haBase = data._haBase;
+      for (const k of ['wifiCrypto','calendarId','calendarEnabled','calendarMethod','calendarZone']) if (typeof data[k] === 'string') estadoApp[k] = data[k];
       if (typeof data.bienvenidaCompletada === 'string') estadoApp.bienvenidaCompletada = data.bienvenidaCompletada;
       if (data.semanaActual) estadoApp.semanaActual = data.semanaActual;
       if (data.hoy) estadoApp.hoy = data.hoy;
@@ -4459,6 +4498,7 @@ main section.vista-animada {will-change:auto;}
       filtrarEliminadosEnEstado();
       renderTodo(true);
       actualizarEstadoConexionUI();
+      actualizarProteccionHA();
     }
 
     function guardarUltimaSeccion(tab) {
@@ -4570,6 +4610,7 @@ main section.vista-animada {will-change:auto;}
     }
 
     async function ejecutarActualizarApp() {
+      if (haPendiente) { mostrarToast('Hay cambios pendientes. Revisa Cuenta antes de actualizar.'); return; }
       if (actualizandoEnCurso || !navigator.onLine) return;
       if (!googleAccessToken || googleTokenExpiresAt <= Date.now() + 30000) return mostrarModalAuth('Renueva tu autorización de Google para sincronizar.');
       actualizandoEnCurso = true;
@@ -4581,6 +4622,7 @@ main section.vista-animada {will-change:auto;}
         const datos = await apiGet({action:'estado', _t:Date.now()});
         if (revision !== revisionEscritura || escriturasActivasCount || token !== googleAccessToken) throw new Error('Hay cambios en curso. Intenta nuevamente.');
         aplicarRespuestaUnificada(datos);
+        programarCalendarHA(serializarEstadoDrive());
         ultimoCargaServidorMs = Date.now();
         if ('serviceWorker' in navigator) {
           const reg = await navigator.serviceWorker.getRegistration(location.href);
@@ -4596,48 +4638,41 @@ main section.vista-animada {will-change:auto;}
 
     function enviarAccionServidor(payload, opciones = {}) {
       const conIndicadorGuardado = Boolean(opciones.mostrarGuardando);
-
-      if (!navigator.onLine || !googleAccessToken || !cuentaGoogle) {
-        mostrarToast('Inicia sesión con Google y mantén conexión a internet para guardar.');
-        return Promise.resolve(null);
-      }
-
-      if (conIndicadorGuardado) {
-        mostrarIndicadorGuardando(opciones.textoGuardando || 'Guardando...');
-      }
-
+      if (!cuentaGoogle) { mostrarToast('Inicia sesión con Google para guardar.'); return Promise.resolve(null); }
+      const snapshot = serializarEstadoDrive(), owner = cuentaGoogle.email;
+      const revision = ++revisionEscritura;
+      haPendiente = {owner, snapshot, revision}; actualizarProteccionHA();
+      if (!navigator.onLine || !googleAccessToken) { mostrarToast('Cambios pendientes. Se intentará guardar al recuperar la conexión.'); return Promise.resolve(null); }
+      if (conIndicadorGuardado) mostrarIndicadorGuardando(opciones.textoGuardando || 'Guardando...');
       escriturasActivasCount += 1;
-      revisionEscritura += 1;
-      const snapshot = serializarEstadoDrive();
       const tokenGuardado = googleAccessToken;
-
       const tarea = colaSyncRed.then(async () => {
         try {
-          if (tokenGuardado !== googleAccessToken) throw new Error('La cuenta cambió.');
+          if (tokenGuardado !== googleAccessToken || cuentaGoogle?.email !== owner) throw new Error('La cuenta cambió.');
+          if (haSyncConflicto) { const e = new Error('Hay un conflicto pendiente con otro dispositivo.'); e.conflicto=true; throw e; }
           const data = await apiPost(snapshot);
+          if (haPendiente?.revision === revision) { haPendiente = null; haSyncConflicto = false; }
+          haRetryAt = 0;
           document.getElementById('cuentaEstadoDrive').textContent = 'Último guardado: ' + new Date().toLocaleString('es-MX');
           ultimoCargaServidorMs = Date.now();
-          if (conIndicadorGuardado) {
-            completarIndicadorGuardando(true, opciones.textoGuardado || 'Guardado');
-          }
+          if (conIndicadorGuardado) completarIndicadorGuardando(true, opciones.textoGuardado || 'Guardado');
+          programarCalendarHA(snapshot);
           return data;
         } catch (err) {
-          if (conIndicadorGuardado) {
-            completarIndicadorGuardando(false, 'No se pudo guardar');
-          }
-          const detalle = (err && err.message) || 'Error al sincronizar con internet';
+          if (err.conflicto || /412|precondition/i.test(err.message||'')) haSyncConflicto = true;
+          haRetryAt = Date.now()+15000;
+          if (conIndicadorGuardado) completarIndicadorGuardando(false, 'No se pudo guardar');
+          const detalle = err.message || 'Error al sincronizar';
           document.getElementById('cuentaEstadoDrive').textContent = detalle;
-          alert('No se pudo guardar en Google Drive: ' + detalle);
-          console.error('HogarApp guardado:', err);
+          if (!opciones.silenciosa) alert('Cambios pendientes en Google Drive: '+detalle+'\nRevisa Cuenta para reintentar o descargar un respaldo.');
+          console.error('HogarApp guardado:',err);
           return null;
         } finally {
           escriturasActivasCount = Math.max(0, escriturasActivasCount - 1);
-          if (escriturasActivasCount === 0) {
-            limpiarTodosEliminadosRecientes();
-          }
+          if (escriturasActivasCount === 0) limpiarTodosEliminadosRecientes();
+          actualizarProteccionHA();
         }
       });
-
       colaSyncRed = tarea.catch(() => {});
       return tarea;
     }
@@ -5094,7 +5129,7 @@ main section.vista-animada {will-change:auto;}
       const silenciosa = Boolean(opciones.silenciosa);
       const cooldownMs = Number(opciones.cooldownMs || 0);
 
-      if (escriturasActivasCount > 0) {
+      if (escriturasActivasCount > 0 || haPendiente) {
         return;
       }
 
@@ -5120,6 +5155,7 @@ main section.vista-animada {will-change:auto;}
         if (revision !== revisionEscritura || escriturasActivasCount || tokenCarga !== googleAccessToken) return;
         ultimoCargaServidorMs = Date.now();
         aplicarRespuestaUnificada(data);
+        programarCalendarHA(serializarEstadoDrive());
         if (mostrarAnimacion) finalizarAnimacionEstado('Carga Completada');
       } catch (err) {
         cargandoInicialActivo = false;
@@ -5860,7 +5896,11 @@ function renderMovimientos() {
       document.getElementById('btnCancelarEdicionWifi').classList.add('hidden');
     }
 
-    function guardarWifiItem() {
+    async function guardarWifiItem() {
+      if (!cuentaGoogle || !googleAccessToken || !navigator.onLine) return mostrarToast('Conéctate e inicia sesión para guardar.');
+      if (!document.getElementById('wifiNombre').value.trim()) return mostrarToast('Escribe el nombre de la red Wi-Fi');
+      if (!estadoApp.wifiCrypto && !(await activarCifradoHA())) return;
+      if (!haClave || haClaveOwner !== cuentaGoogle.email) return mostrarToast('Desbloquea la protección Wi-Fi en Cuenta.');
       const nombre = document.getElementById('wifiNombre').value.trim();
       const contrasena = document.getElementById('wifiContrasena').value.trim();
       const nota = capitalizarPalabras(document.getElementById('wifiNota').value.trim());
@@ -6607,7 +6647,7 @@ function renderMovimientos() {
 
     window.addEventListener('online', () => {
       actualizarEstadoConexionUI();
-      if (googleAccessToken && cuentaGoogle) cargarEstado(true, false);
+      if (googleAccessToken && cuentaGoogle) { if (haPendiente) reintentarHA(); else cargarEstado(true, false); }
     });
     window.addEventListener('offline', actualizarEstadoConexionUI);
 
@@ -6673,7 +6713,7 @@ function renderMovimientos() {
       if (estadoApp.bienvenidaCompletada === 'si') return true;
       estadoApp.bienvenidaCompletada = 'si';
       const resultado = await enviarAccionServidor({}, {mostrarGuardando: false});
-      if (!resultado) { estadoApp.bienvenidaCompletada = ''; return false; }
+      if (!resultado) { if(!haPendiente) estadoApp.bienvenidaCompletada = ''; return false; }
       bienvenidaVista = true;
       return true;
     }
@@ -8268,7 +8308,7 @@ module.exports = QRCode;
     }
     function ajustarTipoFinHA(){haEl('haFinEstadoCampo').classList.toggle('hidden',haEl('haFinTipo').value!=='servicio');}
     function limpiarFinHA(){haFinEditando=null;haEl('haFinTitulo').textContent='Nuevo movimiento';haEl('haFinCancelar').classList.add('hidden');haEl('haFinConcepto').value='';haEl('haFinMonto').value='';haEl('haFinFecha').value=haHoy();haEl('haFinTipo').value='gasto';haEl('haFinEstado').value='pendiente';ajustarTipoFinHA();}
-    async function mutarFinHA(fn){if(haFinOcupado)return false;if(!navigator.onLine||!googleAccessToken||!cuentaGoogle){mostrarToast('Necesitas una sesión activa para guardar');return false;}haFinOcupado=true;const anterior=JSON.parse(JSON.stringify([estadoApp.finanzas,estadoApp.presupuestos]));const email=cuentaGoogle.email;try{fn();const resultado=await enviarAccionServidor({}, {mostrarGuardando:true});if(!resultado&&cuentaGoogle?.email===email)[estadoApp.finanzas,estadoApp.presupuestos]=anterior;renderFinanzas();renderInicioHA();return Boolean(resultado);}finally{haFinOcupado=false;}}
+    async function mutarFinHA(fn){if(haFinOcupado)return false;if(!navigator.onLine||!googleAccessToken||!cuentaGoogle){mostrarToast('Necesitas una sesión activa para guardar');return false;}haFinOcupado=true;const anterior=JSON.parse(JSON.stringify([estadoApp.finanzas,estadoApp.presupuestos]));const email=cuentaGoogle.email;try{fn();const resultado=await enviarAccionServidor({}, {mostrarGuardando:true});if(!resultado&&cuentaGoogle?.email===email&&!haPendiente)[estadoApp.finanzas,estadoApp.presupuestos]=anterior;renderFinanzas();renderInicioHA();if(!resultado&&haPendiente?.owner===email)mostrarToast('Movimiento pendiente de sincronizar');return Boolean(resultado||haPendiente?.owner===email);}finally{haFinOcupado=false;}}
     async function guardarPresupuestoHA(){const mes=haEl('haMesFin').value,monto=Number(haEl('haPresupuesto').value);if(!mes||!haEl('haPresupuesto').value||!Number.isFinite(monto)||monto<0)return mostrarToast('Escribe un presupuesto válido');await mutarFinHA(()=>{estadoApp.presupuestos=estadoApp.presupuestos.filter(p=>p.mes!==mes);estadoApp.presupuestos.push({mes,monto:Math.round(monto*100)/100});});}
     async function guardarFinHA(){const concepto=haEl('haFinConcepto').value.trim(),monto=Number(haEl('haFinMonto').value),fecha=haEl('haFinFecha').value,tipo=haEl('haFinTipo').value;if(!concepto||!Number.isFinite(monto)||monto<=0||!fecha)return mostrarToast('Completa concepto, importe y fecha');const fila=haFinEditando??tempIdCounter--;const item={fila,concepto,monto:Math.round(monto*100)/100,fecha,tipo,categoria:haEl('haFinCategoria').value,estado:tipo==='servicio'?haEl('haFinEstado').value:'pagado'};if(await mutarFinHA(()=>{estadoApp.finanzas=estadoApp.finanzas.filter(x=>x.fila!==fila);estadoApp.finanzas.push(item);})){haEl('haMesFin').value=fecha.slice(0,7);limpiarFinHA();renderFinanzas();}}
     function editarFinHA(fila){const x=estadoApp.finanzas.find(x=>x.fila===fila);if(!x)return;haFinEditando=fila;haEl('haFinTitulo').textContent='Editar movimiento';haEl('haFinCancelar').classList.remove('hidden');haEl('haFinTipo').value=x.tipo;haEl('haFinConcepto').value=x.concepto;haEl('haFinMonto').value=x.monto;haEl('haFinFecha').value=x.fecha;haEl('haFinCategoria').value=x.categoria;haEl('haFinEstado').value=x.estado;ajustarTipoFinHA();haEl('haFinTitulo').scrollIntoView({block:'center',behavior:'smooth'});}
@@ -8282,7 +8322,13 @@ module.exports = QRCode;
     function dibujarQrHA(){const r=estadoApp.wifi.find(x=>x.fila===haQrFila);if(!r)return;const esc=x=>String(x||'').replace(/([\\;,:" ])/g,(m,c)=>c===' '?c:'\\'+c);const tipo=haEl('haQrTipo').value;const texto=`WIFI:T:${tipo};S:${esc(r.nombre)};${tipo==='nopass'?'':`P:${esc(r.contrasena)};`}${haEl('haQrOculta').checked?'H:true;':''};`;const c=haEl('haQrCanvas'),ctx=c.getContext('2d');try{const qr=new QRHogar.QRCode(-1,QRHogar.levels.M);qr.addData(Array.from(new TextEncoder().encode(texto),n=>String.fromCharCode(n)).join(''));qr.make();const n=qr.getModuleCount(),scale=Math.max(4,Math.floor(320/(n+8)));c.width=c.height=(n+8)*scale;ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);haEl('haQrMensaje').textContent='Escanea con la cámara. El QR contiene la contraseña de la red si está protegida.';}catch(e){ctx.clearRect(0,0,c.width,c.height);haEl('haQrMensaje').textContent='No se pudo generar el QR. Comprueba la longitud de la red y su contraseña.';}}
     /* Descargas PDF y XLSX reales, generadas localmente. */
     function descargarHA(data,nombre,tipo){const blob=new Blob([data],{type:tipo}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);mostrarToast('Descarga solicitada');}
-    async function respaldoHA(){if(!cuentaGoogle||!googleAccessToken)return mostrarToast('Inicia sesión para exportar');if(!confirm('El respaldo contiene datos personales y contraseñas Wi-Fi en texto legible. ¿Descargar?'))return;await colaSyncRed;if(!cuentaGoogle||!googleAccessToken)return;descargarHA(JSON.stringify({schemaVersion:1,ownerEmail:cuentaGoogle.email,exportado:new Date().toISOString(),state:serializarEstadoDrive()},null,2),`HogarApp-respaldo-${haHoy()}.json`,'application/json');}
+    async function respaldoHA(){
+      if(!cuentaGoogle || !googleAccessToken)return mostrarToast('Inicia sesión para exportar');
+      const protegido=Boolean(estadoApp.wifiCrypto);
+      if(!confirm(protegido?'El respaldo contiene información personal. Las contraseñas Wi-Fi estarán cifradas. Conserva tu frase de seguridad. ¿Descargar?':'El respaldo contiene información personal y puede incluir contraseñas Wi-Fi legibles. ¿Descargar?'))return;
+      const owner=cuentaGoogle.email; await colaSyncRed; if(cuentaGoogle?.email!==owner)return;
+      try{const state=await cifrarEstadoHA(haPendiente?.snapshot||serializarEstadoDrive(),owner);if(cuentaGoogle?.email!==owner)return;descargarHA(JSON.stringify({schemaVersion:2,ownerEmail:owner,exportado:new Date().toISOString(),state},null,2),`HogarApp-respaldo-${haHoy()}.json`,'application/json');}catch(e){mostrarToast('No se pudo generar el respaldo: '+e.message);}
+    }
     function tablasHA(){const a=estadoApp;return {reglas:{nombre:'Agenda',filas:[['Evento','Fecha original','Hora','Repetición','Próxima fecha'],...(a.reglas||[]).filter(x=>!estaEliminado('reglas',x)).map(x=>[x.concepto,x.fechaEvento,x.horaEvento,etiquetaRepeticionHA(x.repeticion),proyectarReglaHA(x).fechaEvento])]},despensa:{nombre:'Despensa',filas:[['Producto','Cantidad','Estado'],...normalizarListaDespensa(a.despensa).filter(x=>!estaEliminado('despensa',x)).map(x=>[x.producto,x.cantidad,x.estado])]},notas:{nombre:'Notas',filas:[['Nota','Fecha','Fijada'],...(a.notas||[]).filter(x=>!estaEliminado('notas',x)).map(x=>[x.texto,x.fecha,x.fijada?'Sí':'No'])]},pendientes:{nombre:'Pendientes',filas:[['Pendiente','Estado'],...(a.pendientes||[]).filter(x=>!estaEliminado('pendientes',x)).map(x=>[x.texto,x.estado])]},finanzas:{nombre:'Finanzas',filas:[['Concepto','Fecha','Tipo','Categoría','Importe MXN','Estado'],...(a.finanzas||[]).map(x=>[x.concepto,x.fecha,x.tipo,x.categoria,Number(x.monto),x.estado])]}};}
     async function exportarHA(tipo){if(!cuentaGoogle||!googleAccessToken)return mostrarToast('Inicia sesión para exportar');await colaSyncRed;if(!cuentaGoogle||!googleAccessToken)return;const key=haEl('haExportTipo').value,t=tablasHA(),tablas=key==='todo'?[t.reglas,t.despensa,t.notas,t.pendientes]:[t[key]];try{const nombre=`HogarApp-${key}-${haHoy()}`;if(tipo==='pdf')descargarHA(pdfHA(tablas),nombre+'.pdf','application/pdf');else descargarHA(xlsxHA(tablas),nombre+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}catch(e){console.error(e);mostrarToast('No se pudo generar el archivo');}}
     function pdfHA(tablas){
@@ -8338,6 +8384,7 @@ module.exports = QRCode;
       const abierto = id => document.getElementById(id)?.classList.contains('open');
       const vista = SECCIONES.find(t => document.getElementById('vista-' + t) && !document.getElementById('vista-' + t).classList.contains('hidden'));
       const proteger = () => { haUltimoIntentoSalir = 0; armarRetrocesoHA(); };
+      if (document.getElementById('haClaveDialog')?.open) { document.getElementById('haClaveDialog').close(); proteger(); return; }
       if (document.getElementById('haQrDialog')?.open) { cerrarQrHA(); proteger(); return; }
       if (visible('confirmOverlay')) { cerrarModalConfirmacion(); proteger(); return; }
       if (abierto('calendarPopover') || abierto('clockPopover')) { cerrarPickers(); proteger(); return; }
@@ -8351,6 +8398,7 @@ module.exports = QRCode;
         return;
       }
       if (haUltimoIntentoSalir && Date.now() - haUltimoIntentoSalir < 2500) {
+        if(haPendiente&&!confirm('Hay cambios sin guardar. Si sales, podrías perderlos. ¿Salir de todos modos?')) {proteger();return;}
         haUltimoIntentoSalir = 0;
         // Permite el retroceso intencional si existe una entrada anterior.
         // El gesto Inicio de Android permanece disponible en todo momento.
@@ -8360,6 +8408,83 @@ module.exports = QRCode;
       haUltimoIntentoSalir = Date.now();
       armarRetrocesoHA();
       mostrarToast('Desliza hacia atrás otra vez para salir');
+    }
+
+    /* Seguridad, sincronización y Calendar: sin claves secretas en el HTML. */
+    const HA_CAL_SCOPE = 'https://www.googleapis.com/auth/calendar.app.created';
+    const HA_CAL_API = 'https://www.googleapis.com/calendar/v3';
+    let haClave = null, haClaveOwner = '', haClaveSalt = '', haBase = null, haUltimoIntento = null;
+    let haPendiente = null, haSyncConflicto = false, haRetryAt = 0;
+    let haCalAutorizado = false, haCalFirma = '', haCalTrabajo = null, haCalGeneracion = 0, haCalOcupado = false, haCalCola = Promise.resolve();
+    const haBytes = v=>Uint8Array.from(atob(v), c=>c.charCodeAt(0));
+    const haB64 = v=>btoa(Array.from(new Uint8Array(v),c=>String.fromCharCode(c)).join(''));
+    const haEnc = new TextEncoder(), haDec = new TextDecoder();
+    function limpiarClaveHA(){haClave=null;haClaveOwner='';haClaveSalt='';}
+    async function derivarClaveHA(frase,salt){const material=await crypto.subtle.importKey('raw',haEnc.encode(frase),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:haBytes(salt),iterations:600000},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+    async function cifrarTextoHA(valor,key){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,haEnc.encode(String(valor)));return {enc:'AES-GCM-256-v1',iv:haB64(iv),ct:haB64(ct)};}
+    async function descifrarTextoHA(valor,key){if(!valor || valor.enc!=='AES-GCM-256-v1')throw new Error('Formato de cifrado no reconocido.');return haDec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:haBytes(valor.iv)},key,haBytes(valor.ct)));}
+    function redesProtegidasHA(st){return [...(st.wifi||[]),...(st.papelera||[]).filter(p=>p.categoria==='wifi'&&p.datos).map(p=>p.datos)];}
+    function pedirFraseHA(nueva=false){return new Promise(resolve=>{
+      const d=document.createElement('dialog');d.id='haClaveDialog';d.style.cssText='width:min(92vw,380px);max-height:85dvh;overflow:auto;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:18px;padding:20px';
+      d.innerHTML=`<form><h2 style="margin-top:0;font-size:1.2rem">${nueva?'Protege tus redes Wi-Fi':'Desbloquea tus redes Wi-Fi'}</h2><p class="sub">${nueva?'Crea una frase de seguridad de al menos 12 caracteres. Guárdala en un lugar seguro: no podremos recuperarla.':'Introduce la frase que utilizaste para cifrar tus contraseñas. No es tu contraseña de Google.'}</p><div class="field"><label for="haFrase1">Frase de seguridad</label><input id="haFrase1" type="password" autocomplete="${nueva?'new-password':'current-password'}" required></div>${nueva?'<div class="field" style="margin-top:10px"><label for="haFrase2">Confirmar frase</label><input id="haFrase2" type="password" autocomplete="new-password" required></div>':''}<p id="haFraseError" role="alert" style="color:#fca5a5"></p><div class="grupo-botones"><button class="btn" type="submit">${nueva?'Activar':'Desbloquear'}</button><button class="btn secondary" type="button" id="haFraseCancelar">Cancelar</button></div></form>`;
+      let resultado=null;d.addEventListener('close',()=>{d.remove();resolve(resultado);},{once:true});d.querySelector('#haFraseCancelar').onclick=()=>d.close();d.querySelector('form').onsubmit=e=>{e.preventDefault();const frase=d.querySelector('#haFrase1').value;if(nueva&&(frase.length<12||frase!==d.querySelector('#haFrase2').value)){d.querySelector('#haFraseError').textContent='Usa 12 caracteres o más y confirma la misma frase.';return;}resultado=frase;d.close();};document.body.appendChild(d);d.showModal();
+    });}
+    async function descifrarEstadoHA(st,owner){
+      if(!st.wifiCrypto){if(redesProtegidasHA(st).some(r=>r.contrasena&&typeof r.contrasena==='object'))throw new Error('Faltan los datos necesarios para desbloquear Wi-Fi. No se modificará el archivo.');return st;}
+      const meta=JSON.parse(st.wifiCrypto);if(meta.v!==1||!meta.salt||!meta.check)throw new Error('Configuración de cifrado inválida.');
+      let key=haClaveOwner===owner&&haClaveSalt===meta.salt?haClave:null;
+      if(!key){const frase=await pedirFraseHA();if(frase===null)throw new Error('Desbloqueo cancelado. Tus datos no fueron modificados.');key=await derivarClaveHA(frase,meta.salt);}
+      try{if(await descifrarTextoHA(meta.check,key)!=='HogarApp-WiFi-v1')throw new Error();for(const r of redesProtegidasHA(st))if(r.contrasena&&typeof r.contrasena==='object')r.contrasena=await descifrarTextoHA(r.contrasena,key);}catch(_){throw new Error('Frase de seguridad incorrecta o datos Wi-Fi dañados. No se modificará el archivo.');}
+      if(cuentaGoogle?.email!==owner)throw new Error('La cuenta cambió.');haClave=key;haClaveOwner=owner;haClaveSalt=meta.salt;return st;
+    }
+    async function cifrarEstadoHA(snapshot,owner){const st=quitarCamposPerfil(snapshot);if(!st.wifiCrypto){if(redesProtegidasHA(st).some(r=>r.contrasena&&typeof r.contrasena==='object'))throw new Error('Falta la configuración de cifrado.');return st;}const meta=JSON.parse(st.wifiCrypto);if(!haClave||haClaveOwner!==owner||haClaveSalt!==meta.salt)throw new Error('Desbloquea las contraseñas Wi-Fi antes de guardar.');const key=haClave;for(const r of redesProtegidasHA(st))if(typeof r.contrasena==='string'&&r.contrasena)r.contrasena=await cifrarTextoHA(r.contrasena,key);return st;}
+    let haActivandoCrypto=false;
+    async function activarCifradoHA(){
+      if(estadoApp.wifiCrypto)return Boolean(haClave&&haClaveOwner===cuentaGoogle?.email);
+      if(haActivandoCrypto||!cuentaGoogle||!googleAccessToken||!navigator.onLine)return false;
+      if(haPendiente){mostrarToast('Resuelve los cambios pendientes antes de activar el cifrado.');return false;}
+      haActivandoCrypto=true;const owner=cuentaGoogle.email;
+      try{const frase=await pedirFraseHA(true);if(frase===null||cuentaGoogle?.email!==owner)return false;const salt=haB64(crypto.getRandomValues(new Uint8Array(16))),key=await derivarClaveHA(frase,salt),check=await cifrarTextoHA('HogarApp-WiFi-v1',key);if(cuentaGoogle?.email!==owner||haPendiente)return false;haClave=key;haClaveOwner=owner;haClaveSalt=salt;estadoApp.wifiCrypto=JSON.stringify({v:1,salt,check});const resultado=await enviarAccionServidor({}, {mostrarGuardando:true});actualizarProteccionHA();return Boolean(resultado);}catch(e){mostrarToast('No se pudo activar el cifrado: '+e.message);return false;}finally{haActivandoCrypto=false;}
+    }
+    function actualizarProteccionHA(){
+      const e=haEl('haCryptoEstado'),b=haEl('haCryptoActivar');if(e&&b){e.textContent=estadoApp.wifiCrypto?(haPendiente?'Protección configurada; verifica los cambios pendientes.':'Cifrado AES-256 activo. Se solicitará la frase al volver a abrir HogarApp.'):'Cifrado no activado. Actívalo para proteger las contraseñas existentes y nuevas.';b.disabled=Boolean(estadoApp.wifiCrypto);b.textContent=estadoApp.wifiCrypto?'Cifrado configurado':'Activar cifrado';}
+      const se=haEl('haSyncEstado'),sa=haEl('haSyncAcciones');if(se&&sa){se.textContent=haPendiente?(haSyncConflicto?'Conflicto detectado: no se sobrescribieron automáticamente los cambios de Drive.':escriturasActivasCount?'Guardado en curso…':'Tienes cambios pendientes de guardar.'):'Sin cambios pendientes.';sa.classList.toggle('hidden',!haPendiente);}
+      const ce=haEl('haCalEstado'),cb=haEl('haCalConectar'),cd=haEl('haCalDesactivar'),cm=haEl('haCalMetodo');if(ce&&cb&&cd&&cm){if(!haCalOcupado&&document.activeElement!==cm)cm.value=estadoApp.calendarMethod||'popup';cb.textContent=estadoApp.calendarEnabled==='si'?'Sincronizar / renovar permiso':'Activar y sincronizar';cb.disabled=haCalOcupado;cd.classList.toggle('hidden',estadoApp.calendarEnabled!=='si');cd.disabled=haCalOcupado; if(!haCalOcupado&&!haCalFirma)ce.textContent=estadoApp.calendarEnabled==='si'?(haCalAutorizado?'Preparando sincronización…':'Renueva el permiso de Calendar para actualizar tus eventos.'):'Recordatorios no activados.';}
+    }
+    async function reintentarHA(silenciosa=false){if(!haPendiente||escriturasActivasCount||!cuentaGoogle||!googleAccessToken||!navigator.onLine)return false;if(haSyncConflicto){if(!silenciosa)mostrarToast('Descarga tu respaldo y resuelve el conflicto antes de actualizar.');return false;}return Boolean(await enviarAccionServidor({}, {mostrarGuardando:!silenciosa,silenciosa}));}
+    async function descartarPendienteHA(){if(!haPendiente||escriturasActivasCount)return;if(!confirm('Se descartarán los cambios de esta sesión que no se guardaron en Drive. Descarga primero un respaldo si quieres conservarlos. ¿Continuar?'))return;const owner=cuentaGoogle?.email,revision=revisionEscritura;try{const data=await apiGet();if(cuentaGoogle?.email!==owner||escriturasActivasCount||revision!==revisionEscritura)return;haPendiente=null;haSyncConflicto=false;haUltimoIntento=null;aplicarRespuestaUnificada(data);programarCalendarHA(serializarEstadoDrive(),true);mostrarToast('Datos de Drive recuperados');}catch(e){mostrarToast(e.message);}}
+    window.addEventListener('beforeunload',e=>{if(haPendiente){e.preventDefault();e.returnValue='';}});
+    /* Calendar: permiso incremental explícito. Solo eventos etiquetados por HogarApp. */
+    function estadoCalendarHA(texto){const e=haEl('haCalEstado');if(e)e.textContent=texto;}
+    async function calFetchHA(path,opts={},ctx){if(ctx.owner!==cuentaGoogle?.email||ctx.gen!==haCalGeneracion||ctx.token!==googleAccessToken)throw new Error('La sesión cambió.');const r=await fetch(HA_CAL_API+path,{...opts,cache:'no-store',headers:{Authorization:'Bearer '+ctx.token,...(opts.body?{'Content-Type':'application/json'}:{}),...(opts.headers||{})}});if(ctx.owner!==cuentaGoogle?.email||ctx.gen!==haCalGeneracion||ctx.token!==googleAccessToken)throw new Error('La sesión cambió.');if(!r.ok){if(r.status===401||r.status===403)haCalAutorizado=false;let msg='Google Calendar: error '+r.status;try{const j=await r.json();msg=j.error?.message||msg;}catch(_){}const e=new Error(msg);e.status=r.status;throw e;}return r.status===204?null:r.json();}
+    function ctxCalendarHA(){return {owner:cuentaGoogle?.email,token:googleAccessToken,gen:haCalGeneracion};}
+    function conectarCalendarHA(){
+      if(!cuentaGoogle||!googleAccessToken||!navigator.onLine||haCalOcupado)return;
+      if(haPendiente){mostrarToast('Guarda los cambios pendientes antes de activar Calendar.');return;}
+      const owner=cuentaGoogle.email, metodo=haEl('haCalMetodo').value==='email'?'email':'popup';
+      if(haCalAutorizado&&googleTokenExpiresAt>Date.now()+60000){configurarCalendarHA(metodo);return;}
+      haCalOcupado=true;actualizarProteccionHA();estadoCalendarHA('Solicitando permiso a Google…');
+      const finalizar=()=>{haCalOcupado=false;const b=haEl('haCalConectar');if(b)b.disabled=false;const d=haEl('haCalDesactivar');if(d)d.disabled=false;};
+      try{const client=google.accounts.oauth2.initTokenClient({client_id:CONFIG_APP.googleClientId,scope:GOOGLE_SCOPES+' '+HA_CAL_SCOPE,include_granted_scopes:true,callback:async r=>{
+        try{if(r.error||!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,HA_CAL_SCOPE,'https://www.googleapis.com/auth/drive.file','https://www.googleapis.com/auth/drive.appdata'))throw new Error('No se concedió el permiso de Calendar. Tu sesión de Drive no cambió.');const resp=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token},cache:'no-store'});if(!resp.ok)throw new Error('No se pudo verificar la cuenta.');const perfil=await resp.json();if(String(perfil.email||'').toLowerCase()!==owner||perfil.email_verified===false||cuentaGoogle?.email!==owner)throw new Error('Selecciona la misma cuenta que utilizas en HogarApp.');await colaSyncRed;if(cuentaGoogle?.email!==owner||haPendiente)throw new Error('Resuelve los cambios pendientes y vuelve a intentar.');haCalGeneracion++;haCalTrabajo=null;haCalFirma='';googleAccessToken=r.access_token;googleTokenExpiresAt=Date.now()+Number(r.expires_in||0)*1000;haCalAutorizado=true;recordarSesionGoogle(r);finalizar();await configurarCalendarHA(metodo);}catch(e){finalizar();estadoCalendarHA(e.message);}},error_callback:()=>{finalizar();estadoCalendarHA('Autorización cancelada o ventana bloqueada. Puedes intentar nuevamente.');}});client.requestAccessToken({prompt:'consent',hint:owner});}catch(e){finalizar();estadoCalendarHA(e.message);}
+    }
+    async function configurarCalendarHA(metodo){if(haCalOcupado||!haCalAutorizado||haPendiente)return;haCalOcupado=true;actualizarProteccionHA();estadoCalendarHA('Configurando calendario…');const ctx=ctxCalendarHA();try{if(!estadoApp.calendarId){const c=await calFetchHA('/calendars',{method:'POST',body:JSON.stringify({summary:'HogarApp',description:'Recordatorios gestionados desde HogarApp',timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Mexico_City'})},ctx);if(!c?.id)throw new Error('Google no devolvió el identificador del calendario.');estadoApp.calendarId=c.id;estadoApp.calendarZone=c.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Mexico_City';}estadoApp.calendarMethod=metodo;estadoApp.calendarEnabled='si';haCalFirma='';const data=await enviarAccionServidor({}, {mostrarGuardando:true});if(!data)throw new Error('La configuración de Calendar está pendiente de guardarse en Drive.');estadoCalendarHA('Configuración guardada. Sincronizando eventos…');}catch(e){estadoCalendarHA(e.message);}finally{haCalOcupado=false;const b=haEl('haCalConectar');if(b)b.disabled=false;const d=haEl('haCalDesactivar');if(d){d.disabled=false;d.classList.toggle('hidden',estadoApp.calendarEnabled!=='si');}if(b)b.textContent=estadoApp.calendarEnabled==='si'?'Sincronizar / renovar permiso':'Activar y sincronizar';}}
+    async function desactivarCalendarHA(){if(haCalOcupado||haPendiente)return;if(!haCalAutorizado){mostrarToast('Renueva el permiso para cancelar los avisos de Calendar.');return;}if(!confirm('¿Desactivar los recordatorios y retirar de Google Calendar los eventos sincronizados por HogarApp?'))return;estadoApp.calendarEnabled='no';haCalFirma='';await enviarAccionServidor({}, {mostrarGuardando:true});}
+    function fechaCalendarioHA(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+    function sumarDiaCalendarioHA(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);}
+    function eventoCalendarHA(r,st){
+      const d=parsearFechaAFechaObj(r.fechaEvento);if(!d||!r.concepto)return null;const zone=st.calendarZone||'America/Mexico_City', fecha=fechaCalendarioHA(d),hora=parsearHoraA24h(r.horaEvento),metodo=st.calendarMethod==='email'?'email':'popup';
+      const start=hora?{dateTime:fecha+'T'+String(hora.horas).padStart(2,'0')+':'+String(hora.minutos).padStart(2,'0')+':00',timeZone:zone}:{date:fecha};
+      // Un evento con duración de 30 minutos. Las horas se conservan en la zona del calendario, no en la zona del dispositivo que sincroniza.
+      const fin=hora?new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),hora.horas,hora.minutos+30)):null;
+      const end=hora?{dateTime:fin.toISOString().slice(0,19),timeZone:zone}:{date:fechaCalendarioHA(sumarDiaCalendarioHA(d,1))};
+      let recurrence=[];const dia=d.getDate();if(r.repeticion==='semanal')recurrence=['RRULE:FREQ=WEEKLY'];else if(r.repeticion==='mensual'||r.repeticion==='anual'){let regla='RRULE:FREQ='+(r.repeticion==='anual'?'YEARLY;BYMONTH='+(d.getMonth()+1):'MONTHLY');if(dia>28)regla+=';BYMONTHDAY='+Array.from({length:dia-27},(_,i)=>28+i).join(',')+';BYSETPOS=-1';else regla+=';BYMONTHDAY='+dia;recurrence=[regla];}
+      return {summary:String(r.concepto),description:'Evento sincronizado desde HogarApp.',start,end,recurrence,reminders:{useDefault:false,overrides:(hora?[4320,1440,60,0]:[4320,1440,0]).map(minutes=>({method:metodo,minutes}))},extendedProperties:{private:{hogarapp:'v1',hogarFila:String(r.fila)}}};
+    }
+    function programarCalendarHA(st,forzar=false){if(!st.calendarId||!haCalAutorizado||!cuentaGoogle||!googleAccessToken||!navigator.onLine)return;const eventos=st.calendarEnabled==='si'?(st.reglas||[]).filter(r=>r.activo!=='NO').map(r=>eventoCalendarHA(r,st)).filter(Boolean):[];const firma=JSON.stringify([st.calendarId,st.calendarEnabled,eventos]);if(!forzar&&firma===haCalFirma)return;const ctx=ctxCalendarHA();haCalTrabajo={id:st.calendarId,eventos,firma,ctx};haCalCola=haCalCola.catch(()=>{}).then(async()=>{const t=haCalTrabajo;if(!t)return;haCalTrabajo=null;if(t.ctx.gen!==haCalGeneracion||t.ctx.owner!==cuentaGoogle?.email||t.ctx.token!==googleAccessToken)return;try{estadoCalendarHA('Sincronizando agenda…');await reconciliarCalendarHA(t);haCalFirma=t.firma;estadoCalendarHA('Agenda sincronizada con Google Calendar · '+new Date().toLocaleString('es-MX'));}catch(e){haCalFirma='';if(t.ctx.owner===cuentaGoogle?.email&&t.ctx.gen===haCalGeneracion)estadoCalendarHA('Calendar pendiente: '+e.message+' Vuelve a sincronizar desde Cuenta.');}});}
+    async function reconciliarCalendarHA(t){const path='/calendars/'+encodeURIComponent(t.id)+'/events',ctx=t.ctx,existentes=[];let page='';do{const params=new URLSearchParams({privateExtendedProperty:'hogarapp=v1',maxResults:'250',showDeleted:'false'});if(page)params.set('pageToken',page);const res=await calFetchHA(path+'?'+params,{},ctx);existentes.push(...(res.items||[]));page=res.nextPageToken||'';}while(page);
+      const usados=new Set();for(const ev of t.eventos){const key=ev.extendedProperties.private.hogarFila;const firma=haB64(await crypto.subtle.digest('SHA-256',haEnc.encode(JSON.stringify(ev))));ev.extendedProperties.private.hogarFirma=firma;const old=existentes.find(e=>e.extendedProperties?.private?.hogarFila===key&&!usados.has(e.id));if(old){usados.add(old.id);if(old.extendedProperties.private.hogarFirma!==firma)await calFetchHA(path+'/'+encodeURIComponent(old.id),{method:'PATCH',body:JSON.stringify(ev)},ctx);}else{await calFetchHA(path,{method:'POST',body:JSON.stringify(ev)},ctx);}}
+      for(const old of existentes)if(!usados.has(old.id)){try{await calFetchHA(path+'/'+encodeURIComponent(old.id),{method:'DELETE'},ctx);}catch(e){if(e.status!==404&&e.status!==410)throw e;}}
     }
 
     (async function init() {
@@ -8395,6 +8520,7 @@ module.exports = QRCode;
       setInterval(() => {
         if (!googleAccessToken || !cuentaGoogle || !navigator.onLine) return;
         if (googleTokenExpiresAt <= Date.now()) { borrarSesionGuardada(); googleAccessToken = ''; mostrarModalAuth('Tu cuenta está recordada. Continúa con Google para renovar el acceso.'); return; }
+        if (haPendiente && !haSyncConflicto && !escriturasActivasCount && Date.now() >= haRetryAt) reintentarHA(true);
         renderHorariosAutobuses(false);
         renderReglas();
         renderMovimientos();
