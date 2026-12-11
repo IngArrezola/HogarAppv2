@@ -11,16 +11,22 @@
   "lang": "es-MX",
   "icons": [
     {
-      "src": "./img/HogarApp.jpeg",
+      "src": "./img/HogarApp-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./img/HogarApp.jpeg",
+      "src": "./img/HogarApp-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./img/HogarApp-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
