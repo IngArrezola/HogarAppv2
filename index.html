@@ -2147,6 +2147,20 @@ main section.vista-animada {will-change:auto;}
     body.ha-en-pausa * {animation-play-state:paused!important;}
 
     .ha-native-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-subtle);cursor:pointer}.ha-native-option span{flex:1;min-width:0}.ha-native-option small{display:block;color:var(--muted);font-size:var(--fs-xs);margin-top:4px}.ha-native-option input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:var(--accent)}.ha-native-option input[type=number]{width:76px;flex:none}#haNativeCard details{padding:12px 0}#haNativeCard summary{cursor:pointer;color:var(--text-secondary);font-weight:650}#haNativeCard button{width:100%;margin-top:8px}.ha-native-time{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 12px;border-bottom:1px solid var(--border-subtle)}.ha-native-time label{flex:1;min-width:120px;color:var(--text-secondary);font-size:var(--fs-xs)}.ha-native-time label small{display:block;color:var(--muted)}.ha-native-time input[type=time]{width:126px;flex:none;min-height:42px;padding:7px;font-size:0.9rem}#haNativeCard .ha-native-time button{width:auto;margin:0;font-size:var(--fs-xs)}
+
+    /* Ajustes de cuenta y selección de exportación adaptables a móviles. */
+    #haNativeCard .ha-native-time.hidden {display:none !important;}
+    #haNativeCard .ha-native-time {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
+    .ha-native-time-label {flex:1 1 120px;min-width:0;color:var(--text-secondary);font-size:var(--fs-xs);overflow-wrap:anywhere;}
+    #haNativeCard .ha-native-clock {width:auto;max-width:100%;min-height:44px;margin:0;flex:0 0 auto;white-space:normal;font-size:var(--fs-sm);padding:8px 12px;}
+    .ha-native-clock svg {flex:none;}
+    #haNativeCard .ha-native-option input[type=number] {width:76px;max-width:40%;min-height:42px;padding:8px;}
+    #clockPopover {max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;}
+    #clockPopover .clock-header {gap:8px;flex-wrap:wrap;}
+    #clockPopover .clock-display {white-space:nowrap;max-width:100%;}
+    #clockPopover .cal-footer {flex-wrap:wrap;}
+    #clockPopover .clock-opt {min-height:36px;padding:6px 2px;}
+    .ha-export-choice input:indeterminate+.ha-export-tile {border-color:var(--accent);}
 </style>
 </head>
 <body class="sin-sesion">
@@ -2654,13 +2668,13 @@ main section.vista-animada {will-change:auto;}
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><strong class="card-title">Notificaciones De HogarApp</strong><p class="ui-description">Recordatorios locales de Android</p></div></div>
           <p id="haNativeEstado" class="account-status" role="status" aria-live="polite">Esperando conexión con Android. Abre HogarApp desde su icono.</p>
           
-<label class="ha-native-option"><span><strong>Agenda</strong><small>3 días y 1 día antes. El día del evento y 1 hora antes si tiene horario.</small></span><input type="checkbox" id="haNative_agenda" disabled onchange="haNativeSavePrefs()"></label><div class="ha-native-time"><label for="haNativeHora_agenda">Hora de avisos previos y eventos sin horario<small>Vacío: hora del evento o 9:00 a. m.</small></label><input type="time" id="haNativeHora_agenda" step="60" disabled onchange="haNativeSavePrefs()"><button type="button" class="btn secondary sm" onclick="haNativeResetAgendaHora()" id="haNativeAgendaReset" disabled>Predeterminada</button></div>
-<label class="ha-native-option"><span><strong>Finanzas</strong><small>3 días antes, 1 día antes y el día del pago.</small></span><input type="checkbox" id="haNative_finanzas" disabled onchange="haNativeSavePrefs()"></label><div class="ha-native-time"><label for="haNativeHora_finanzas">Hora del recordatorio</label><input type="time" id="haNativeHora_finanzas" step="60" disabled onchange="haNativeSavePrefs()"></div>
-<label class="ha-native-option"><span><strong>Suscripciones</strong><small>El día anterior y el día de renovación.</small></span><input type="checkbox" id="haNative_suscripciones" disabled onchange="haNativeSavePrefs()"></label><div class="ha-native-time"><label for="haNativeHora_suscripciones">Hora del recordatorio</label><input type="time" id="haNativeHora_suscripciones" step="60" disabled onchange="haNativeSavePrefs()"></div>
-<label class="ha-native-option"><span><strong>Pendientes</strong><small>Resumen diario si hay tareas.</small></span><input type="checkbox" id="haNative_pendientes" disabled onchange="haNativeSavePrefs()"></label><div class="ha-native-time"><label for="haNativeHora_pendientes">Hora del recordatorio</label><input type="time" id="haNativeHora_pendientes" step="60" disabled onchange="haNativeSavePrefs()"></div>
-<label class="ha-native-option"><span><strong>Despensa</strong><small>Sábados si hay productos pendientes.</small></span><input type="checkbox" id="haNative_despensa" disabled onchange="haNativeSavePrefs()"></label><div class="ha-native-time"><label for="haNativeHora_despensa">Hora del recordatorio</label><input type="time" id="haNativeHora_despensa" step="60" disabled onchange="haNativeSavePrefs()"></div>
+<label class="ha-native-option"><span><strong>Agenda</strong><small>3 días y 1 día antes. El día del evento y 1 hora antes si tiene horario.</small></span><input type="checkbox" id="haNative_agenda" disabled onchange="haNativeSavePrefs('agenda',this.checked)"></label><div class="ha-native-time hidden" id="haNativeFilaHora_agenda"><span class="ha-native-time-label">Hora de avisos previos y eventos sin horario</span><button type="button" class="btn secondary ha-native-clock" id="haNativeHora_agenda" aria-label="Elegir hora de agenda" aria-haspopup="dialog" disabled onclick="haNativeOpenClock(event,'agenda')"><span id="haNativeHoraTexto_agenda">Elegir hora</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
+<label class="ha-native-option"><span><strong>Finanzas</strong><small>3 días antes, 1 día antes y el día del pago.</small></span><input type="checkbox" id="haNative_finanzas" disabled onchange="haNativeSavePrefs('finanzas',this.checked)"></label><div class="ha-native-time hidden" id="haNativeFilaHora_finanzas"><span class="ha-native-time-label">Hora del recordatorio</span><button type="button" class="btn secondary ha-native-clock" id="haNativeHora_finanzas" aria-label="Elegir hora de finanzas" aria-haspopup="dialog" disabled onclick="haNativeOpenClock(event,'finanzas')"><span id="haNativeHoraTexto_finanzas">Elegir hora</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
+<label class="ha-native-option"><span><strong>Suscripciones</strong><small>El día anterior y el día de renovación.</small></span><input type="checkbox" id="haNative_suscripciones" disabled onchange="haNativeSavePrefs('suscripciones',this.checked)"></label><div class="ha-native-time hidden" id="haNativeFilaHora_suscripciones"><span class="ha-native-time-label">Hora del recordatorio</span><button type="button" class="btn secondary ha-native-clock" id="haNativeHora_suscripciones" aria-label="Elegir hora de suscripciones" aria-haspopup="dialog" disabled onclick="haNativeOpenClock(event,'suscripciones')"><span id="haNativeHoraTexto_suscripciones">Elegir hora</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
+<label class="ha-native-option"><span><strong>Pendientes</strong><small>Resumen diario si hay tareas.</small></span><input type="checkbox" id="haNative_pendientes" disabled onchange="haNativeSavePrefs('pendientes',this.checked)"></label><div class="ha-native-time hidden" id="haNativeFilaHora_pendientes"><span class="ha-native-time-label">Hora del recordatorio</span><button type="button" class="btn secondary ha-native-clock" id="haNativeHora_pendientes" aria-label="Elegir hora de pendientes" aria-haspopup="dialog" disabled onclick="haNativeOpenClock(event,'pendientes')"><span id="haNativeHoraTexto_pendientes">Elegir hora</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
+<label class="ha-native-option"><span><strong>Despensa</strong><small>Sábados si hay productos pendientes.</small></span><input type="checkbox" id="haNative_despensa" disabled onchange="haNativeSavePrefs('despensa',this.checked)"></label><div class="ha-native-time hidden" id="haNativeFilaHora_despensa"><span class="ha-native-time-label">Hora del recordatorio</span><button type="button" class="btn secondary ha-native-clock" id="haNativeHora_despensa" aria-label="Elegir hora de despensa" aria-haspopup="dialog" disabled onclick="haNativeOpenClock(event,'despensa')"><span id="haNativeHoraTexto_despensa">Elegir hora</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
 <p id="haNativeCalendarWarning" class="sub" hidden>Google Calendar está activado: los avisos locales de Agenda no se programan para evitar duplicados. Desactívalo y verifica que sus eventos se hayan retirado si quieres usar solo HogarApp.</p>
-<details><summary>Días de renovación de suscripciones</summary><p class="sub">Indica el día de cobro mensual de cada servicio. Vacío: sin aviso. Si el mes es más corto, se usa el último día.</p><label class="ha-native-option"><span>ViX</span><input aria-label="Día de renovación ViX" type="number" min="1" max="31" step="1" id="haNativeDia_vix" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Netflix</span><input aria-label="Día de renovación Netflix" type="number" min="1" max="31" step="1" id="haNativeDia_netflix" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Disney+</span><input aria-label="Día de renovación Disney+" type="number" min="1" max="31" step="1" id="haNativeDia_disney" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Prime Video</span><input aria-label="Día de renovación Prime Video" type="number" min="1" max="31" step="1" id="haNativeDia_amazon" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Paramount+</span><input aria-label="Día de renovación Paramount+" type="number" min="1" max="31" step="1" id="haNativeDia_paramount" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Crunchyroll</span><input aria-label="Día de renovación Crunchyroll" type="number" min="1" max="31" step="1" id="haNativeDia_crunchyroll" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Apple TV</span><input aria-label="Día de renovación Apple TV" type="number" min="1" max="31" step="1" id="haNativeDia_apple" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label></details></div>
+<details><summary>Días de renovación de suscripciones</summary><p class="sub">Indica el día de cobro (1–31). Vacío: sin aviso. En meses cortos, se usa el último día.</p><label class="ha-native-option"><span>ViX</span><input aria-label="Día de renovación ViX" type="number" inputmode="numeric" min="1" max="31" step="1" id="haNativeDia_vix" placeholder="Día" disabled onchange="haNativeSaveDay('vix',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></label><label class="ha-native-option"><span>Netflix</span><input aria-label="Día de renovación Netflix" type="number" inputmode="numeric" min="1" max="31" step="1" id="haNativeDia_netflix" placeholder="Día" disabled onchange="haNativeSaveDay('netflix',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></label><label class="ha-native-option"><span>Disney+</span><input aria-label="Día de renovación Disney+" type="number" inputmode="numeric" min="1" max="31" step="1" id="haNativeDia_disney" placeholder="Día" disabled onchange="haNativeSaveDay('disney',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></label><label class="ha-native-option"><span>Prime Video</span><input aria-label="Día de renovación Prime Video" type="number" inputmode="numeric" min="1" max="31" step="1" id="haNativeDia_amazon" placeholder="Día" disabled onchange="haNativeSaveDay('amazon',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></label><label class="ha-native-option"><span>Paramount+</span><input aria-label="Día de renovación Paramount+" type="number" inputmode="numeric" min="1" max="31" step="1" id="haNativeDia_paramount" placeholder="Día" disabled onchange="haNativeSaveDay('paramount',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></label><label class="ha-native-option"><span>Crunchyroll</span><input aria-label="Día de renovación Crunchyroll" type="number" inputmode="numeric" min="1" max="31" step="1" id="haNativeDia_crunchyroll" placeholder="Día" disabled onchange="haNativeSaveDay('crunchyroll',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></label><label class="ha-native-option"><span>Apple TV</span><input aria-label="Día de renovación Apple TV" type="number" inputmode="numeric" min="1" max="31" step="1" id="haNativeDia_apple" placeholder="Día" disabled onchange="haNativeSaveDay('apple',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></label></details></div>
         <div class="card account-storage">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Sincronización de agenda</p></div></div>
           <p>Sincroniza tus eventos con Google Calendar. Avisos 3 días y 1 día antes, al iniciar el evento y 1 hora antes si tiene horario.</p>
@@ -2718,7 +2732,7 @@ main section.vista-animada {will-change:auto;}
       </section>
       <section id="vista-exportar" class="hidden">
         <div class="card ha-hero"><span class="ha-eyebrow">Tus datos, bajo tu control</span><h2>Exportar Datos</h2><p>Descarga tus listas y registros directamente desde HogarApp.</p></div>
-        <div class="card"><strong class="card-title">Seleccionar información</strong><fieldset class="ha-export-picker"><legend>Contenido</legend><p class="sub">Elige qué información deseas descargar.</p><select id="haExportTipo" hidden aria-hidden="true" tabindex="-1"><option value="todo">Todos Los Registros</option><option value="reglas">Agenda</option><option value="despensa">Despensa</option><option value="notas">Notas</option><option value="pendientes">Pendientes</option><option value="finanzas">Finanzas</option><option value="wifi">Wi-Fi</option></select><div class="ha-export-grid"><label class="ha-export-choice"><input type="radio" name="haExportVisual" value="todo" checked onchange="haEl('haExportTipo').value=this.value;haExportWifiOpciones()"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v18M3 9h18M3 15h18"/></svg></span><span><strong>Todos Los Registros</strong><small>Agenda, despensa, notas, pendientes, finanzas y Wi-Fi</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="radio" name="haExportVisual" value="reglas"  onchange="haEl('haExportTipo').value=this.value;haExportWifiOpciones()"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></span><span><strong>Agenda</strong><small>Eventos y fechas</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="radio" name="haExportVisual" value="despensa"  onchange="haEl('haExportTipo').value=this.value;haExportWifiOpciones()"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg></span><span><strong>Despensa</strong><small>Lista de compras</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="radio" name="haExportVisual" value="notas"  onchange="haEl('haExportTipo').value=this.value;haExportWifiOpciones()"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span><strong>Notas</strong><small>Notas guardadas</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="radio" name="haExportVisual" value="pendientes"  onchange="haEl('haExportTipo').value=this.value;haExportWifiOpciones()"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/></svg></span><span><strong>Pendientes</strong><small>Tareas y estado</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="radio" name="haExportVisual" value="finanzas"  onchange="haEl('haExportTipo').value=this.value;haExportWifiOpciones()"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M16 15h2"/></svg></span><span><strong>Finanzas</strong><small>Ingresos, gastos y servicios</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="radio" name="haExportVisual" value="wifi" onchange="haEl('haExportTipo').value=this.value;haExportWifiOpciones()"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg></span><span><strong>Wi-Fi</strong><small>Redes guardadas</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label></div></fieldset><label id="haExportWifiOption" class="item-check" style="margin:10px 0"><input id="haExportWifiClaves" type="checkbox" autocomplete="off"><span>Incluir contraseñas Wi-Fi</span></label><div class="ha-export-actions"><button class="btn" onclick="exportarHA('pdf')">Descargar PDF</button><button class="btn secondary" onclick="exportarHA('xlsx')">Descargar Excel</button></div><p class="sub">Los documentos se generan en tu dispositivo.</p></div>
+        <div class="card"><strong class="card-title">Seleccionar información</strong><fieldset class="ha-export-picker"><legend>Contenido</legend><p class="sub">Elige qué información deseas descargar.</p><div class="ha-export-grid"><label class="ha-export-choice"><input type="checkbox" name="haExportVisual" value="todo" checked onchange="haExportSeleccion(this)"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v18M3 9h18M3 15h18"/></svg></span><span><strong>Todos Los Registros</strong><small>Agenda, despensa, notas, pendientes, finanzas y Wi-Fi</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="checkbox" name="haExportVisual" value="reglas" checked onchange="haExportSeleccion(this)"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></span><span><strong>Agenda</strong><small>Eventos y fechas</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="checkbox" name="haExportVisual" value="despensa" checked onchange="haExportSeleccion(this)"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg></span><span><strong>Despensa</strong><small>Lista de compras</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="checkbox" name="haExportVisual" value="notas" checked onchange="haExportSeleccion(this)"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span><strong>Notas</strong><small>Notas guardadas</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="checkbox" name="haExportVisual" value="pendientes" checked onchange="haExportSeleccion(this)"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/></svg></span><span><strong>Pendientes</strong><small>Tareas y estado</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="checkbox" name="haExportVisual" value="finanzas" checked onchange="haExportSeleccion(this)"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M16 15h2"/></svg></span><span><strong>Finanzas</strong><small>Ingresos, gastos y servicios</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label><label class="ha-export-choice"><input type="checkbox" name="haExportVisual" value="wifi" checked onchange="haExportSeleccion(this)"><span class="ha-export-tile"><span class="ha-export-symbol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg></span><span><strong>Wi-Fi</strong><small>Redes guardadas</small></span><span class="ha-export-check" aria-hidden="true">✓</span></span></label></div></fieldset><div class="ha-export-actions"><button class="btn" onclick="exportarHA('pdf')">Descargar PDF</button><button class="btn secondary" onclick="exportarHA('xlsx')">Descargar Excel</button></div><p class="sub">Los documentos se generan en tu dispositivo.</p></div>
         <div class="card"><strong class="card-title">Respaldo JSON</strong><p class="sub">Incluye tus registros de HogarApp, las claves Wi-Fi y la papelera. No incluye las cuentas de streaming sincronizadas con Drive. Guarda el archivo en un lugar privado.</p><button class="btn secondary" style="width:100%;margin-top:12px" onclick="respaldoHA()">Descargar respaldo</button></div>
       </section>
       <section id="vista-avisos" class="hidden">
@@ -3131,7 +3145,6 @@ main section.vista-animada {will-change:auto;}
       <section id="vista-actualizar-app" class="hidden">
         <div class="card ha-hero ha-section-hero" style="--section-tone:#4ade80"><div class="ha-section-hero-copy"><span class="ha-eyebrow">Versión y sincronización</span><h2>Actualizar Aplicación</h2><p>Mantén HogarApp y tus datos al día sin cerrar la sesión.</p></div></div>
         <div class="card" style="padding:20px 16px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px;">
-          <p class="sub" style="margin:0">Busca una actualización y sincroniza tu información con Google Drive.</p>
           <button id="btnEjecutarActualizarApp" type="button" class="btn" onclick="ejecutarActualizarApp()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"></path>
@@ -3139,7 +3152,7 @@ main section.vista-animada {will-change:auto;}
               <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"></path>
               <path d="M21 3v5h-5"></path>
             </svg>
-            <span>Actualizar datos</span>
+            <span>Actualizar Datos</span>
           </button>
         </div>
 
@@ -3576,6 +3589,7 @@ main section.vista-animada {will-change:auto;}
     let clockMinSel = 0;
     let clockAmPmSel = 'Pm';
     let relojRecienAbiertoTimestamp = 0;
+    let haNativeClockTarget = null;
 
     let colaSyncRed = Promise.resolve();
     let escriturasActivasCount = 0;
@@ -3772,12 +3786,10 @@ main section.vista-animada {will-change:auto;}
       if (left + ancho > window.innerWidth - margen) left = window.innerWidth - ancho - margen;
 
       let top = rect.bottom + 8;
-      const altoEstimado = 310;
-      if (top + altoEstimado > window.innerHeight - margen && rect.top - altoEstimado > margen) {
-        top = rect.top - altoEstimado - 8;
-      }
-      popover.style.left = `${left}px`;
-      popover.style.top = `${Math.max(margen, top)}px`;
+      const alto = popover.getBoundingClientRect().height || 310;
+      if (top + alto > window.innerHeight - margen) top = rect.top - alto - 8;
+      popover.style.left = `${Math.max(margen,left)}px`;
+      popover.style.top = `${Math.max(margen,Math.min(top,window.innerHeight-alto-margen))}px`;
     }
 
     function cerrarPickers() {
@@ -3786,6 +3798,7 @@ main section.vista-animada {will-change:auto;}
       const clk = document.getElementById('clockPopover');
       if (cal) cal.classList.remove('open');
       if (clk) clk.classList.remove('open');
+      haNativeClockTarget = null;
     }
 
     function parsearFechaAFechaObj(valor) {
@@ -3946,9 +3959,11 @@ main section.vista-animada {will-change:auto;}
         horasCont.innerHTML = hHtml;
       }
 
-      if (!minsCont.childElementCount) {
+      const paso = haNativeClockTarget ? 1 : 5;
+      if (!minsCont.childElementCount || minsCont.dataset.paso !== String(paso)) {
+        minsCont.dataset.paso=String(paso);
         let mHtml = '';
-        for (let m = 0; m < 60; m += 5) {
+        for (let m = 0; m < 60; m += paso) {
           mHtml += `<button type="button" class="clock-opt tabular" data-min="${m}" onclick="event.stopPropagation(); setClockMin(${m})">${String(m).padStart(2, '0')}</button>`;
         }
         minsCont.innerHTML = mHtml;
@@ -4012,6 +4027,13 @@ main section.vista-animada {will-change:auto;}
     }
 
     function aplicarHoraReloj() {
+      if(haNativeClockTarget){
+        const {kind,owner}=haNativeClockTarget;
+        const hora=String(clockHoraSel%12+(clockAmPmSel==='Pm'?12:0)).padStart(2,'0')+':'+String(clockMinSel).padStart(2,'0');
+        cerrarPickers();
+        if(cuentaGoogle?.email===owner)haNativeSaveTime(kind,hora);
+        return;
+      }
       const minStr = String(clockMinSel).padStart(2, '0');
       const textoHora = minStr === '00'
         ? `${clockHoraSel} ${clockAmPmSel}`
@@ -4454,8 +4476,7 @@ main section.vista-animada {will-change:auto;}
       if (destino === 'papelera') renderPapelera();
       if (destino === 'comidas') renderComidas();
       if (destino === 'cuenta') actualizarProteccionHA();
-      if(destino!=='exportar'&&haEl('haExportWifiClaves'))haEl('haExportWifiClaves').checked=false;
-      if(destino==='exportar')haExportWifiOpciones();
+      if(destino==='exportar')haExportSeleccion();
       if (persistir) guardarUltimaSeccion(destino);
       cerrarMenuHamburguesa();
     }
@@ -4539,6 +4560,7 @@ main section.vista-animada {will-change:auto;}
       }
       if (!clicEnClk && clkPop && clkPop.classList.contains('open')) {
         clkPop.classList.remove('open');
+        haNativeClockTarget=null;
       }
     });
 
@@ -7897,14 +7919,23 @@ module.exports = QRCode;
       const owner=cuentaGoogle.email; await colaSyncRed; if(cuentaGoogle?.email!==owner)return;
       try{const state=await cifrarEstadoHA(haPendiente?.snapshot||serializarEstadoDrive(),owner);if(cuentaGoogle?.email!==owner)return;delete state.suscripciones;descargarHA(JSON.stringify({schemaVersion:2,ownerEmail:owner,exportado:new Date().toISOString(),state},null,2),`HogarApp-respaldo-${haHoy()}.json`,'application/json');}catch(e){mostrarToast('No se pudo generar el respaldo: '+e.message);}
     }
-    function haExportWifiOpciones(){const mostrar=['todo','wifi'].includes(haEl('haExportTipo').value);haEl('haExportWifiOption').classList.toggle('hidden',!mostrar);if(!mostrar)haEl('haExportWifiClaves').checked=false;}
+    function haExportCampos(){return [...document.querySelectorAll('input[name="haExportVisual"]')];}
+    function haExportSeleccion(changed){
+      const campos=haExportCampos(),todos=campos.find(x=>x.value==='todo'),items=campos.filter(x=>x.value!=='todo');
+      if(changed===todos)for(const item of items)item.checked=todos.checked;
+      todos.checked=items.every(x=>x.checked);
+      todos.indeterminate=!todos.checked&&items.some(x=>x.checked);
+      const activo=items.some(x=>x.checked);
+      for(const btn of document.querySelectorAll('#vista-exportar .ha-export-actions button'))btn.disabled=!activo;
+    }
+    function haExportElegidos(){return haExportCampos().filter(x=>x.value!=='todo'&&x.checked).map(x=>x.value);}
     function tablasHA(incluirClaves=false){const a=estadoApp;return {wifi:{nombre:'Wi-Fi',filas:[['Red','Nota',...(incluirClaves?['Contraseña']:[])],...(a.wifi||[]).filter(x=>!estaEliminado('wifi',x)).map(x=>[x.nombre,x.nota||'',...(incluirClaves?[x.clavePendiente?'No disponible':typeof x.contrasena==='string'?x.contrasena:'No disponible']:[])])]},reglas:{nombre:'Agenda',filas:[['Evento','Fecha original','Hora','Repetición','Próxima fecha'],...(a.reglas||[]).filter(x=>!estaEliminado('reglas',x)).map(x=>[x.concepto,x.fechaEvento,x.horaEvento,etiquetaRepeticionHA(x.repeticion),proyectarReglaHA(x).fechaEvento])]},despensa:{nombre:'Despensa',filas:[['Producto','Cantidad','Estado'],...normalizarListaDespensa(a.despensa).filter(x=>!estaEliminado('despensa',x)).map(x=>[x.producto,x.cantidad,x.estado])]},notas:{nombre:'Notas',filas:[['Nota','Fecha','Fijada'],...(a.notas||[]).filter(x=>!estaEliminado('notas',x)).map(x=>[x.texto,x.fecha,x.fijada?'Sí':'No'])]},pendientes:{nombre:'Pendientes',filas:[['Pendiente','Estado'],...(a.pendientes||[]).filter(x=>!estaEliminado('pendientes',x)).map(x=>[x.texto,x.estado])]},finanzas:{nombre:'Finanzas',filas:[['Concepto','Fecha','Tipo','Categoría','Importe MXN','Estado'],...(a.finanzas||[]).map(x=>[x.concepto,x.fecha,x.tipo,x.categoria,Number(x.monto),x.estado])]}};}
     async function exportarHA(tipo){
       const owner=cuentaGoogle?.email;if(!owner)return mostrarToast('Inicia sesión para exportar');
-      const key=haEl('haExportTipo').value,incluirClaves=['todo','wifi'].includes(key)&&haEl('haExportWifiClaves').checked;
-      if(incluirClaves&&!confirm('El archivo incluirá contraseñas Wi-Fi legibles. Guárdalo en un lugar privado. ¿Continuar?'))return;
+      const keys=haExportElegidos();if(!keys.length)return mostrarToast('Selecciona al menos una sección');
+      const key=keys.length===6?'todo':keys.length===1?keys[0]:'seleccion';
       await colaSyncRed;if(cuentaGoogle?.email!==owner)return;
-      try{const t=tablasHA(incluirClaves),tablas=key==='todo'?[t.reglas,t.despensa,t.notas,t.pendientes,t.finanzas,t.wifi]:[t[key]];if(!tablas[0])throw new Error('Selección inválida');const nombre=`HogarApp-${key}-${haHoy()}`;if(tipo==='pdf')descargarHA(pdfHA(tablas),nombre+'.pdf','application/pdf');else descargarHA(xlsxHA(tablas),nombre+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}catch(e){console.error(e);mostrarToast('No se pudo generar el archivo');}finally{haEl('haExportWifiClaves').checked=false;}
+      try{const t=tablasHA(false),tablas=keys.map(k=>t[k]);if(!tablas.length||tablas.some(x=>!x))throw new Error('Selección inválida');const nombre=`HogarApp-${key}-${haHoy()}`;if(tipo==='pdf')descargarHA(pdfHA(tablas),nombre+'.pdf','application/pdf');else descargarHA(xlsxHA(tablas),nombre+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}catch(e){console.error(e);mostrarToast('No se pudo generar el archivo');}
     }
     function pdfHA(tablas){
       const enc=new TextEncoder(),pages=[];const measure=document.createElement('canvas').getContext('2d');measure.font='10px Helvetica, Arial';let lines=[];const add=(text,kind='text')=>{if(lines.length>=45){pages.push(lines);lines=[];}lines.push({text,kind});};
@@ -8384,18 +8415,36 @@ module.exports = QRCode;
     const haNativeKinds=['agenda','finanzas','suscripciones','pendientes','despensa'];
     function haNativePrefs(owner=cuentaGoogle?.email){try{const p=JSON.parse(localStorage.getItem('ha_native_prefs_v1:'+owner)||'{}');return {...haNativeDefaults(),...p,dias:p.dias||{},horas:haNativeHoras(p.horas)};}catch(_){return haNativeDefaults();}}
     function haNativeStatus(s){haNativeUiStatus=s;for(const id of ['haNativeEstado','haAvisosAndroid']){const el=haEl(id);if(el)el.textContent=s;}}
+    function haNativeFormatTime(v){if(!haNativeHoraValida(v))return 'Elegir hora';const [h,m]=v.split(':').map(Number);return `${String(h%12||12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${h<12?'a. m.':'p. m.'}`;}
     function haNativeRender(){const owner=cuentaGoogle?.email,p=haNativePrefs(owner),reload=haNativeFormOwner!==owner;haNativeFormOwner=owner;
-      for(const k of haNativeKinds){const el=haEl('haNative_'+k),hora=haEl('haNativeHora_'+k);el.checked=p[k]===true;el.disabled=!owner;if(hora){if(reload)hora.value=p.horas[k];hora.disabled=!owner||!p[k];}}
-      haEl('haNativeAgendaReset').disabled=!owner||!p.agenda;
-      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id);if(el&&reload)el.value=p.dias[id]||'';if(el)el.disabled=!owner||!p.suscripciones;}
+      if(reload&&haNativeClockTarget)cerrarPickers();
+      for(const k of haNativeKinds){const el=haEl('haNative_'+k),hora=haEl('haNativeHora_'+k),enabled=!!owner&&p[k]===true;el.checked=p[k]===true;el.disabled=!owner;haEl('haNativeFilaHora_'+k).classList.toggle('hidden',!enabled);hora.disabled=!enabled;haEl('haNativeHoraTexto_'+k).textContent=haNativeFormatTime(p.horas[k]);}
+      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id);if(!el)continue;if(reload||document.activeElement!==el)el.value=owner?(p.dias[id]||''):'';el.disabled=!owner;}
       haEl('haNativeCalendarWarning').hidden=(haNativeSnapshot||estadoApp)?.calendarEnabled!=='si';
       if(haEl('haAvisosAndroid'))haEl('haAvisosAndroid').textContent=haNativeUiStatus;
     }
-    function haNativeResetAgendaHora(){if(!cuentaGoogle)return;haEl('haNativeHora_agenda').value='';haNativeSavePrefs();}
-    function haNativeSavePrefs(){if(!cuentaGoogle)return;const p=haNativeDefaults();for(const k of haNativeKinds){p[k]=haEl('haNative_'+k).checked;const el=haEl('haNativeHora_'+k),v=el.value;if(haNativeHoraValida(v))p.horas[k]=v;else if(k!=='agenda')el.value=p.horas[k];}
-      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id),n=Number(el.value);if(el.value&&(!Number.isInteger(n)||n<1||n>31)){mostrarToast('El día de renovación debe ser del 1 al 31.');haNativeFormOwner=null;haNativeRender();return;}if(n)p.dias[id]=n;}
-      try{localStorage.setItem('ha_native_prefs_v1:'+cuentaGoogle.email,JSON.stringify(p));}catch(_){mostrarToast('No se pudo guardar la configuración.');haNativeFormOwner=null;haNativeRender();return;}
-      haNativeRender();haNativeSchedule();
+    function haNativeCommit(p){
+      if(!cuentaGoogle?.email)return false;
+      try{localStorage.setItem('ha_native_prefs_v1:'+cuentaGoogle.email,JSON.stringify(p));}catch(_){mostrarToast('No se pudo guardar la configuración.');haNativeFormOwner=null;haNativeRender();return false;}
+      haNativeRender();haNativeRetry=0;haNativeSchedule();return true;
+    }
+    function haNativeSavePrefs(kind,checked){if(!cuentaGoogle?.email||!haNativeKinds.includes(kind))return;const p=haNativePrefs();p[kind]=checked===true;haNativeCommit(p);}
+    function haNativeSaveDay(id,el){
+      if(!cuentaGoogle?.email||!HA_STREAM_PLATFORMS.some(x=>x[0]===id))return;
+      const p=haNativePrefs(),v=el.value.trim(),n=Number(v);
+      if(el.validity.badInput||(v&&(!Number.isInteger(n)||n<1||n>31))){mostrarToast('El día de renovación debe ser del 1 al 31.');el.value=p.dias[id]||'';return;}
+      if(v)p.dias[id]=n;else delete p.dias[id];
+      if(!haNativeCommit(p))el.value=haNativePrefs().dias[id]||'';
+    }
+    function haNativeSaveTime(kind,hora){if(!cuentaGoogle?.email||!haNativeKinds.includes(kind)||!haNativeHoraValida(hora))return;const p=haNativePrefs();if(!p[kind])return;p.horas[kind]=hora;haNativeCommit(p);}
+    function haNativeOpenClock(e,kind){
+      e.preventDefault();e.stopPropagation();const owner=cuentaGoogle?.email,p=haNativePrefs(owner);if(!owner||!haNativeKinds.includes(kind)||!p[kind])return;
+      const clk=haEl('clockPopover'),anchor=e.currentTarget,wasOpen=clk.classList.contains('open')&&haNativeClockTarget?.kind===kind;
+      cerrarPickers();if(wasOpen)return;
+      haNativeClockTarget={kind,owner};const [h,m]=(p.horas[kind]||'09:00').split(':').map(Number);
+      clockHoraSel=h%12||12;clockMinSel=m;clockAmPmSel=h<12?'Am':'Pm';construirOpcionesReloj();
+      relojRecienAbiertoTimestamp=Date.now();clk.classList.add('open');posicionarPopoverCercaDe(clk,anchor);
+      for(const id of ['clockHoras','clockMinutos']){const list=haEl(id),active=list.querySelector('.active');if(active)list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)/2);}
     }
     function haNativeBuild(st,p,now=new Date()){
       const start=now.getTime(),end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+90,23,59,59).getTime();const slots=new Map(),recent=new Map();
