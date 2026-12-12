@@ -5,28 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <title>HogarApp</title>
-  <script>
-  (()=>{
-    const expected='android-app://hogarappv2.kevinarrezola80.workers.dev';
-    const entries=[]; let seen=0, candidates=0;
-    function paint(){const el=document.getElementById('haBridgeDiag');if(el)el.textContent=entries.join('\n');}
-    function note(text){entries.push(Math.round(performance.now())+' ms | '+text);if(entries.length>60)entries.splice(1,1);paint();console.info('[HogarBridge D3]',text);}
-    window.haBridgeDiagNote=note;
-    note('D3 activo. Origen esperado: '+expected);
-    // Observador pasivo: no consume el puerto, ni altera el evento o sus validaciones.
-    window.addEventListener('message',e=>{
-      seen++;
-      const ports=e.ports?.length||0;
-      const candidate=ports>0||e.source===null||String(e.origin).startsWith('android-app:');
-      if(!candidate)return;
-      candidates++;
-      const checks=[e.origin===expected,e.isTrusted===true,e.source===null,!!e.ports?.[0]];
-      note('Evento #'+seen+' | origen real: '+(e.origin||'(vacío)')+' | origen coincide: '+checks[0]+' | isTrusted: '+checks[1]+' | source null: '+checks[2]+' | puertos: '+ports+' | '+(checks.every(Boolean)?'VALIDACIONES SUPERADAS':'RECHAZADO: '+['origen','isTrusted','source','puerto'].filter((_,i)=>!checks[i]).join(', ')));
-    },true);
-    document.addEventListener('DOMContentLoaded',paint);
-    for(const delay of [8000,20000])setTimeout(()=>note('Resumen: '+seen+' eventos de ventana; '+candidates+' candidatos al puente.'),delay);
-  })();
-  </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="HogarApp" />
@@ -2168,7 +2146,7 @@ main section.vista-animada {will-change:auto;}
     @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
     body.ha-en-pausa * {animation-play-state:paused!important;}
 
-    .ha-native-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-subtle);cursor:pointer}.ha-native-option span{flex:1;min-width:0}.ha-native-option small{display:block;color:var(--muted);font-size:var(--fs-xs);margin-top:4px}.ha-native-option input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:var(--accent)}.ha-native-option input[type=number]{width:76px;flex:none}#haNativeCard details{padding:12px 0}#haNativeCard summary{cursor:pointer;color:var(--text-secondary);font-weight:650}#haNativeCard button{width:100%;margin-top:8px}#haNativeApply::before,#haNativeTest::before{display:none}
+    .ha-native-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-subtle);cursor:pointer}.ha-native-option span{flex:1;min-width:0}.ha-native-option small{display:block;color:var(--muted);font-size:var(--fs-xs);margin-top:4px}.ha-native-option input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:var(--accent)}.ha-native-option input[type=number]{width:76px;flex:none}#haNativeCard details{padding:12px 0}#haNativeCard summary{cursor:pointer;color:var(--text-secondary);font-weight:650}#haNativeCard button{width:100%;margin-top:8px}
 </style>
 </head>
 <body class="sin-sesion">
@@ -2674,16 +2652,15 @@ main section.vista-animada {will-change:auto;}
         </div>
         <div class="card account-storage" id="haNativeCard">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><strong class="card-title">Notificaciones De HogarApp</strong><p class="ui-description">Recordatorios locales de Android</p></div></div>
-          <p id="haNativeEstado" class="account-status" role="status" aria-live="polite">Esperando conexión con Android · puente v2. Abre HogarApp desde su icono.</p>
-          <details open style="margin:10px 0;padding:10px;border:1px solid #475569;border-radius:10px"><summary>Diagnóstico del puente Android · D3</summary><pre id="haBridgeDiag" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--text-secondary);user-select:text">Iniciando diagnóstico…</pre></details>
-          <p class="sub">Configuración por dispositivo. Solo se programan avisos genéricos, sin nombres de eventos, cuentas ni contraseñas. Se preparan los próximos 90 días al abrir y guardar.</p>
+          <p id="haNativeEstado" class="account-status" role="status" aria-live="polite">Esperando conexión con Android. Abre HogarApp desde su icono.</p>
+          <p class="sub">Configuración por dispositivo. Solo se programan avisos genéricos, sin nombres de eventos, cuentas ni contraseñas. Tus preferencias se guardan automáticamente. Al guardar o eliminar un evento, sus avisos se actualizan en Android sin esperar a Google Drive. Se preparan los próximos 90 días.</p>
 <label class="ha-native-option"><span><strong>Agenda</strong><small>3 días, 1 día, al llegar la fecha y 1 hora antes si tiene horario.</small></span><input type="checkbox" id="haNative_agenda" disabled onchange="haNativeSavePrefs()"></label>
 <label class="ha-native-option"><span><strong>Finanzas</strong><small>Servicios pendientes: 3 días, 1 día y el día del pago a las 9:00.</small></span><input type="checkbox" id="haNative_finanzas" disabled onchange="haNativeSavePrefs()"></label>
 <label class="ha-native-option"><span><strong>Suscripciones</strong><small>Renovaciones: el día anterior y el día indicado a las 9:00.</small></span><input type="checkbox" id="haNative_suscripciones" disabled onchange="haNativeSavePrefs()"></label>
 <label class="ha-native-option"><span><strong>Pendientes</strong><small>Resumen diario a las 9:00 si hay tareas.</small></span><input type="checkbox" id="haNative_pendientes" disabled onchange="haNativeSavePrefs()"></label>
 <label class="ha-native-option"><span><strong>Despensa</strong><small>Domingos a las 9:00 si hay productos pendientes.</small></span><input type="checkbox" id="haNative_despensa" disabled onchange="haNativeSavePrefs()"></label>
 <p id="haNativeCalendarWarning" class="sub" hidden>Google Calendar está activado: los avisos locales de Agenda no se programan para evitar duplicados. Desactívalo y verifica que sus eventos se hayan retirado si quieres usar solo HogarApp.</p>
-<details><summary>Días de renovación de suscripciones</summary><p class="sub">Vacío = sin aviso. Si el mes es más corto, se usa su último día.</p><label class="ha-native-option"><span>ViX</span><input aria-label="Día de renovación ViX" type="number" min="1" max="31" step="1" id="haNativeDia_vix" placeholder="Día" disabled></label><label class="ha-native-option"><span>Netflix</span><input aria-label="Día de renovación Netflix" type="number" min="1" max="31" step="1" id="haNativeDia_netflix" placeholder="Día" disabled></label><label class="ha-native-option"><span>Disney+</span><input aria-label="Día de renovación Disney+" type="number" min="1" max="31" step="1" id="haNativeDia_disney" placeholder="Día" disabled></label><label class="ha-native-option"><span>Prime Video</span><input aria-label="Día de renovación Prime Video" type="number" min="1" max="31" step="1" id="haNativeDia_amazon" placeholder="Día" disabled></label><label class="ha-native-option"><span>Paramount+</span><input aria-label="Día de renovación Paramount+" type="number" min="1" max="31" step="1" id="haNativeDia_paramount" placeholder="Día" disabled></label><label class="ha-native-option"><span>Crunchyroll</span><input aria-label="Día de renovación Crunchyroll" type="number" min="1" max="31" step="1" id="haNativeDia_crunchyroll" placeholder="Día" disabled></label><label class="ha-native-option"><span>Apple TV</span><input aria-label="Día de renovación Apple TV" type="number" min="1" max="31" step="1" id="haNativeDia_apple" placeholder="Día" disabled></label></details><button class="btn ha-account-action" type="button" id="haNativeApply" onclick="haNativeSavePrefs()" disabled>Aplicar Recordatorios</button><button class="btn secondary ha-account-action" type="button" id="haNativeTest" onclick="haNativeTest()" disabled>Enviar Notificación De Prueba</button><p class="sub">Sonido y vibración: Ajustes de Android › Aplicaciones › HogarApp › Notificaciones. Los avisos pueden demorarse por ahorro de batería.</p></div>
+<details><summary>Días de renovación de suscripciones</summary><p class="sub">Vacío = sin aviso. Si el mes es más corto, se usa su último día.</p><label class="ha-native-option"><span>ViX</span><input aria-label="Día de renovación ViX" type="number" min="1" max="31" step="1" id="haNativeDia_vix" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Netflix</span><input aria-label="Día de renovación Netflix" type="number" min="1" max="31" step="1" id="haNativeDia_netflix" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Disney+</span><input aria-label="Día de renovación Disney+" type="number" min="1" max="31" step="1" id="haNativeDia_disney" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Prime Video</span><input aria-label="Día de renovación Prime Video" type="number" min="1" max="31" step="1" id="haNativeDia_amazon" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Paramount+</span><input aria-label="Día de renovación Paramount+" type="number" min="1" max="31" step="1" id="haNativeDia_paramount" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Crunchyroll</span><input aria-label="Día de renovación Crunchyroll" type="number" min="1" max="31" step="1" id="haNativeDia_crunchyroll" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Apple TV</span><input aria-label="Día de renovación Apple TV" type="number" min="1" max="31" step="1" id="haNativeDia_apple" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label></details><p class="sub">Sonido y vibración: Ajustes de Android › Aplicaciones › HogarApp › Notificaciones. Para recibir avisos sin conexión, deben estar programados en Android antes de cerrar la aplicación. Permite alarmas exactas y revisa el ahorro de batería si se retrasan.</p></div>
         <div class="card account-storage">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Recordatorios fuera de HogarApp</p></div></div>
           <p>Sincroniza tu agenda con un calendario exclusivo de HogarApp. Avisos 3 días antes, 1 día antes, el mismo día al inicio y 1 hora antes (si tiene horario).</p>
@@ -2746,7 +2723,7 @@ main section.vista-animada {will-change:auto;}
         <div class="card"><strong class="card-title">Respaldo JSON</strong><p class="sub">Incluye tus registros de HogarApp, las claves Wi-Fi y la papelera. No incluye las cuentas de streaming sincronizadas con Drive. Guarda el archivo en un lugar privado.</p><button class="btn secondary" style="width:100%;margin-top:12px" onclick="respaldoHA()">Descargar respaldo</button></div>
       </section>
       <section id="vista-avisos" class="hidden">
-        <div class="card ha-hero"><span class="ha-eyebrow">Recordatorios</span><h2>Próximos Avisos</h2><p id="haAvisosResumen">Consulta tus compromisos importantes.</p></div>
+        <div class="card ha-hero"><span class="ha-eyebrow">Recordatorios</span><h2>Próximos Avisos</h2><p id="haAvisosResumen">Consulta tus compromisos importantes.</p><p id="haAvisosAndroid" class="sub" role="status" aria-live="polite" style="margin-top:8px"></p></div>
         <div id="bannerRecordatorioAvisos" class="banner-alerta hidden"></div>
         <div id="listaMovimientos" class="lista-scroll"></div>
       </section>
@@ -3424,7 +3401,7 @@ main section.vista-animada {will-change:auto;}
       const tokenAnterior = googleAccessToken;
       googleAccessToken = '';
       cuentaGoogle = null;
-      haNativeOwner='';haNativeSnapshot=null;haNativeLast='';haNativeSigningOut=false;haNativeRender();
+      haNativeOwner='';haNativeSnapshot=null;haNativeLast='';haNativeLastSource='';haNativePlanDay='';haNativeSigningOut=false;haNativeRender();
       usuarioActivo = '';
       driveDataFileId = null;
       estadoApp = crearEstadoDatosVacio();
@@ -3690,37 +3667,28 @@ main section.vista-animada {will-change:auto;}
       return dias <= 3;
     }
     function obtenerAvisosElegibles() {
-      const ahora = new Date();
-      const movs = (estadoApp.movimientos || []).filter(m => !estaEliminado('movimientos', m, 'concepto'));
-      const reglas = (estadoApp.reglas || []).filter(r => !estaEliminado('reglas', r));
-      const recurrentes = reglas.filter(esRecurrenteHA);
-      const candidatos = movs.filter(m => !recurrentes.some(r => mismoEventoHA(m,r)));
-
-      reglas.forEach(r => {
-        if (esRecurrenteHA(r)) { const proy = proyectarReglaHA(r); candidatos.push({...proy, _serieFila:r.fila}); return; }
-        const yaEsta = candidatos.some(m =>
-          claveNormalizada(m.concepto) === claveNormalizada(r.concepto) &&
-          String(m.fechaEvento || '').trim() === String(r.fechaEvento || '').trim() &&
-          String(m.horaEvento || '').trim() === String(r.horaEvento || '').trim()
-        );
-        if (!yaEsta) {
-          candidatos.push({
-            fila: r.fila,
-            concepto: r.concepto,
-            fechaEvento: r.fechaEvento,
-            horaEvento: r.horaEvento,
-            fechaAviso: r.fechaAviso,
-            estado: 'Pendiente'
-          });
-        }
-      });
-
-      return candidatos
-        .map(m => {
-          const evalRes = evaluarRequisitoAviso(m, ahora);
-          return { ...m, _avisoEval: evalRes.cumple ? evalRes : { cumple: eventoEnAvisos(m, ahora), etiqueta: 'Evento en avisos', badgeClass: 'b-info' } };
-        })
-        .filter(m => m._avisoEval && m._avisoEval.cumple).sort((a,b)=>String(a.fechaEvento).localeCompare(String(b.fechaEvento)) || String(a.horaEvento).localeCompare(String(b.horaEvento)));
+      const ahora=new Date(), candidatos=[];
+      const todas=(estadoApp.reglas||[]).filter(r=>!estaEliminado('reglas',r));
+      const reglas=todas.filter(eventoActivoHA);
+      const movs=(estadoApp.movimientos||[]).filter(m=>!estaEliminado('movimientos',m)&&eventoActivoHA(m));
+      // Agenda es la fuente de verdad cuando existe su movimiento espejo.
+      for(const r of reglas){
+        const proy=esRecurrenteHA(r)?proyectarReglaHA(r,ahora):r;
+        candidatos.push({...proy,_origen:'reglas',_filaOrigen:r.fila,_claveOrigen:claveEventoHA(r),_serieFila:esRecurrenteHA(r)?r.fila:null});
+      }
+      for(const m of movs){
+        if(todas.some(r=>mismoEventoHA(m,r)))continue;
+        candidatos.push({...m,_origen:'movimientos',_filaOrigen:m.fila,_claveOrigen:claveEventoHA(m)});
+      }
+      const vistos=new Set();
+      return candidatos.filter(m=>{
+        if(!eventoEnAvisos(m,ahora))return false;
+        const key=JSON.stringify([claveEventoHA(m),m.repeticion||'ninguna']);
+        if(vistos.has(key))return false;vistos.add(key);return true;
+      }).map(m=>{
+        const e=evaluarRequisitoAviso(m,ahora);
+        return {...m,_avisoEval:e.cumple?e:{cumple:true,etiqueta:'Evento en avisos',badgeClass:'b-info'}};
+      }).sort((a,b)=>(obtenerFechaHoraEventoDate(a.fechaEvento,a.horaEvento)?.getTime()||0)-(obtenerFechaHoraEventoDate(b.fechaEvento,b.horaEvento)?.getTime()||0));
     }
 
     function actualizarContadoresNavegacion() {
@@ -4286,6 +4254,7 @@ main section.vista-animada {will-change:auto;}
       if(!cuentaGoogle){mostrarToast('Inicia sesión para guardar.');return Promise.resolve(null);}
       estadoApp.papelera=(estadoApp.papelera||[]).filter(p=>{const t=Date.parse(p.fechaEliminacion||p.eliminadoEn||'');return !Number.isFinite(t)||Date.now()-t<DIAS_RETENCION_PAPELERA*86400000;});
       const owner=cuentaGoogle.email,revision=++revisionEscritura,snapshot=serializarEstadoDrive();
+      if(haNativeReady&&haNativeSnapshot&&haNativeSource(snapshot,haNativePrefs())!==haNativeSource(haNativeSnapshot,haNativePrefs()))haNativeStatus('Guardando cambios locales y actualizando recordatorios…');
       haPendiente={owner,snapshot,revision};escriturasActivasCount++;actualizarProteccionHA();
       const tarea=haQueue(async()=>{try{
         if(cuentaGoogle?.email!==owner)throw new Error('La cuenta cambió.');
@@ -4790,12 +4759,14 @@ main section.vista-animada {will-change:auto;}
       const parsedHora = parsearHoraA24h(m.horaEvento);
       if (parsedHora && dias === 0) {
         const dtExacto = new Date(dtDiaEvento.getFullYear(), dtDiaEvento.getMonth(), dtDiaEvento.getDate(), parsedHora.horas, parsedHora.minutos, 0, 0);
-        const mins = Math.round((dtExacto.getTime() - ahora.getTime()) / 60000);
+        const mins = Math.ceil((dtExacto.getTime() - ahora.getTime()) / 60000);
+        if(dtExacto.getTime()<ahora.getTime())return 'Fecha cumplida';
         if (mins >= 0 && mins <= 60) {
           return mins === 0 ? '¡Ahora Mismo!' : `Faltan ${mins} Min`;
         }
       }
 
+      if (dias < 0 || (dias===0 && parsedHora && obtenerFechaHoraEventoDate(m.fechaEvento,m.horaEvento)<ahora)) return 'Fecha cumplida';
       if (dias === 0) return 'Hoy';
       if (dias === 1) return 'Falta 1 Día';
       if (dias > 1) return `Faltan ${dias} Días`;
@@ -4833,7 +4804,6 @@ function renderMovimientos() {
         const evalAviso = m._avisoEval || { etiqueta: 'Aviso Activo', badgeClass: 'b-warn' };
         const cuentaTxt = obtenerTextoRestanteAviso(m) || evalAviso.etiqueta;
         const badgeClass = (evalAviso.motivo === '1h' || evalAviso.motivo === '0d') ? 'b-warn' : 'b-ok';
-        const claveRegla = escaparAttr(m.concepto);
         return `
           <div class="card compacta" data-item-idx="${idx}">
             <div class="row no-wrap">
@@ -4846,11 +4816,12 @@ function renderMovimientos() {
                   <b>Fecha:</b> ${escaparHtml(capitalizarPalabras(formatearFechaTexto(m.fechaEvento)))}${m.horaEvento ? ` · <b>Hora:</b> ${escaparHtml(capitalizarPalabras(m.horaEvento))}` : ''}
                 </div>
               </div>
-              <button type="button" class="btn danger sm" aria-label="Eliminar aviso" onclick="${m._serieFila ? `eliminarRegla(${haFilaSegura(m._serieFila)}, '', this)` : `eliminarAviso(${haFilaSegura(m.fila)}, '${claveRegla}', this)`}">${m._serieFila ? 'Eliminar serie' : 'Eliminar'}</button>
+              <button type="button" class="btn danger sm" aria-label="Eliminar aviso" data-ha-eliminar-aviso="${idx}">${m._serieFila ? 'Eliminar serie' : 'Eliminar'}</button>
             </div>
           </div>
         `;
       }).join('');
+      cont.querySelectorAll('[data-ha-eliminar-aviso]').forEach(btn=>{btn.addEventListener('click',()=>eliminarAviso(lista[Number(btn.dataset.haEliminarAviso)],btn));});
     }
 
        function animarSalidaYQuitar(btnEl, callback) {
@@ -4862,27 +4833,27 @@ function renderMovimientos() {
       callback(); // La eliminación y el guardado local ocurren en la misma operación.
     }
 
-    function eliminarAviso(fila, concepto = '', btnEl = null) {
-      const target = (estadoApp.movimientos || []).find(m => m.fila === fila);
-      if (!target) return;
-      const idx = (estadoApp.movimientos || []).indexOf(target);
-
-      abrirModalConfirmacion(
-        '¿Eliminar Aviso?',
-        `"${capitalizarPalabras(target.concepto)}" se enviará a la papelera (30 días).`,
-        () => {
-          marcarEliminado('movimientos', target.fila);
-          agregarAPapeleraLocal('avisos', target);
-          estadoApp.reglas = (estadoApp.reglas || []).filter(r => !(claveNormalizada(r.concepto) === claveNormalizada(target.concepto) && r.fechaEvento === target.fechaEvento && r.horaEvento === target.horaEvento));
-          animarSalidaYQuitar(btnEl, () => {
-            if (idx >= 0) estadoApp.movimientos.splice(idx, 1);
-            renderMovimientos();
-            actualizarContadoresNavegacion();
-            mostrarToast('Aviso movido a papelera');
-            enviarAccionServidor({ action: 'eliminarMovimiento', fila: target.fila, moverAPapelera: true });
-          });
+    function eliminarAviso(aviso, btnEl=null) {
+      if(!aviso||!cuentaGoogle)return;
+      const origen=aviso._origen==='reglas'?'reglas':'movimientos';
+      const buscar=()=> (estadoApp[origen]||[]).find(x=>mismoIdHA(x.fila,aviso._filaOrigen)&&claveEventoHA(x)===aviso._claveOrigen)
+        ||(estadoApp[origen]||[]).find(x=>claveEventoHA(x)===aviso._claveOrigen);
+      const target=buscar();
+      if(!target){renderTodo();return mostrarToast('El aviso ya no está disponible.');}
+      abrirModalConfirmacion('¿Eliminar Aviso?',`"${capitalizarPalabras(target.concepto)}"${esRecurrenteHA(target)?' y todas sus repeticiones':''} se enviará a la papelera (30 días). Se cancelarán sus próximos recordatorios.`,async()=>{
+        const actual=buscar();if(!actual){renderTodo();return;}
+        const coincide=x=>mismoEventoHA(x,actual);
+        const relacionadas=(estadoApp.reglas||[]).filter(coincide);
+        const principal=origen==='reglas'?actual:(relacionadas[0]||actual);
+        agregarAPapeleraLocal(origen==='reglas'||relacionadas.length?'reglas':'avisos',principal);
+        for(const k of ['reglas','movimientos']){
+          estadoApp[k]=(estadoApp[k]||[]).filter(x=>{if(!coincide(x))return true;marcarEliminado(k,x.fila);return false;});
         }
-      );
+        if(relacionadas.some(r=>mismoIdHA(r.fila,reglaEditandoFila)))limpiarCamposAgenda();
+        animarSalidaYQuitar(btnEl,()=>renderTodo());
+        const guardado=await enviarAccionServidor({action:'eliminarAviso'});
+        if(guardado)mostrarToast('Aviso movido a papelera');
+      });
     }
 
     function renderPantry() {
@@ -5753,7 +5724,7 @@ function renderMovimientos() {
       const cont = document.getElementById('listaReglas');
       const resumenCard = document.getElementById('resumenAgenda');
       const resumenTexto = document.getElementById('textoResumenAgenda');
-      const lista = (estadoApp.reglas || []).filter(r => !estaEliminado('reglas', r) && (esRecurrenteHA(r) || !eventoEnAvisos(r))).map(r=>proyectarReglaHA(r));
+      const lista = (estadoApp.reglas || []).filter(r => !estaEliminado('reglas', r) && eventoActivoHA(r) && (esRecurrenteHA(r) || !eventoEnAvisos(r))).map(r=>proyectarReglaHA(r));
 
       if (resumenCard && resumenTexto) {
         if (lista.length > 0) {
@@ -5895,12 +5866,7 @@ function renderMovimientos() {
 
       const mes = fechaEvento.slice(0, 7);
       const fechaAviso = calcularFechaAvisoAutomatica(fechaEvento);
-      const keyConceptoBuscado = claveNormalizada(conceptoAnterior || concepto);
-      let mov = (estadoApp.movimientos || []).find(m =>
-        claveNormalizada(m.concepto) === keyConceptoBuscado &&
-        (!fechaEventoAnterior || String(m.fechaEvento || '').trim() === String(fechaEventoAnterior).trim()) &&
-        (!horaEventoAnterior || String(m.horaEvento || '').trim() === String(horaEventoAnterior).trim())
-      );
+      let mov = esEdicion ? (estadoApp.movimientos || []).find(m=>mismoEventoHA(m,{concepto:conceptoAnterior,fechaEvento:fechaEventoAnterior,horaEvento:horaEventoAnterior})) : null;
 
       if (mov) {
         mov.concepto = concepto;
@@ -7839,7 +7805,14 @@ module.exports = QRCode;
     /* Eventos recurrentes: la fecha original permanece como ancla. */
     function esRecurrenteHA(r){return ['semanal','mensual','anual'].includes(r.repeticion);}
     function etiquetaRepeticionHA(v){return ({semanal:'Cada semana',mensual:'Cada mes',anual:'Cada año'})[v]||'Una vez';}
-    function mismoEventoHA(a,b){return claveNormalizada(a.concepto)===claveNormalizada(b.concepto)&&String(a.fechaEvento||'')===String(b.fechaEvento||'')&&String(a.horaEvento||'')===String(b.horaEvento||'');}
+    function claveEventoHA(x){
+      const d=parsearFechaAFechaObj(x.fechaEvento),h=parsearHoraA24h(x.horaEvento);
+      return JSON.stringify([claveNormalizada(x.concepto),d?fechaObjAIso(d):String(x.fechaEvento||'').trim(),h?`${h.horas}:${h.minutos}`:String(x.horaEvento||'').trim().toLowerCase()]);
+    }
+    function mismoEventoHA(a,b){return claveEventoHA(a)===claveEventoHA(b);}
+    function eventoActivoHA(x){return String(x.activo||'').toUpperCase()!=='NO'&&!['completado','pagado','cancelado','eliminado'].includes(String(x.estado||'').toLowerCase());}
+    function mismoIdHA(a,b){return a!=null&&b!=null&&String(a)===String(b);}
+
     function proyectarReglaHA(r, ahora=new Date()){
       if(!esRecurrenteHA(r))return {...r};
       const base=parsearFechaAFechaObj(r.fechaEvento);if(!base)return {...r};
@@ -8339,6 +8312,7 @@ module.exports = QRCode;
     }
     function haTickVisible(volvio=false){
       if(document.hidden||!cuentaGoogle)return;
+      if(haNativeReady&&!haNativeFlight&&haNativeRetry<3)haNativeSchedule();
       if(googleAccessToken&&googleTokenExpiresAt<=Date.now()+30000)haExpirarToken();
       if(haTokenValido()&&!haLocalError&&Date.now()>=haRetryAt){
         if(haPendiente&&!haSyncConflicto&&!haSyncJob)haProgramarSync(0);
@@ -8383,28 +8357,30 @@ module.exports = QRCode;
 
     // Local reminders: only generic labels and timestamps cross the native bridge.
     const HA_NATIVE_ORIGIN='android-app://hogarappv2.kevinarrezola80.workers.dev';
-    let haNativePort=null,haNativeNonce='',haNativeSnapshot=null,haNativeOwner='',haNativeTimer=null,haNativeAckTimer=null,haNativeReady=false,haNativeAllowed=false,haNativeLast='',haNativeSent='',haNativeSeq=0,haNativeAck=0,haNativeClearWait=null,haNativeBooted=false,haNativeSigningOut=false,haNativeSentSeq=0,haNativeTruncated=false,haNativeFormOwner=null;
+    let haNativePort=null,haNativeNonce='',haNativeSnapshot=null,haNativeOwner='',haNativeTimer=null,haNativeAckTimer=null,haNativeReady=false,haNativeAllowed=false,haNativeExact=null,haNativeLast='',haNativeSeq=0,haNativeAck=0,haNativeClearWait=null,haNativeSigningOut=false,haNativeFormOwner=null,haNativeFlight=null,haNativeRetry=0,haNativePlanDay='',haNativeLastSource='',haNativeCount=null,haNativeUiStatus='';
     const haNativeDefaults=()=>({agenda:false,finanzas:false,suscripciones:false,pendientes:false,despensa:false,dias:{}});
+    const haNativeKinds=['agenda','finanzas','suscripciones','pendientes','despensa'];
     function haNativePrefs(owner=cuentaGoogle?.email){try{const p=JSON.parse(localStorage.getItem('ha_native_prefs_v1:'+owner)||'{}');return {...haNativeDefaults(),...p,dias:p.dias||{}};}catch(_){return haNativeDefaults();}}
-    function haNativeStatus(s){const e=haEl('haNativeEstado');if(e)e.textContent=s;}
-    function haNativeRender(){const owner=cuentaGoogle?.email,p=haNativePrefs(owner),reload=haNativeFormOwner!==owner;haNativeFormOwner=owner;for(const k of ['agenda','finanzas','suscripciones','pendientes','despensa']){const el=haEl('haNative_'+k);el.checked=p[k]===true;el.disabled=!owner||!haNativeReady;}
-      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id);if(el&&reload)el.value=p.dias[id]||'';if(el)el.disabled=!owner||!haNativeReady||!p.suscripciones;}
-      haEl('haNativeTest').disabled=!owner||!haNativeReady||!haNativeAllowed;
-      haEl('haNativeApply').disabled=!owner||!haNativeReady;
-      haEl('haNativeCalendarWarning').hidden=haNativeSnapshot?.calendarEnabled!=='si';
+    function haNativeStatus(s){haNativeUiStatus=s;for(const id of ['haNativeEstado','haAvisosAndroid']){const el=haEl(id);if(el)el.textContent=s;}}
+    function haNativeRender(){const owner=cuentaGoogle?.email,p=haNativePrefs(owner),reload=haNativeFormOwner!==owner;haNativeFormOwner=owner;
+      for(const k of haNativeKinds){const el=haEl('haNative_'+k);el.checked=p[k]===true;el.disabled=!owner;}
+      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id);if(el&&reload)el.value=p.dias[id]||'';if(el)el.disabled=!owner||!p.suscripciones;}
+      haEl('haNativeCalendarWarning').hidden=(haNativeSnapshot||estadoApp)?.calendarEnabled!=='si';
+      if(haEl('haAvisosAndroid'))haEl('haAvisosAndroid').textContent=haNativeUiStatus;
     }
-    function haNativeSavePrefs(){if(!cuentaGoogle||!haNativeReady)return;const p=haNativeDefaults();for(const k of ['agenda','finanzas','suscripciones','pendientes','despensa'])p[k]=haEl('haNative_'+k).checked;
-      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id),n=Number(el.value);if(el.value&&(!Number.isInteger(n)||n<1||n>31)){mostrarToast('El día de renovación debe ser del 1 al 31.');return;}if(n)p.dias[id]=n;}
-      try{localStorage.setItem('ha_native_prefs_v1:'+cuentaGoogle.email,JSON.stringify(p));}catch(_){mostrarToast('No se pudo guardar la configuración.');return;}haNativeRender();haNativeLast='';haNativeSchedule(true);
+    function haNativeSavePrefs(){if(!cuentaGoogle)return;const p=haNativeDefaults();for(const k of haNativeKinds)p[k]=haEl('haNative_'+k).checked;
+      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id),n=Number(el.value);if(el.value&&(!Number.isInteger(n)||n<1||n>31)){mostrarToast('El día de renovación debe ser del 1 al 31.');haNativeFormOwner=null;haNativeRender();return;}if(n)p.dias[id]=n;}
+      try{localStorage.setItem('ha_native_prefs_v1:'+cuentaGoogle.email,JSON.stringify(p));}catch(_){mostrarToast('No se pudo guardar la configuración.');haNativeFormOwner=null;haNativeRender();return;}
+      haNativeRender();haNativeSchedule();
     }
     function haNativeBuild(st,p,now=new Date()){
-      const start=now.getTime(),end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+90,23,59,59).getTime();const slots=new Map();
-      function add(kind,d){const at=d.getTime();if(!Number.isFinite(at)||at<=start||at>end)return;const key=kind+':'+at;slots.set(key,{kind,at,count:(slots.get(key)?.count||0)+1});}
+      const start=now.getTime(),end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+90,23,59,59).getTime();const slots=new Map(),recent=new Map();
+      function add(kind,d){const at=d.getTime();if(!Number.isFinite(at)||at<start-7200000||at>end)return;const map=at<=start?recent:slots;const key=kind+':'+at;map.set(key,{kind,at,count:(map.get(key)?.count||0)+1});}
       function day(d,n=0,h=9,m=0){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,h,m,0,0);}
       function occurrence(base,rep,i){if(rep==='semanal')return day(base,7*i,12);if(rep==='mensual'||rep==='anual'){const d=new Date(base.getFullYear(),base.getMonth()+i*(rep==='anual'?12:1),1,12);d.setDate(Math.min(base.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d;}return base;}
       if(p.agenda&&st.calendarEnabled!=='si'){
-        const seen=new Set();const allRules=st.reglas||[],rules=allRules.filter(r=>r.activo!=='NO'&&r.concepto);for(const r of [...rules,...(st.movimientos||[]).filter(m=>m.estado!=='Completado'&&m.estado!=='Pagado'&&!allRules.some(r=>mismoEventoHA(m,r)))]){
-          const base=parsearFechaAFechaObj(r.fechaEvento);if(!base)continue;const h=parsearHoraA24h(r.horaEvento),rep=r.repeticion;const sig=JSON.stringify([String(r.concepto).trim().toLowerCase(),fechaObjAIso(base),r.horaEvento||'',rep||'']);if(seen.has(sig))continue;seen.add(sig);
+        const seen=new Set();const allRules=st.reglas||[],rules=allRules.filter(r=>eventoActivoHA(r)&&r.concepto);for(const r of [...rules,...(st.movimientos||[]).filter(m=>eventoActivoHA(m)&&!allRules.some(r=>mismoEventoHA(m,r)))]){
+          const base=parsearFechaAFechaObj(r.fechaEvento);if(!base)continue;const h=parsearHoraA24h(r.horaEvento),rep=r.repeticion;const sig=JSON.stringify([claveEventoHA(r),rep||'ninguna']);if(seen.has(sig))continue;seen.add(sig);
           const monthDiff=(now.getFullYear()-base.getFullYear())*12+now.getMonth()-base.getMonth();let i=rep==='semanal'?Math.max(0,Math.floor((start-base.getTime())/604800000)-1):rep==='mensual'?Math.max(0,monthDiff-1):rep==='anual'?Math.max(0,Math.floor(monthDiff/12)-1):0;
           for(let k=0;k<110;k++,i++){const d=occurrence(base,rep,i);if(d.getTime()>end+4*86400000)break;for(const n of [-3,-1,0])add('agenda',day(d,n,h?h.horas:9,h?h.minutos:0));if(h)add('agenda',new Date(day(d,0,h.horas,h.minutos).getTime()-3600000));if(!['semanal','mensual','anual'].includes(rep))break;}
         }
@@ -8412,55 +8388,74 @@ module.exports = QRCode;
       if(p.finanzas)for(const x of st.finanzas||[]){if(x.tipo!=='servicio'||x.estado!=='pendiente')continue;const d=parsearFechaAFechaObj(x.fecha);if(d)for(const n of [-3,-1,0])add('finanzas',day(d,n));}
       if(p.suscripciones)for(const [id] of HA_STREAM_PLATFORMS){const n=Number(p.dias[id]);if(!Number.isInteger(n)||n<1||n>31)continue;for(let m=0;m<5;m++){const d=new Date(now.getFullYear(),now.getMonth()+m,1,12);d.setDate(Math.min(n,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));for(const off of [-1,0])add('suscripciones',day(d,off));}}
       const pending=(st.pendientes||[]).some(x=>!['completado','hecho','realizado','si'].includes(String(x.estado||'').toLowerCase()));const shopping=normalizarListaDespensa(st.despensa).some(x=>x.estado==='Pendiente');
-      for(let i=0;i<=90;i++){const d=day(now,i);if(p.pendientes&&pending)add('pendientes',d);if(p.despensa&&shopping&&d.getDay()===0)add('despensa',d);}
-      const all=[...slots.values()].sort((a,b)=>a.at-b.at||a.kind.localeCompare(b.kind));return {alerts:all.slice(0,500),truncated:all.length>500};
+      for(let i=-1;i<=90;i++){const d=day(now,i);if(p.pendientes&&pending)add('pendientes',d);if(p.despensa&&shopping&&d.getDay()===0)add('despensa',d);}
+      const all=[...slots.values()].sort((a,b)=>a.at-b.at||a.kind.localeCompare(b.kind));return {alerts:all.slice(0,500),keepDue:[...recent.values()].slice(0,500),truncated:all.length>500};
     }
-    function haNativeSend(type,extra={}){if(!haNativePort||!haNativeReady)return 0;const seq=++haNativeSeq;try{haNativePort.postMessage(JSON.stringify({v:1,nonce:haNativeNonce,type,seq,...extra}));return seq;}catch(_){haNativeReady=false;haNativeStatus('Canal desconectado. Vuelve a abrir HogarApp.');haNativeRender();return 0;}}
-    function haNativeSchedule(force=false){clearTimeout(haNativeTimer);if(haNativeSigningOut||!haNativeReady||!haNativeSnapshot||haNativeOwner!==cuentaGoogle?.email)return;
-      haNativeTimer=setTimeout(()=>{if(haNativeSigningOut||!haNativeReady||haNativeOwner!==cuentaGoogle?.email)return;const plan=haNativeBuild(haNativeSnapshot,haNativePrefs());const sig=JSON.stringify(plan.alerts);if(!force&&sig===haNativeLast)return;haNativeSent=sig;const seq=haNativeSend('replace',{alerts:plan.alerts});if(!seq)return;haNativeSentSeq=seq;haNativeTruncated=plan.truncated;haNativeStatus('Programando recordatorios en Android…'+(plan.truncated?' Se alcanzó el límite de 500.':''));clearTimeout(haNativeAckTimer);haNativeAckTimer=setTimeout(()=>{if(haNativeAck<seq)haNativeStatus('Android no confirmó el guardado. Pulsa Aplicar de nuevo.');},8000);},force?0:350);
+    function haNativeSend(type,extra={}){if(!haNativePort||!haNativeReady)return 0;const seq=++haNativeSeq;try{haNativePort.postMessage(JSON.stringify({v:1,nonce:haNativeNonce,type,seq,...extra}));return seq;}catch(_){haNativeReady=false;haNativeStatus('Recordatorios pendientes de sincronizar con Android. Abre HogarApp desde su icono.');haNativeRender();return 0;}}
+    function haNativeSource(st,p){return JSON.stringify([st.reglas,st.movimientos,st.finanzas,(st.pendientes||[]).map(x=>x.estado),(st.despensa||[]).map(x=>x.estado),st.calendarEnabled,p]);}
+    function haNativeSummary(count,truncated=false){return `${count} ${count===1?'aviso programado':'avisos programados'} en Android · ${!haNativeAllowed?'permite notificaciones en Ajustes':haNativeExact===false?'permite alarmas exactas para mayor puntualidad':haNativeExact===true?'alarmas exactas permitidas':'notificaciones permitidas'}.${truncated?' Límite de 500 avisos alcanzado.':''}`;}
+    function haNativeSchedule(force=false){
+      clearTimeout(haNativeTimer);
+      if(haNativeSigningOut||!haNativeSnapshot||haNativeOwner!==cuentaGoogle?.email)return;
+      const p=haNativePrefs(),source=haNativeSource(haNativeSnapshot,p),today=haHoy();
+      if(!haNativeReady){haNativeStatus('Preferencias guardadas. Recordatorios pendientes de conexión con Android.');return;}
+      // Do not replace an unchanged queue just because an alarm has become due.
+      if(!force&&source===haNativeLastSource&&today===haNativePlanDay&&!haNativeFlight)return;
+      const plan=haNativeBuild(haNativeSnapshot,p),sig=JSON.stringify([plan.alerts,plan.keepDue]);
+      if(haNativeFlight&&haNativeFlight.sig===sig&&haNativeFlight.source===source&&!force)return;
+      if(!force&&!haNativeFlight&&sig===haNativeLast&&today===haNativePlanDay){haNativeLastSource=source;if(haNativeCount!==null)haNativeStatus(haNativeSummary(haNativeCount,plan.truncated));return;}
+      const seq=haNativeSend('replace',{alerts:plan.alerts,keepDue:plan.keepDue});if(!seq)return;
+      haNativeFlight={seq,sig,source,today,truncated:plan.truncated};
+      haNativeStatus('Guardando recordatorios automáticamente en Android…');
+      clearTimeout(haNativeAckTimer);
+      haNativeAckTimer=setTimeout(()=>{if(haNativeFlight?.seq!==seq)return;haNativeFlight=null;haNativeStatus('Android todavía no confirmó los avisos. Se reintentará automáticamente.');haNativeRetryLater();},8000);
     }
-    function haNativeCapture(owner,st){haNativeOwner=owner;haNativeSnapshot=st;haNativeSchedule();}
-    async function haNativeClear(){clearTimeout(haNativeTimer);if(!haNativeReady)return !haNativeOwner||!Object.values(haNativePrefs(haNativeOwner)).some(x=>x===true);return new Promise(resolve=>{const seq=haNativeSend('clear');if(!seq)return resolve(false);const timer=setTimeout(()=>{haNativeClearWait=null;resolve(false);},5000);haNativeClearWait={seq,done:ok=>{clearTimeout(timer);haNativeClearWait=null;resolve(ok);}};});}
-    function haNativeTest(){if(haNativeSend('test'))haNativeStatus('Solicitando notificación de prueba…');}
-    function haNativeMessage(raw){let m;try{m=JSON.parse(raw);}catch(_){window.haBridgeDiagNote('Respuesta: JSON inválido.');return;}if(m.v!==1||m.nonce!==haNativeNonce){window.haBridgeDiagNote('Respuesta rechazada: versión o nonce no coincide.');return;}
-      if(m.type==='ready'){window.haBridgeDiagNote('READY recibido. Permiso: '+(m.allowed===true));if(haNativeReady)return;haNativeReady=true;haNativeAllowed=m.allowed===true;haNativeLast='';haNativeStatus(haNativeAllowed?'Android conectado. Configura tus recordatorios.':'Permite las notificaciones de HogarApp en Ajustes de Android.');haNativeRender();if(haNativeBooted&&!cuentaGoogle)haNativeSend('clear');else haNativeSchedule(true);}
-      if(m.type==='ack'&&Number.isInteger(m.seq)&&m.seq>=haNativeAck){haNativeAck=m.seq;haNativeAllowed=m.allowed===true;clearTimeout(haNativeAckTimer);if(haNativeClearWait?.seq===m.seq)haNativeClearWait.done(m.ok===true);if(m.ok&&m.action==='replace'&&m.seq===haNativeSentSeq)haNativeLast=haNativeSent;haNativeStatus(m.ok?(m.action==='test'?'Prueba programada. Puede demorarse por Android.':m.action==='clear'?'Recordatorios cancelados.':`${m.count} avisos programados · ${m.allowed?'notificaciones permitidas':'permiso de Android pendiente'}.${haNativeTruncated?' Límite de 500 avisos alcanzado.':''}`):'Android no pudo programar los avisos.');haNativeRender();}
+    function haNativeRetryLater(){clearTimeout(haNativeTimer);if(haNativeSigningOut||!haNativeReady||haNativeRetry>=3)return;haNativeTimer=setTimeout(()=>{if(!document.hidden){haNativeRetry++;haNativeSchedule(true);}},1500*(haNativeRetry+1));}
+    function haNativeCapture(owner,st){if(owner!==cuentaGoogle?.email)return;haNativeOwner=owner;haNativeSnapshot=st;haNativeRetry=0;haNativeSchedule();}
+    async function haNativeClear(){clearTimeout(haNativeTimer);clearTimeout(haNativeAckTimer);haNativeFlight=null;if(!haNativeReady)return !haNativeOwner||!haNativeKinds.some(k=>haNativePrefs(haNativeOwner)[k]===true);return new Promise(resolve=>{const seq=haNativeSend('clear');if(!seq)return resolve(false);const timer=setTimeout(()=>{haNativeClearWait=null;resolve(false);},5000);haNativeClearWait={seq,done:ok=>{clearTimeout(timer);haNativeClearWait=null;resolve(ok);}};});}
+    function haNativeMessage(raw){let m;try{m=JSON.parse(raw);}catch(_){return;}if(!m||m.v!==1||m.nonce!==haNativeNonce)return;
+      if(m.type==='ready'){
+        if(haNativeReady)return;haNativeReady=true;haNativeAllowed=m.allowed===true;haNativeExact=typeof m.exactAllowed==='boolean'?m.exactAllowed:null;haNativeLast='';haNativeLastSource='';haNativeRetry=0;
+        haNativeStatus(haNativeAllowed?'Android conectado. Los recordatorios se guardan automáticamente.':'Permite las notificaciones de HogarApp en Ajustes de Android.');haNativeRender();
+        // A failed offline cache read is NOT a sign-out. Preserve the native queue.
+        if(haNativeSnapshot&&haNativeOwner===cuentaGoogle?.email)haNativeSchedule(true);
+        return;
+      }
+      if(m.type!=='ack'||!Number.isInteger(m.seq))return;
+      haNativeAck=Math.max(haNativeAck,m.seq);haNativeAllowed=m.allowed===true;if(typeof m.exactAllowed==='boolean')haNativeExact=m.exactAllowed;
+      if(m.action==='clear'){if(haNativeClearWait?.seq===m.seq)haNativeClearWait.done(m.ok===true);if(m.ok)haNativeStatus('Recordatorios cancelados.');return;}
+      if(m.action==='replace'&&haNativeFlight?.seq===m.seq){
+        clearTimeout(haNativeAckTimer);const sent=haNativeFlight;haNativeFlight=null;
+        if(m.ok===true){haNativeLast=sent.sig;haNativeLastSource=sent.source;haNativePlanDay=sent.today;haNativeCount=m.count;haNativeRetry=0;haNativeStatus(haNativeSummary(m.count,sent.truncated));}
+        else{haNativeStatus('No se pudieron programar los avisos. Se reintentará automáticamente.');haNativeRetryLater();}
+      }else if(m.action==='status'&&m.ok===true&&!haNativeFlight&&haNativeSnapshot&&haNativeLastSource===haNativeSource(haNativeSnapshot,haNativePrefs())){
+        haNativeCount=m.count;haNativeStatus(haNativeSummary(m.count));
+      }
+      haNativeRender();
     }
-    // Chrome entrega primero el puerto (normalmente con mensaje vacío) y después
-    // los mensajes nativos por ese mismo puerto. No aceptar mensajes de ventanas web.
     function haNativeReceivePort(e){
       if(e.origin!==HA_NATIVE_ORIGIN||!e.isTrusted||e.source!==null||!e.ports?.[0])return;
-      window.haBridgeDiagNote('Receptor principal: puerto aceptado.');
-      const port=e.ports[0];
-      if(port===haNativePort)return;
-      haNativePort?.close();haNativePort=port;haNativeNonce='';haNativeReady=false;
-      haNativeSeq=0;haNativeAck=0;haNativeLast='';clearTimeout(haNativeAckTimer);
-      haNativeStatus('Canal Android recibido. Verificando comunicación…');haNativeRender();
+      const port=e.ports[0];if(port===haNativePort)return;
+      haNativePort?.close();haNativePort=port;haNativeNonce='';haNativeReady=false;haNativeFlight=null;haNativeSeq=0;haNativeAck=0;haNativeLast='';haNativeLastSource='';clearTimeout(haNativeAckTimer);clearTimeout(haNativeTimer);
+      haNativeStatus('Conectando con Android…');haNativeRender();
       function receive(raw){
-        if(haNativePort!==port||typeof raw!=='string'){window.haBridgeDiagNote('Mensaje ignorado: puerto distinto o dato no textual.');return;}
-        if(raw==='')window.haBridgeDiagNote('Mensaje inicial vacío (esperado al abrir el puerto).');
-        let m;try{m=JSON.parse(raw);}catch(_){if(raw!=='')window.haBridgeDiagNote('Mensaje ignorado: JSON inválido.');return;}
-        if(!m||m.v!==1){window.haBridgeDiagNote('Mensaje ignorado: versión inválida.');return;}
+        if(haNativePort!==port||typeof raw!=='string')return;
+        let m;try{m=JSON.parse(raw);}catch(_){return;}if(!m||m.v!==1)return;
         if(m.type==='hogar-native-hello'){
-          if(!/^[a-f0-9-]{36}$/.test(m.nonce)|| (haNativeNonce&&haNativeNonce!==m.nonce)){window.haBridgeDiagNote('HELLO rechazado: nonce inválido o distinto.');return;}
-          haNativeNonce=m.nonce;
-          window.haBridgeDiagNote('HELLO nativo válido. Enviando respuesta.');
-          try{port.postMessage(JSON.stringify({v:1,type:'hello',nonce:haNativeNonce}));window.haBridgeDiagNote('Respuesta HELLO enviada.');}catch(err){window.haBridgeDiagNote('Error al enviar HELLO: '+err.name);throw err;}
+          if(!/^[a-f0-9-]{36}$/.test(m.nonce)||(haNativeNonce&&haNativeNonce!==m.nonce))return;
+          haNativeNonce=m.nonce;try{port.postMessage(JSON.stringify({v:1,type:'hello',nonce:haNativeNonce}));}catch(_){haNativeStatus('No se pudo conectar con Android.');}
         }else if(haNativeNonce)haNativeMessage(raw);
       }
-      port.onmessage=x=>receive(x.data);port.start();
-      receive(e.data);
+      port.onmessage=x=>receive(x.data);port.start();receive(e.data);
     }
     window.addEventListener('message',haNativeReceivePort);
-    window.haBridgeDiagNote('Receptor principal instalado.');
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&haNativeReady){haNativeRender();haNativeSend('status');haNativeSchedule();}});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&haNativeReady){haNativeRetry=0;haNativeRender();haNativeSend('status');haNativeSchedule();}});
 
     (async function init(){
       await inicioAnimacionArranque;limpiarAlmacenamientoObsoleto();limpiarParametroActualizacionUrl();instalarProteccionRetrocesoHA();
       actualizarEstadoConexionUI();generarMenuSemanalAleatorio(false);
       cargandoInicialActivo=false;cambiarTab('inicio',false);renderTodo(false);
       try{const owner=localStorage.getItem(HA_ACTIVE);if(owner){const cached=await haReadAccount(owner);if(cached)haRestaurarLocal(cached);}}catch(e){haLocalError=e.message;console.warn(e);}
-      haNativeBooted=true;if(haNativeReady&&!cuentaGoogle)haNativeSend('clear');
       if(!haLocalReady&&!navigator.onLine)mostrarModalAuth('Conéctate para descargar tus datos por primera vez.');
       if(navigator.onLine)haRestaurarAutorizacion();
       if(haLocalReady)ocultarModalAuth();
