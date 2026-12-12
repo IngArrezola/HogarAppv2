@@ -1988,7 +1988,7 @@
     .account-provider {display:flex;align-items:center;gap:7px;background:#111d30;border:1px solid #405268;border-radius:999px;padding:7px 12px;margin-top:8px;font-size:.8rem;}
     .account-storage > p {font-size:.87rem;line-height:1.6;color:#cbd5e1;margin:0;}
     .account-storage .account-status {margin-top:12px;padding:10px;background:#111d30;border-radius:10px;font-size:.77rem;overflow-wrap:anywhere;}
-    .account-storage .account-status:empty {display:none;}
+    .account-storage .account-status:empty, #haAvisosAndroid:empty {display:none;}
     .account-exit .btn {width:100%;min-height:48px;border-radius:12px;margin-top:14px;}
     #vista-tutorial .card {border-radius:17px;padding:16px;}
     #vista-tutorial .tutorial-intro {font-size:.84rem;line-height:1.6;}
@@ -2653,28 +2653,28 @@ main section.vista-animada {will-change:auto;}
         <div class="card account-storage" id="haNativeCard">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><strong class="card-title">Notificaciones De HogarApp</strong><p class="ui-description">Recordatorios locales de Android</p></div></div>
           <p id="haNativeEstado" class="account-status" role="status" aria-live="polite">Esperando conexión con Android. Abre HogarApp desde su icono.</p>
-          <p class="sub">Configuración por dispositivo. Solo se programan avisos genéricos, sin nombres de eventos, cuentas ni contraseñas. Tus preferencias se guardan automáticamente. Al guardar o eliminar un evento, sus avisos se actualizan en Android sin esperar a Google Drive. Se preparan los próximos 90 días.</p>
+          
 <label class="ha-native-option"><span><strong>Agenda</strong><small>3 días, 1 día, al llegar la fecha y 1 hora antes si tiene horario.</small></span><input type="checkbox" id="haNative_agenda" disabled onchange="haNativeSavePrefs()"></label>
-<label class="ha-native-option"><span><strong>Finanzas</strong><small>Servicios pendientes: 3 días, 1 día y el día del pago a las 9:00.</small></span><input type="checkbox" id="haNative_finanzas" disabled onchange="haNativeSavePrefs()"></label>
-<label class="ha-native-option"><span><strong>Suscripciones</strong><small>Renovaciones: el día anterior y el día indicado a las 9:00.</small></span><input type="checkbox" id="haNative_suscripciones" disabled onchange="haNativeSavePrefs()"></label>
-<label class="ha-native-option"><span><strong>Pendientes</strong><small>Resumen diario a las 9:00 si hay tareas.</small></span><input type="checkbox" id="haNative_pendientes" disabled onchange="haNativeSavePrefs()"></label>
-<label class="ha-native-option"><span><strong>Despensa</strong><small>Domingos a las 9:00 si hay productos pendientes.</small></span><input type="checkbox" id="haNative_despensa" disabled onchange="haNativeSavePrefs()"></label>
+<label class="ha-native-option"><span><strong>Finanzas</strong><small>Servicios pendientes: 3 días antes, 1 día antes y el día del pago a las 7:00 a. m.</small></span><input type="checkbox" id="haNative_finanzas" disabled onchange="haNativeSavePrefs()"></label>
+<label class="ha-native-option"><span><strong>Suscripciones</strong><small>Renovaciones: el día anterior y el día indicado a las 7:00 a. m.</small></span><input type="checkbox" id="haNative_suscripciones" disabled onchange="haNativeSavePrefs()"></label>
+<label class="ha-native-option"><span><strong>Pendientes</strong><small>Resumen diario a las 7:00 a. m. si hay tareas.</small></span><input type="checkbox" id="haNative_pendientes" disabled onchange="haNativeSavePrefs()"></label>
+<label class="ha-native-option"><span><strong>Despensa</strong><small>Sábados a las 7:00 a. m. si hay productos pendientes.</small></span><input type="checkbox" id="haNative_despensa" disabled onchange="haNativeSavePrefs()"></label>
 <p id="haNativeCalendarWarning" class="sub" hidden>Google Calendar está activado: los avisos locales de Agenda no se programan para evitar duplicados. Desactívalo y verifica que sus eventos se hayan retirado si quieres usar solo HogarApp.</p>
-<details><summary>Días de renovación de suscripciones</summary><p class="sub">Vacío = sin aviso. Si el mes es más corto, se usa su último día.</p><label class="ha-native-option"><span>ViX</span><input aria-label="Día de renovación ViX" type="number" min="1" max="31" step="1" id="haNativeDia_vix" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Netflix</span><input aria-label="Día de renovación Netflix" type="number" min="1" max="31" step="1" id="haNativeDia_netflix" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Disney+</span><input aria-label="Día de renovación Disney+" type="number" min="1" max="31" step="1" id="haNativeDia_disney" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Prime Video</span><input aria-label="Día de renovación Prime Video" type="number" min="1" max="31" step="1" id="haNativeDia_amazon" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Paramount+</span><input aria-label="Día de renovación Paramount+" type="number" min="1" max="31" step="1" id="haNativeDia_paramount" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Crunchyroll</span><input aria-label="Día de renovación Crunchyroll" type="number" min="1" max="31" step="1" id="haNativeDia_crunchyroll" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Apple TV</span><input aria-label="Día de renovación Apple TV" type="number" min="1" max="31" step="1" id="haNativeDia_apple" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label></details><p class="sub">Sonido y vibración: Ajustes de Android › Aplicaciones › HogarApp › Notificaciones. Para recibir avisos sin conexión, deben estar programados en Android antes de cerrar la aplicación. Permite alarmas exactas y revisa el ahorro de batería si se retrasan.</p></div>
+<details><summary>Días de renovación de suscripciones</summary><p class="sub">Vacío = sin aviso. Si el mes es más corto, se usa su último día.</p><label class="ha-native-option"><span>ViX</span><input aria-label="Día de renovación ViX" type="number" min="1" max="31" step="1" id="haNativeDia_vix" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Netflix</span><input aria-label="Día de renovación Netflix" type="number" min="1" max="31" step="1" id="haNativeDia_netflix" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Disney+</span><input aria-label="Día de renovación Disney+" type="number" min="1" max="31" step="1" id="haNativeDia_disney" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Prime Video</span><input aria-label="Día de renovación Prime Video" type="number" min="1" max="31" step="1" id="haNativeDia_amazon" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Paramount+</span><input aria-label="Día de renovación Paramount+" type="number" min="1" max="31" step="1" id="haNativeDia_paramount" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Crunchyroll</span><input aria-label="Día de renovación Crunchyroll" type="number" min="1" max="31" step="1" id="haNativeDia_crunchyroll" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label><label class="ha-native-option"><span>Apple TV</span><input aria-label="Día de renovación Apple TV" type="number" min="1" max="31" step="1" id="haNativeDia_apple" placeholder="Día" disabled onchange="haNativeSavePrefs()"></label></details></div>
         <div class="card account-storage">
-          <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Recordatorios fuera de HogarApp</p></div></div>
-          <p>Sincroniza tu agenda con un calendario exclusivo de HogarApp. Avisos 3 días antes, 1 día antes, el mismo día al inicio y 1 hora antes (si tiene horario).</p>
+          <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Sincronización de agenda</p></div></div>
+          <p>Sincroniza tus eventos con Google Calendar. Avisos 3 días y 1 día antes, al iniciar el evento y 1 hora antes si tiene horario.</p>
           <div class="field"><label for="haCalMetodo">Canal de recordatorios</label><select id="haCalMetodo" style="width:100%;min-height:44px;background:#111d30;color:#f8fafc;border:1px solid #475569;border-radius:10px;padding:9px"><option value="popup">Notificación de Google Calendario</option><option value="email">Correo electrónico</option></select></div>
           <p class="account-status" id="haCalEstado" role="status" aria-live="polite"></p>
           <div class="grupo-botones"><button type="button" id="haCalConectar" class="btn ha-account-action" onclick="conectarCalendarHA()">Activar y sincronizar</button><button type="button" id="haCalDesactivar" class="btn secondary hidden" onclick="desactivarCalendarHA()">Desactivar avisos</button></div>
-          <p class="sub">Los avisos dependen de la configuración de Google Calendar y de los permisos de notificaciones de Android.</p>
+          <p class="sub">Activa las notificaciones de Google Calendar en Android.</p>
         </div>
         <div class="card account-storage">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><div><strong class="card-title">Diagnóstico De HogarApp</strong><p class="ui-description">Estado y recuperación del sistema</p></div></div>
-          <p>Comprueba la copia local, la conexión, la integridad y la caché. No se envían contraseñas ni datos de diagnóstico a terceros.</p>
+          <p>Verifica el almacenamiento, la conexión y la integridad de tus datos.</p>
           <dl id="haDiagnosticoResultados" aria-live="polite"></dl>
           <div class="grupo-botones"><button class="btn" id="haDiagnosticoBoton" type="button" onclick="ejecutarDiagnosticoHA()">Ejecutar Diagnóstico</button><button class="btn secondary" type="button" onclick="descargarCopiaRotativaHA()">Descargar Copia Anterior</button></div>
-          <p class="sub" style="margin-top:10px">Hasta tres copias locales cifradas, con una separación mínima de 15 minutos. La descarga no incluye cuentas de streaming; puede contener claves Wi-Fi legibles.</p>
+          
         </div>
         <div class="card account-exit">
           <strong class="card-title">Sesión de la cuenta</strong>
@@ -2714,7 +2714,6 @@ main section.vista-animada {will-change:auto;}
       </section>
       <section id="vista-suscripciones" class="hidden">
         <div class="card ha-hero"><span class="ha-eyebrow">Entretenimiento</span><h2>Suscripciones</h2><p>Organiza tus cuentas de streaming en un solo lugar.</p></div>
-        <div class="card ha-stream-privacy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="m10 8 5 3-5 3zM8 21h8"/></svg><div><strong>Almacenamiento privado en Google Drive</strong><p class="sub">Las cuentas se guardan en el espacio privado de HogarApp en tu Google Drive y en una copia local cifrada. Puedes consultarlas sin conexión y sincronizarlas con otros dispositivos. Las claves no tienen cifrado adicional en Drive; protege tu cuenta de Google y tu sesión de HogarApp.</p></div></div>
         <div id="haStreamLista"></div>
       </section>
       <section id="vista-exportar" class="hidden">
@@ -8376,7 +8375,7 @@ module.exports = QRCode;
     function haNativeBuild(st,p,now=new Date()){
       const start=now.getTime(),end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+90,23,59,59).getTime();const slots=new Map(),recent=new Map();
       function add(kind,d){const at=d.getTime();if(!Number.isFinite(at)||at<start-7200000||at>end)return;const map=at<=start?recent:slots;const key=kind+':'+at;map.set(key,{kind,at,count:(map.get(key)?.count||0)+1});}
-      function day(d,n=0,h=9,m=0){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,h,m,0,0);}
+      function day(d,n=0,h=7,m=0){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,h,m,0,0);}
       function occurrence(base,rep,i){if(rep==='semanal')return day(base,7*i,12);if(rep==='mensual'||rep==='anual'){const d=new Date(base.getFullYear(),base.getMonth()+i*(rep==='anual'?12:1),1,12);d.setDate(Math.min(base.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d;}return base;}
       if(p.agenda&&st.calendarEnabled!=='si'){
         const seen=new Set();const allRules=st.reglas||[],rules=allRules.filter(r=>eventoActivoHA(r)&&r.concepto);for(const r of [...rules,...(st.movimientos||[]).filter(m=>eventoActivoHA(m)&&!allRules.some(r=>mismoEventoHA(m,r)))]){
@@ -8388,12 +8387,12 @@ module.exports = QRCode;
       if(p.finanzas)for(const x of st.finanzas||[]){if(x.tipo!=='servicio'||x.estado!=='pendiente')continue;const d=parsearFechaAFechaObj(x.fecha);if(d)for(const n of [-3,-1,0])add('finanzas',day(d,n));}
       if(p.suscripciones)for(const [id] of HA_STREAM_PLATFORMS){const n=Number(p.dias[id]);if(!Number.isInteger(n)||n<1||n>31)continue;for(let m=0;m<5;m++){const d=new Date(now.getFullYear(),now.getMonth()+m,1,12);d.setDate(Math.min(n,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));for(const off of [-1,0])add('suscripciones',day(d,off));}}
       const pending=(st.pendientes||[]).some(x=>!['completado','hecho','realizado','si'].includes(String(x.estado||'').toLowerCase()));const shopping=normalizarListaDespensa(st.despensa).some(x=>x.estado==='Pendiente');
-      for(let i=-1;i<=90;i++){const d=day(now,i);if(p.pendientes&&pending)add('pendientes',d);if(p.despensa&&shopping&&d.getDay()===0)add('despensa',d);}
+      for(let i=-1;i<=90;i++){const d=day(now,i);if(p.pendientes&&pending)add('pendientes',d);if(p.despensa&&shopping&&d.getDay()===6)add('despensa',d);}
       const all=[...slots.values()].sort((a,b)=>a.at-b.at||a.kind.localeCompare(b.kind));return {alerts:all.slice(0,500),keepDue:[...recent.values()].slice(0,500),truncated:all.length>500};
     }
     function haNativeSend(type,extra={}){if(!haNativePort||!haNativeReady)return 0;const seq=++haNativeSeq;try{haNativePort.postMessage(JSON.stringify({v:1,nonce:haNativeNonce,type,seq,...extra}));return seq;}catch(_){haNativeReady=false;haNativeStatus('Recordatorios pendientes de sincronizar con Android. Abre HogarApp desde su icono.');haNativeRender();return 0;}}
     function haNativeSource(st,p){return JSON.stringify([st.reglas,st.movimientos,st.finanzas,(st.pendientes||[]).map(x=>x.estado),(st.despensa||[]).map(x=>x.estado),st.calendarEnabled,p]);}
-    function haNativeSummary(count,truncated=false){return `${count} ${count===1?'aviso programado':'avisos programados'} en Android · ${!haNativeAllowed?'permite notificaciones en Ajustes':haNativeExact===false?'permite alarmas exactas para mayor puntualidad':haNativeExact===true?'alarmas exactas permitidas':'notificaciones permitidas'}.${truncated?' Límite de 500 avisos alcanzado.':''}`;}
+    function haNativeSummary(count,truncated=false){return [!haNativeAllowed?'Activa las notificaciones en Ajustes.':haNativeExact===false?'Permite alarmas exactas en Ajustes.':'',truncated?'Límite de recordatorios alcanzado.':''].filter(Boolean).join(' ');}
     function haNativeSchedule(force=false){
       clearTimeout(haNativeTimer);
       if(haNativeSigningOut||!haNativeSnapshot||haNativeOwner!==cuentaGoogle?.email)return;
@@ -8416,14 +8415,14 @@ module.exports = QRCode;
     function haNativeMessage(raw){let m;try{m=JSON.parse(raw);}catch(_){return;}if(!m||m.v!==1||m.nonce!==haNativeNonce)return;
       if(m.type==='ready'){
         if(haNativeReady)return;haNativeReady=true;haNativeAllowed=m.allowed===true;haNativeExact=typeof m.exactAllowed==='boolean'?m.exactAllowed:null;haNativeLast='';haNativeLastSource='';haNativeRetry=0;
-        haNativeStatus(haNativeAllowed?'Android conectado. Los recordatorios se guardan automáticamente.':'Permite las notificaciones de HogarApp en Ajustes de Android.');haNativeRender();
+        haNativeStatus(haNativeAllowed?(haNativeExact===false?'Permite alarmas exactas en Ajustes.':''):'Activa las notificaciones en Ajustes.');haNativeRender();
         // A failed offline cache read is NOT a sign-out. Preserve the native queue.
         if(haNativeSnapshot&&haNativeOwner===cuentaGoogle?.email)haNativeSchedule(true);
         return;
       }
       if(m.type!=='ack'||!Number.isInteger(m.seq))return;
       haNativeAck=Math.max(haNativeAck,m.seq);haNativeAllowed=m.allowed===true;if(typeof m.exactAllowed==='boolean')haNativeExact=m.exactAllowed;
-      if(m.action==='clear'){if(haNativeClearWait?.seq===m.seq)haNativeClearWait.done(m.ok===true);if(m.ok)haNativeStatus('Recordatorios cancelados.');return;}
+      if(m.action==='clear'){if(haNativeClearWait?.seq===m.seq)haNativeClearWait.done(m.ok===true);if(m.ok)haNativeStatus('');return;}
       if(m.action==='replace'&&haNativeFlight?.seq===m.seq){
         clearTimeout(haNativeAckTimer);const sent=haNativeFlight;haNativeFlight=null;
         if(m.ok===true){haNativeLast=sent.sig;haNativeLastSource=sent.source;haNativePlanDay=sent.today;haNativeCount=m.count;haNativeRetry=0;haNativeStatus(haNativeSummary(m.count,sent.truncated));}
