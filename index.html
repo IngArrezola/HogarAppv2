@@ -2164,12 +2164,20 @@ main section.vista-animada {will-change:auto;}
     .ha-native-time-label {flex:1 1 120px;min-width:0;color:var(--text-secondary);font-size:var(--fs-xs);overflow-wrap:anywhere;}
     #haNativeCard .ha-native-clock {width:auto;max-width:100%;min-height:44px;margin:0;flex:0 0 auto;white-space:normal;font-size:var(--fs-sm);padding:8px 12px;}
     .ha-native-clock svg {flex:none;}
-    #haNativeCard .ha-renewal-row {flex-wrap:wrap;cursor:default;gap:8px;}
-    .ha-renewal-row > label {flex:1 1 76px;overflow-wrap:anywhere;}
-    .ha-renewal-controls {display:flex;align-items:center;gap:6px;flex:0 1 176px;max-width:100%;min-width:0;}
-    #haNativeCard .ha-renewal-controls input[type=date] {width:0;flex:1 1 0;min-width:0;min-height:44px;padding:7px 5px;font-size:var(--fs-sm);}
-    #haNativeCard .ha-renewal-clear {width:32px;min-width:32px;min-height:44px;flex:none;margin:0;padding:0;font-size:1.15rem;}
+    #haNativeCard .ha-renewal-row {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;cursor:default;padding:12px 0;}
+    #haNativeCard .ha-renewal-row > label {font-weight:650;color:var(--text);overflow-wrap:anywhere;}
+    #haNativeCard .ha-renewal-controls {display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;width:100%;}
+    #vista-cuenta #haNativeCard .ha-renewal-controls .ha-renewal-date {width:100%;min-width:0;min-height:46px;margin:0;justify-content:space-between;padding:10px 12px;background:var(--bg);font-size:var(--fs-sm);text-align:left;}
+    #haNativeCard .ha-renewal-date span {flex:1;min-width:0;overflow-wrap:anywhere;}
+    #haNativeCard .ha-renewal-date[data-empty="true"] span {color:var(--muted);font-weight:500;}
+    #haNativeCard .ha-renewal-date svg {flex:none;color:var(--info);}
+    #vista-cuenta #haNativeCard .ha-renewal-controls .ha-renewal-clear {width:44px;min-width:44px;min-height:44px;margin:0;padding:0;font-size:1.1rem;}
     #haNativeCard .ha-renewal-clear:disabled {opacity:.35;}
+    #haRenewalDialog {width:min(92vw,360px);max-width:calc(100vw - 24px);max-height:85dvh;overflow:auto;border:1px solid #475569;border-radius:16px;padding:16px;background:var(--card);color:var(--text);}
+    #haRenewalDialog::backdrop {background:#080e19cc;}
+    #haRenewalDialog .ha-renewal-grid {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr);gap:6px;margin:16px 0;}
+    #haRenewalDialog .ha-renewal-grid select {width:100%;min-width:0;min-height:44px;padding:7px 4px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:inherit;}
+    #haRenewalDialog .ha-renewal-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;}
     #clockPopover {max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;}
     #clockPopover .clock-header {gap:8px;flex-wrap:wrap;}
     #clockPopover .clock-display {white-space:nowrap;max-width:100%;}
@@ -2462,6 +2470,15 @@ main section.vista-animada {will-change:auto;}
     </div>
   </div>
 
+  <dialog id="haRenewalDialog" aria-labelledby="haRenewalTitle" onclose="haNativeRenewalTarget=null">
+    <strong class="card-title" id="haRenewalTitle">Fecha de Renovación</strong>
+    <div class="ha-renewal-grid">
+      <div class="field"><label for="haRenewalDay">Día</label><select id="haRenewalDay"></select></div>
+      <div class="field"><label for="haRenewalMonth">Mes</label><select id="haRenewalMonth" onchange="haNativeRenewalDays()"></select></div>
+      <div class="field"><label for="haRenewalYear">Año</label><select id="haRenewalYear" onchange="haNativeRenewalDays()"></select></div>
+    </div>
+    <div class="ha-renewal-actions"><button type="button" class="btn secondary" onclick="haEl('haRenewalDialog').close()">Cancelar</button><button type="button" class="btn" onclick="haNativeConfirmRenewal()">Guardar Fecha</button></div>
+  </dialog>
   <div id="calendarPopover" class="picker-popover" role="dialog" aria-label="Seleccionar fecha" onclick="event.stopPropagation()">
     <div class="cal-header">
       <button type="button" class="cal-nav-btn" aria-label="Mes anterior" onclick="cambiarMesCalendario(-1)">‹</button>
@@ -2688,8 +2705,8 @@ main section.vista-animada {will-change:auto;}
 <label class="ha-native-option"><span><strong>Suscripciones</strong><small>El día anterior y el día de renovación.</small></span><input type="checkbox" id="haNative_suscripciones" disabled onchange="haNativeSavePrefs('suscripciones',this.checked)"></label><div class="ha-native-time hidden" id="haNativeFilaHora_suscripciones"><span class="ha-native-time-label">Hora del recordatorio</span><button type="button" class="btn secondary ha-native-clock" id="haNativeHora_suscripciones" aria-label="Elegir hora de suscripciones" aria-haspopup="dialog" disabled onclick="haNativeOpenClock(event,'suscripciones')"><span id="haNativeHoraTexto_suscripciones">Elegir hora</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
 <label class="ha-native-option"><span><strong>Pendientes</strong><small>Resumen diario si hay tareas.</small></span><input type="checkbox" id="haNative_pendientes" disabled onchange="haNativeSavePrefs('pendientes',this.checked)"></label><div class="ha-native-time hidden" id="haNativeFilaHora_pendientes"><span class="ha-native-time-label">Hora del recordatorio</span><button type="button" class="btn secondary ha-native-clock" id="haNativeHora_pendientes" aria-label="Elegir hora de pendientes" aria-haspopup="dialog" disabled onclick="haNativeOpenClock(event,'pendientes')"><span id="haNativeHoraTexto_pendientes">Elegir hora</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
 <label class="ha-native-option"><span><strong>Despensa</strong><small>Sábados si hay productos pendientes.</small></span><input type="checkbox" id="haNative_despensa" disabled onchange="haNativeSavePrefs('despensa',this.checked)"></label><div class="ha-native-time hidden" id="haNativeFilaHora_despensa"><span class="ha-native-time-label">Hora del recordatorio</span><button type="button" class="btn secondary ha-native-clock" id="haNativeHora_despensa" aria-label="Elegir hora de despensa" aria-haspopup="dialog" disabled onclick="haNativeOpenClock(event,'despensa')"><span id="haNativeHoraTexto_despensa">Elegir hora</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
-<p id="haNativeCalendarWarning" class="sub" hidden>Google Calendar está activado: los avisos locales de Agenda no se programan para evitar duplicados. Desactívalo y verifica que sus eventos se hayan retirado si quieres usar solo HogarApp.</p>
-<details><summary>Fechas de renovación de suscripciones</summary><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_vix">ViX</label><div class="ha-renewal-controls"><input aria-label="Fecha de renovación ViX" type="date" min="1900-01-01" max="9999-12-31" id="haNativeDia_vix" disabled onchange="haNativeSaveDay('vix',this)"><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_vix" aria-label="Quitar fecha de ViX" title="Quitar fecha" disabled onclick="haNativeClearDate('vix')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_netflix">Netflix</label><div class="ha-renewal-controls"><input aria-label="Fecha de renovación Netflix" type="date" min="1900-01-01" max="9999-12-31" id="haNativeDia_netflix" disabled onchange="haNativeSaveDay('netflix',this)"><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_netflix" aria-label="Quitar fecha de Netflix" title="Quitar fecha" disabled onclick="haNativeClearDate('netflix')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_disney">Disney+</label><div class="ha-renewal-controls"><input aria-label="Fecha de renovación Disney+" type="date" min="1900-01-01" max="9999-12-31" id="haNativeDia_disney" disabled onchange="haNativeSaveDay('disney',this)"><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_disney" aria-label="Quitar fecha de Disney+" title="Quitar fecha" disabled onclick="haNativeClearDate('disney')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_amazon">Prime Video</label><div class="ha-renewal-controls"><input aria-label="Fecha de renovación Prime Video" type="date" min="1900-01-01" max="9999-12-31" id="haNativeDia_amazon" disabled onchange="haNativeSaveDay('amazon',this)"><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_amazon" aria-label="Quitar fecha de Prime Video" title="Quitar fecha" disabled onclick="haNativeClearDate('amazon')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_paramount">Paramount+</label><div class="ha-renewal-controls"><input aria-label="Fecha de renovación Paramount+" type="date" min="1900-01-01" max="9999-12-31" id="haNativeDia_paramount" disabled onchange="haNativeSaveDay('paramount',this)"><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_paramount" aria-label="Quitar fecha de Paramount+" title="Quitar fecha" disabled onclick="haNativeClearDate('paramount')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_crunchyroll">Crunchyroll</label><div class="ha-renewal-controls"><input aria-label="Fecha de renovación Crunchyroll" type="date" min="1900-01-01" max="9999-12-31" id="haNativeDia_crunchyroll" disabled onchange="haNativeSaveDay('crunchyroll',this)"><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_crunchyroll" aria-label="Quitar fecha de Crunchyroll" title="Quitar fecha" disabled onclick="haNativeClearDate('crunchyroll')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_apple">Apple TV</label><div class="ha-renewal-controls"><input aria-label="Fecha de renovación Apple TV" type="date" min="1900-01-01" max="9999-12-31" id="haNativeDia_apple" disabled onchange="haNativeSaveDay('apple',this)"><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_apple" aria-label="Quitar fecha de Apple TV" title="Quitar fecha" disabled onclick="haNativeClearDate('apple')">×</button></div></div></details></div>
+<p id="haNativeCalendarWarning" class="sub" hidden>Google Calendar también está activo; puedes recibir avisos de ambas aplicaciones.</p>
+<details><summary>Renovación de Suscripciones</summary><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_vix">ViX</label><div class="ha-renewal-controls"><button type="button" class="btn secondary ha-renewal-date" id="haNativeDia_vix" aria-label="Fecha de renovación ViX" aria-haspopup="dialog" data-empty="true" disabled onclick="haNativeOpenRenewal('vix')"><span id="haNativeFechaTexto_vix">Seleccionar Fecha</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_vix" aria-label="Quitar fecha de ViX" title="Quitar fecha" disabled onclick="haNativeClearDate('vix')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_netflix">Netflix</label><div class="ha-renewal-controls"><button type="button" class="btn secondary ha-renewal-date" id="haNativeDia_netflix" aria-label="Fecha de renovación Netflix" aria-haspopup="dialog" data-empty="true" disabled onclick="haNativeOpenRenewal('netflix')"><span id="haNativeFechaTexto_netflix">Seleccionar Fecha</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_netflix" aria-label="Quitar fecha de Netflix" title="Quitar fecha" disabled onclick="haNativeClearDate('netflix')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_disney">Disney+</label><div class="ha-renewal-controls"><button type="button" class="btn secondary ha-renewal-date" id="haNativeDia_disney" aria-label="Fecha de renovación Disney+" aria-haspopup="dialog" data-empty="true" disabled onclick="haNativeOpenRenewal('disney')"><span id="haNativeFechaTexto_disney">Seleccionar Fecha</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_disney" aria-label="Quitar fecha de Disney+" title="Quitar fecha" disabled onclick="haNativeClearDate('disney')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_amazon">Prime Video</label><div class="ha-renewal-controls"><button type="button" class="btn secondary ha-renewal-date" id="haNativeDia_amazon" aria-label="Fecha de renovación Prime Video" aria-haspopup="dialog" data-empty="true" disabled onclick="haNativeOpenRenewal('amazon')"><span id="haNativeFechaTexto_amazon">Seleccionar Fecha</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_amazon" aria-label="Quitar fecha de Prime Video" title="Quitar fecha" disabled onclick="haNativeClearDate('amazon')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_paramount">Paramount+</label><div class="ha-renewal-controls"><button type="button" class="btn secondary ha-renewal-date" id="haNativeDia_paramount" aria-label="Fecha de renovación Paramount+" aria-haspopup="dialog" data-empty="true" disabled onclick="haNativeOpenRenewal('paramount')"><span id="haNativeFechaTexto_paramount">Seleccionar Fecha</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_paramount" aria-label="Quitar fecha de Paramount+" title="Quitar fecha" disabled onclick="haNativeClearDate('paramount')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_crunchyroll">Crunchyroll</label><div class="ha-renewal-controls"><button type="button" class="btn secondary ha-renewal-date" id="haNativeDia_crunchyroll" aria-label="Fecha de renovación Crunchyroll" aria-haspopup="dialog" data-empty="true" disabled onclick="haNativeOpenRenewal('crunchyroll')"><span id="haNativeFechaTexto_crunchyroll">Seleccionar Fecha</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_crunchyroll" aria-label="Quitar fecha de Crunchyroll" title="Quitar fecha" disabled onclick="haNativeClearDate('crunchyroll')">×</button></div></div><div class="ha-native-option ha-renewal-row"><label for="haNativeDia_apple">Apple TV</label><div class="ha-renewal-controls"><button type="button" class="btn secondary ha-renewal-date" id="haNativeDia_apple" aria-label="Fecha de renovación Apple TV" aria-haspopup="dialog" data-empty="true" disabled onclick="haNativeOpenRenewal('apple')"><span id="haNativeFechaTexto_apple">Seleccionar Fecha</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><button type="button" class="btn secondary sm ha-renewal-clear" id="haNativeClear_apple" aria-label="Quitar fecha de Apple TV" title="Quitar fecha" disabled onclick="haNativeClearDate('apple')">×</button></div></div></details></div>
         <div class="card account-storage">
           <div class="ui-heading"><span class="ui-icon cloud" aria-hidden="true">◷</span><div><strong class="card-title">Google Calendar</strong><p class="ui-description">Sincronización de agenda</p></div></div>
           <p>Sincroniza tus eventos con Google Calendar. Avisos 3 días y 1 día antes, al iniciar el evento y 1 hora antes si tiene horario.</p>
@@ -4296,6 +4313,13 @@ main section.vista-animada {will-change:auto;}
           mostrarToast('Datos actualizados. Recarga omitida para proteger los cambios o la conexión.');
           return;
         }
+        if(haNativeReady&&haNativeSnapshot){
+          haNativeSchedule();
+          const deadline=Date.now()+4000;
+          while(haNativeFlight&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));
+          if(haNativeFlight||haNativeLastSource!==haNativeSource(haNativeSnapshot,haNativePrefs())){mostrarToast('Datos actualizados. Los recordatorios aún no están confirmados por Android.');return;}
+        }
+        if(revision!==revisionEscritura||haPendiente||escriturasActivasCount||haLocalError||haReadJob||haSyncJob||token!==googleAccessToken||!navigator.onLine)return;
         window.location.reload();
       } catch (error) {
         finalizarAnimacionEstado('No se pudo actualizar');
@@ -8012,6 +8036,7 @@ module.exports = QRCode;
       const abierto = id => document.getElementById(id)?.classList.contains('open');
       const vista = SECCIONES.find(t => document.getElementById('vista-' + t) && !document.getElementById('vista-' + t).classList.contains('hidden'));
       const proteger = () => { haUltimoIntentoSalir = 0; armarRetrocesoHA(); };
+      if (document.getElementById('haRenewalDialog')?.open) { haEl('haRenewalDialog').close(); proteger(); return; }
       if (document.getElementById('haQrDialog')?.open) { cerrarQrHA(); proteger(); return; }
       if (visible('confirmOverlay')) { cerrarModalConfirmacion(); proteger(); return; }
       if (cerrarSelectoresVisualesHA(true)) { proteger(); return; }
@@ -8450,9 +8475,10 @@ module.exports = QRCode;
     function haNativeFormatTime(v){if(!haNativeHoraValida(v))return 'Elegir hora';const [h,m]=v.split(':').map(Number);return `${String(h%12||12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${h<12?'a. m.':'p. m.'}`;}
     function haNativeRender(){const owner=cuentaGoogle?.email,p=haNativePrefs(owner),reload=haNativeFormOwner!==owner;haNativeFormOwner=owner;
       if(reload&&haNativeClockTarget)cerrarPickers();
+      if(reload&&haEl('haRenewalDialog')?.open)haEl('haRenewalDialog').close();
       for(const k of haNativeKinds){const el=haEl('haNative_'+k),hora=haEl('haNativeHora_'+k),enabled=!!owner&&p[k]===true;el.checked=p[k]===true;el.disabled=!owner;haEl('haNativeFilaHora_'+k).classList.toggle('hidden',!enabled);hora.disabled=!enabled;haEl('haNativeHoraTexto_'+k).textContent=haNativeFormatTime(p.horas[k]);}
-      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id),clear=haEl('haNativeClear_'+id);if(!el)continue;const value=owner?haNativeRenewalDisplay(p.dias[id]):'';if(reload||document.activeElement!==el)el.value=value;el.disabled=!owner;if(clear)clear.disabled=!owner||!value;}
-      haEl('haNativeCalendarWarning').hidden=(haNativeSnapshot||estadoApp)?.calendarEnabled!=='si';
+      for(const [id] of HA_STREAM_PLATFORMS){const el=haEl('haNativeDia_'+id),clear=haEl('haNativeClear_'+id);if(!el)continue;const value=owner?haNativeRenewalDisplay(p.dias[id]):'';el.dataset.empty=String(!value);haEl('haNativeFechaTexto_'+id).textContent=value?value.split('-').reverse().join('/'):'Seleccionar Fecha';el.disabled=!owner;if(clear)clear.disabled=!owner||!value;}
+      haEl('haNativeCalendarWarning').hidden=!p.agenda||(haNativeSnapshot||estadoApp)?.calendarEnabled!=='si';
       if(haEl('haAvisosAndroid'))haEl('haAvisosAndroid').textContent=haNativeUiStatus;
     }
     function haNativeCommit(p){
@@ -8461,14 +8487,30 @@ module.exports = QRCode;
       haNativeRender();haNativeRetry=0;haNativeSchedule();return true;
     }
     function haNativeSavePrefs(kind,checked){if(!cuentaGoogle?.email||!haNativeKinds.includes(kind))return;const p=haNativePrefs();p[kind]=checked===true;haNativeCommit(p);}
-    function haNativeSaveDay(id,el){
-      if(!cuentaGoogle?.email||!HA_STREAM_PLATFORMS.some(x=>x[0]===id))return;
-      const p=haNativePrefs(),v=el.value.trim();
-      if(!el.validity.valid||(v&&!haNativeRenewalDate(v))){mostrarToast('Selecciona una fecha válida.');el.value=haNativeRenewalDisplay(p.dias[id]);return;}
-      if(v)p.dias[id]=v;else delete p.dias[id];
-      if(!haNativeCommit(p))el.value=haNativeRenewalDisplay(haNativePrefs().dias[id]);
+    let haNativeRenewalTarget=null;
+    function haNativeRenewalDays(preferred){
+      const day=haEl('haRenewalDay'),month=Number(haEl('haRenewalMonth').value),year=Number(haEl('haRenewalYear').value);
+      const count=new Date(year,month,0).getDate(),selected=Math.min(Number(preferred||day.value)||1,count);
+      day.replaceChildren(...Array.from({length:count},(_,i)=>new Option(String(i+1).padStart(2,'0'),String(i+1))));day.value=String(selected);
     }
-    function haNativeClearDate(id){const el=haEl('haNativeDia_'+id);if(!el||el.disabled)return;el.value='';haNativeSaveDay(id,el);}
+    function haNativeOpenRenewal(id){
+      const owner=cuentaGoogle?.email,platform=HA_STREAM_PLATFORMS.find(x=>x[0]===id);if(!owner||!platform)return;
+      cerrarPickers();const dialog=haEl('haRenewalDialog');if(dialog.open)return;
+      const now=new Date(),p=haNativePrefs(owner),date=haNativeRenewalDate(haNativeRenewalDisplay(p.dias[id]))||now;
+      haNativeRenewalTarget={id,owner};haEl('haRenewalTitle').textContent='Renovación · '+platform[1];
+      const month=haEl('haRenewalMonth'),year=haEl('haRenewalYear');
+      month.replaceChildren(...Array.from({length:12},(_,i)=>new Option(MESES_ES[i],String(i+1))));
+      const last=Math.max(now.getFullYear()+100,date.getFullYear());
+      year.replaceChildren(...Array.from({length:last-1900+1},(_,i)=>new Option(String(1900+i),String(1900+i))));
+      month.value=String(date.getMonth()+1);year.value=String(date.getFullYear());haNativeRenewalDays(date.getDate());dialog.showModal();
+    }
+    function haNativeConfirmRenewal(){
+      const target=haNativeRenewalTarget;if(!target||target.owner!==cuentaGoogle?.email)return;
+      const y=haEl('haRenewalYear').value,m=haEl('haRenewalMonth').value.padStart(2,'0'),d=haEl('haRenewalDay').value.padStart(2,'0');
+      const v=`${y}-${m}-${d}`;if(!haNativeRenewalDate(v))return mostrarToast('Selecciona una fecha válida.');
+      const p=haNativePrefs();p.dias[target.id]=v;p.suscripciones=true;if(haNativeCommit(p)){haEl('haRenewalDialog').close();mostrarToast('Fecha guardada · recordatorios de suscripciones activados');}
+    }
+    function haNativeClearDate(id){if(!cuentaGoogle?.email||!HA_STREAM_PLATFORMS.some(x=>x[0]===id))return;const p=haNativePrefs();delete p.dias[id];haNativeCommit(p);}
     function haNativeSaveTime(kind,hora){if(!cuentaGoogle?.email||!haNativeKinds.includes(kind)||!haNativeHoraValida(hora))return;const p=haNativePrefs();if(!p[kind])return;p.horas[kind]=hora;haNativeCommit(p);}
     function haNativeOpenClock(e,kind){
       e.preventDefault();e.stopPropagation();const owner=cuentaGoogle?.email,p=haNativePrefs(owner);if(!owner||!haNativeKinds.includes(kind)||!p[kind])return;
@@ -8486,7 +8528,7 @@ module.exports = QRCode;
       const horas=haNativeHoras(p.horas);
       function atHour(kind,d,n=0,fallback='07:00'){const [h,m]=(horas[kind]||fallback).split(':').map(Number);return day(d,n,h,m);}
       function occurrence(base,rep,i){if(rep==='semanal')return day(base,7*i,12);if(rep==='mensual'||rep==='anual'){const d=new Date(base.getFullYear(),base.getMonth()+i*(rep==='anual'?12:1),1,12);d.setDate(Math.min(base.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d;}return base;}
-      if(p.agenda&&st.calendarEnabled!=='si'){
+      if(p.agenda){
         const seen=new Set();const allRules=st.reglas||[],rules=allRules.filter(r=>eventoActivoHA(r)&&r.concepto);for(const r of [...rules,...(st.movimientos||[]).filter(m=>eventoActivoHA(m)&&!allRules.some(r=>mismoEventoHA(m,r)))]){
           const base=parsearFechaAFechaObj(r.fechaEvento);if(!base)continue;const h=parsearHoraA24h(r.horaEvento),rep=r.repeticion;const sig=JSON.stringify([claveEventoHA(r),rep||'ninguna']);if(seen.has(sig))continue;seen.add(sig);
           const monthDiff=(now.getFullYear()-base.getFullYear())*12+now.getMonth()-base.getMonth();let i=rep==='semanal'?Math.max(0,Math.floor((start-base.getTime())/604800000)-1):rep==='mensual'?Math.max(0,monthDiff-1):rep==='anual'?Math.max(0,Math.floor(monthDiff/12)-1):0;
@@ -8519,7 +8561,7 @@ module.exports = QRCode;
       haNativeAckTimer=setTimeout(()=>{if(haNativeFlight?.seq!==seq)return;haNativeFlight=null;haNativeStatus('Android todavía no confirmó los avisos. Se reintentará automáticamente.');haNativeRetryLater();},8000);
     }
     function haNativeRetryLater(){clearTimeout(haNativeTimer);if(haNativeSigningOut||!haNativeReady||haNativeRetry>=3)return;haNativeTimer=setTimeout(()=>{if(!document.hidden){haNativeRetry++;haNativeSchedule(true);}},1500*(haNativeRetry+1));}
-    function haNativeCapture(owner,st){if(owner!==cuentaGoogle?.email)return;haNativeOwner=owner;haNativeSnapshot=st;haNativeRetry=0;haNativeSchedule();}
+    function haNativeCapture(owner,st){if(owner!==cuentaGoogle?.email)return;haNativeOwner=owner;haNativeSnapshot=st;haNativeRetry=0;try{haNativeSchedule();}catch(e){haNativeStatus('No se pudieron preparar los recordatorios. Abre HogarApp nuevamente.');console.warn('Recordatorios:',e.message);}}
     async function haNativeClear(){clearTimeout(haNativeTimer);clearTimeout(haNativeAckTimer);haNativeFlight=null;if(!haNativeReady)return !haNativeOwner||!haNativeKinds.some(k=>haNativePrefs(haNativeOwner)[k]===true);return new Promise(resolve=>{const seq=haNativeSend('clear');if(!seq)return resolve(false);const timer=setTimeout(()=>{haNativeClearWait=null;resolve(false);},5000);haNativeClearWait={seq,done:ok=>{clearTimeout(timer);haNativeClearWait=null;resolve(ok);}};});}
     function haNativeMessage(raw){let m;try{m=JSON.parse(raw);}catch(_){return;}if(!m||m.v!==1||m.nonce!==haNativeNonce)return;
       if(m.type==='ready'){
@@ -8530,14 +8572,14 @@ module.exports = QRCode;
         return;
       }
       if(m.type!=='ack'||!Number.isInteger(m.seq))return;
-      haNativeAck=Math.max(haNativeAck,m.seq);haNativeAllowed=m.allowed===true;if(typeof m.exactAllowed==='boolean')haNativeExact=m.exactAllowed;
+      const exactBefore=haNativeExact;haNativeAck=Math.max(haNativeAck,m.seq);haNativeAllowed=m.allowed===true;if(typeof m.exactAllowed==='boolean')haNativeExact=m.exactAllowed;
       if(m.action==='clear'){if(haNativeClearWait?.seq===m.seq)haNativeClearWait.done(m.ok===true);if(m.ok)haNativeStatus('');return;}
       if(m.action==='replace'&&haNativeFlight?.seq===m.seq){
         clearTimeout(haNativeAckTimer);const sent=haNativeFlight;haNativeFlight=null;
         if(m.ok===true){haNativeLast=sent.sig;haNativeLastSource=sent.source;haNativePlanDay=sent.today;haNativeCount=m.count;haNativeRetry=0;haNativeStatus(haNativeSummary(m.count,sent.truncated));}
         else{haNativeStatus('No se pudieron programar los avisos. Se reintentará automáticamente.');haNativeRetryLater();}
       }else if(m.action==='status'&&m.ok===true&&!haNativeFlight&&haNativeSnapshot&&haNativeLastSource===haNativeSource(haNativeSnapshot,haNativePrefs())){
-        haNativeCount=m.count;haNativeStatus(haNativeSummary(m.count));
+        haNativeCount=m.count;haNativeStatus(haNativeSummary(m.count));if(exactBefore!==haNativeExact)haNativeSchedule(true);
       }
       haNativeRender();
     }
@@ -8557,7 +8599,13 @@ module.exports = QRCode;
       port.onmessage=x=>receive(x.data);port.start();receive(e.data);
     }
     window.addEventListener('message',haNativeReceivePort);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&haNativeReady){haNativeRetry=0;haNativeRender();haNativeSend('status');haNativeSchedule();}});
+    function haNativeResume(){
+      if(document.hidden)return;haNativeRetry=0;haNativeRender();
+      if(haNativeReady){haNativeSend('status');haNativeSchedule();}
+      else if(haNativePort&&haNativeNonce){try{haNativePort.postMessage(JSON.stringify({v:1,type:'hello',nonce:haNativeNonce}));}catch(_){haNativeStatus('Abre HogarApp nuevamente desde su icono para conectar los recordatorios.');}}
+    }
+    document.addEventListener('visibilitychange',haNativeResume);
+    window.addEventListener('pageshow',e=>{if(e.persisted)haNativeResume();});
 
     (async function init(){
       await inicioAnimacionArranque;limpiarAlmacenamientoObsoleto();limpiarParametroActualizacionUrl();instalarProteccionRetrocesoHA();
