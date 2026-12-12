@@ -2007,8 +2007,8 @@
 
 
 /* HogarApp · navegación móvil y nuevas herramientas */
-html {overflow-x:clip;overflow-y:auto;}
-body {overflow-x:clip;overflow-y:visible;touch-action:pan-y;overscroll-behavior-y:auto;}
+html {overflow-x:clip;overflow-y:auto;overscroll-behavior-y:none;}
+body {overflow-x:clip;overflow-y:visible;touch-action:pan-y;overscroll-behavior-y:none;}
 html.menu-abierto,body.menu-abierto {touch-action:auto;}
 #menuHamburguesa {max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;}
 main {padding-bottom:24px;}
@@ -4290,6 +4290,13 @@ main section.vista-animada {will-change:auto;}
           if (reg) await reg.update().catch(() => {});
         }
         finalizarAnimacionEstado('Datos actualizados');
+        // Mostrar la confirmación antes de recargar, sin borrar caché ni datos locales.
+        await new Promise(resolve => setTimeout(resolve, 700));
+        if (revision !== revisionEscritura || haPendiente || escriturasActivasCount || haLocalError || haReadJob || haSyncJob || token !== googleAccessToken || !navigator.onLine) {
+          mostrarToast('Datos actualizados. Recarga omitida para proteger los cambios o la conexión.');
+          return;
+        }
+        window.location.reload();
       } catch (error) {
         finalizarAnimacionEstado('No se pudo actualizar');
         mostrarToast(error.message);
